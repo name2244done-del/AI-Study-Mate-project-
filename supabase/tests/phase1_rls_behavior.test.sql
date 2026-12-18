@@ -73,6 +73,7 @@ select throws_ok(
     values ('20000000-0000-4000-8000-000000000001',
             '10000000-0000-4000-8000-000000000002', 'owner', 'active')$$,
   '42501',
+  null,
   'Student A cannot create or promote a membership'
 );
 
@@ -101,6 +102,7 @@ select throws_ok(
     values ('20000000-0000-4000-8000-000000000001',
             '30000000-0000-4000-8000-000000000002', 'Cross-tenant class')$$,
   '23503',
+  null,
   'Cross-institute academic-year reference is rejected'
 );
 
