@@ -95,7 +95,7 @@ async function login(page, user) {
   await page.getByLabel("Email address").fill(user.email);
   await page.getByLabel("Password").fill(user.password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\\/(dashboard|student|teacher|institute|platform-admin|access-pending)$/);
+  await page.waitForURL(/\/(dashboard|student|teacher|institute|platform-admin|access-pending)$/);
 }
 
 test.beforeAll(async () => {
