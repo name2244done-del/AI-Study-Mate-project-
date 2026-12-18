@@ -7,6 +7,7 @@ on:
       - phase-2-auth-multi-institute
     paths:
       - "supabase/**"
+      - "scripts/phase2-local-auth.integration.mjs"
       - ".github/workflows/phase1-database-security.yml"
   workflow_dispatch:
 
@@ -124,7 +125,7 @@ jobs:
           if [ -s "$INSPECT_FILE" ]; then
             cat "$INSPECT_FILE" | sed -E \
               -e 's/(eyJ[A-Za-z0-9._-]{20,})/[REDACTED_JWT]/g' \
-            -e 's/(sb_secret_[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+)/[REDACTED_SUPABASE_KEY]/g' \
+              -e 's/(sb_secret_[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+)/[REDACTED_SUPABASE_KEY]/g' \
               -e 's/((password|secret|token|service_role|anon)[=: ]+)[^[:space:]]+/\1[REDACTED]/Ig'
           else
             echo "No Supabase container state was captured before cleanup."
@@ -134,7 +135,7 @@ jobs:
           if [ -s "$CONTAINER_LOG_FILE" ]; then
             tail -n 400 "$CONTAINER_LOG_FILE" | sed -E \
               -e 's/(eyJ[A-Za-z0-9._-]{20,})/[REDACTED_JWT]/g' \
-            -e 's/(sb_secret_[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+)/[REDACTED_SUPABASE_KEY]/g' \
+              -e 's/(sb_secret_[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+)/[REDACTED_SUPABASE_KEY]/g' \
               -e 's/((password|secret|token|service_role|anon)[=: ]+)[^[:space:]]+/\1[REDACTED]/Ig'
           else
             echo "No container logs were captured before cleanup."
