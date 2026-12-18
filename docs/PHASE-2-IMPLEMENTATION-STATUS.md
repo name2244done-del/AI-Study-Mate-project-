@@ -1,6 +1,6 @@
 # Phase 2 — Authentication & Multi-Institute
 
-Status: feature implementation is on the Phase 2 branch. Automated application checks and local database migration/pgTAP checks have passed on the Phase 2 branch. Manual/disposable-account end-to-end and hosted configuration gates remain. Do not mark the phase fully closed until the database run and remaining end-to-end gates pass.
+Status: feature implementation is on the Phase 2 branch. Earlier application CI and local database migration/pgTAP checks passed. A free local Supabase Auth API integration test has now been added to the same disposable local-only workflow; its first run is pending. Do not mark the phase fully closed until the updated workflow passes and the remaining browser/hosted pilot gates are resolved or explicitly recorded as external-environment limitations.
 
 ## Approved product decisions
 - Email + password sign-in.
@@ -31,6 +31,8 @@ Status: feature implementation is on the Phase 2 branch. Automated application c
 - Database pgTAP assertions cover platform-admin and invitation-rate-limit privilege boundaries and RLS.
 
 ## Automated validation
+- Added `scripts/phase2-local-auth.integration.mjs` and wired it into `.github/workflows/phase1-database-security.yml` after local migrations and pgTAP. It exercises local invite token generation/verification, password setup and login, invalid credentials, recovery token verification, password update, sign-out, unauthenticated user rejection, and disposable Auth user cleanup. It refuses to run unless the API URL is loopback-local.
+- The new Auth integration workflow has not yet been run at the time of this documentation update. Its result must be checked before calling the new coverage green.
 - GitHub Actions application run 50304229591 passed on commit cf20b74ab0d22aa3b97805ac5841388fa06833dd (platform-admin institute/owner form):
   - npm ci
   - ESLint
@@ -41,9 +43,9 @@ Status: feature implementation is on the Phase 2 branch. Automated application c
 
 ## Remaining closure gates
 - Confirm the latest local Supabase migration + pgTAP run succeeds after the final SQL/test edits.
-- Run end-to-end tests for new invite, existing-account invite, acceptance, login/logout, recovery, and multi-institute selection with disposable test accounts.
-- Complete tenant-isolation checks against a running test database, including cross-institute ID tampering and suspended memberships.
-- Configure Supabase Auth Site URL, allowed redirect URLs, and email delivery/SMTP only after the environment and pilot account are approved.
+- Complete browser-level end-to-end tests for the Next.js invitation acceptance, existing-account invitation, login/logout, recovery callback, and multi-institute selection using disposable accounts.
+- Complete tenant-isolation checks against the disposable local database, including cross-institute ID tampering and suspended memberships. Existing pgTAP checks cover schema/privilege boundaries; the local Auth API script does not replace these authorization scenarios.
+- External-environment limitation: local token generation/verification is tested without SMTP, but real email delivery to an inbox is not. Configure Supabase Auth Site URL, allowed redirect URLs, and email delivery/SMTP only after the environment and pilot account are approved.
 - Identify the intended first platform-admin account before any manual bootstrap.
 - Set production environment variables securely in the hosting dashboard only when production setup is separately approved.
 
