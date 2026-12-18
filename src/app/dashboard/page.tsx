@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/login/actions";
-import { getRoleHome } from "@/lib/auth/redirects";
+import { selectInstitute } from "./actions";
 
 type Membership = {
   id: string;
@@ -28,7 +28,7 @@ export default async function DashboardPage() {
     return (
       <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-5 py-12">
         <h1 className="text-2xl font-semibold">Account setup is pending</h1>
-        <p className="mt-3 text-sm leading-6 text-[var(--muted)]">Your sign-in worked, but the institute access service is not available yet. Please contact the platform administrator.</p>
+        <p className="mt-3 text-sm leading-6 text-[var(--muted)]">Your sign-in worked, but institute access is not available yet. Please contact the platform administrator.</p>
         <form action={signOut} className="mt-6"><button className="rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white">Sign out</button></form>
       </main>
     );
@@ -36,7 +36,19 @@ export default async function DashboardPage() {
 
   const memberships = (data ?? []) as unknown as Membership[];
   if (memberships.length === 0) redirect("/access-pending");
-  if (memberships.length === 1) redirect(getRoleHome(memberships[0].role));
+  if (memberships.length === 1) {
+    const { cookies } = await import("next/headers");
+    const cookieStore = await cookies();
+    cookieStore.set("active-institute", memberships[0].institute_id, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30
+    });
+    const role = memberships[0].role;
+    redirect(role === "student" ? "/student" : role === "teacher" ? "/teacher" : role === "owner" || role === "admin" ? "/institute" : "/access-pending");
+  }
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col justify-center px-5 py-12">
@@ -45,21 +57,8 @@ export default async function DashboardPage() {
       <p className="mt-3 text-sm leading-6 text-[var(--muted)]">You have access to more than one institute. Choose where you want to continue.</p>
       <div className="mt-8 grid gap-3">
         {memberships.map((membership) => (
-          <form key={membership.id} action={async () => {
-            "use server";
-            const current = await createClient();
-            const { data: verified } = await current.auth.getClaims();
-            if (!verified?.claims?.sub) redirect("/login");
-            const { data: check } = await current
-              .from("institute_members")
-              .select("role")
-              .eq("id", membership.id)
-              .eq("user_id", verified.claims.sub)
-              .eq("status", "active")
-              .maybeSingle();
-            if (!check) redirect("/access-pending");
-            redirect(getRoleHome(check.role));
-          }} className="rounded-2xl border border-[var(--border)] bg-white p-5 text-left shadow-sm">
+          <form key={membership.id} action={selectInstitute} className="rounded-2xl border border-[var(--border)] bg-white p-5 text-left shadow-sm">
+            <input type="hidden" name="institute_id" value={membership.institute_id} />
             <p className="font-semibold">{membership.institutes?.name ?? "Institute"}</p>
             <p className="mt-1 text-sm capitalize text-[var(--muted)]">{membership.role}</p>
             <button className="mt-4 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white">Continue</button>
