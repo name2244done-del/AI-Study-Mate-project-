@@ -1,6 +1,6 @@
 # Phase 2 — Authentication & Multi-Institute Test Plan
 
-Status: proposed. Run locally and in CI first. No hosted Auth settings, migrations, or production accounts are changed by this plan.
+Status: automated test plan is wired into branch CI. Application checks have passed on an earlier checkpoint; final local migration/pgTAP and disposable-account end-to-end checks remain required. No hosted Auth settings, migrations, or production accounts are changed by this plan.
 
 ## Unit tests
 - Environment validation fails clearly when required public Supabase configuration is absent.
@@ -18,7 +18,9 @@ Status: proposed. Run locally and in CI first. No hosted Auth settings, migratio
 - Expired sessions refresh through the Next.js 16 proxy.
 - Recovery email callback validates token and sets a new password.
 - Public sign-up is absent and server endpoints reject unauthenticated provisioning requests.
-- Callback URLs outside the allow-list are rejected or safely redirected to a fixed safe page.
+- Callback URLs outside the allow-list are safely redirected to a fixed safe page.
+- Existing-account invitation acceptance activates only the selected pending institute membership.
+- Invitation throttling rejects attempts beyond the configured per-admin/per-institute window.
 
 ## Authorization matrix
 | Actor | Own profile | Own institute membership | Same-institute user administration | Other institute data | Platform admin registry |
@@ -45,7 +47,8 @@ Status: proposed. Run locally and in CI first. No hosted Auth settings, migratio
 - No authorization decision uses user_metadata.
 - Admin-only endpoints verify identity and role server-side and validate input.
 - Session-specific responses use safe cache controls.
-- Run npm ci, lint, typecheck, production build, unit/integration tests, and existing Phase 1 local migration + pgTAP suite.
+- Branch CI runs npm ci, lint, typecheck, auth unit tests, and production build.
+- A local-only Supabase workflow rebuilds the database from all migrations, runs database lint, and executes pgTAP assertions for Phase 1 and Phase 2.
 - Run Supabase security/performance/health issue checks after the separately approved hosted schema deployment.
 
 ## Exit criteria
