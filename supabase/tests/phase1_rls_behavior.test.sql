@@ -1,0 +1,100 @@
+-- Phase 1 multi-institute RLS behavior tests.
+-- Run only on a disposable local Supabase database with: supabase test db
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+select plan(8);
+
+insert into auth.users (id, email) values
+  ('10000000-0000-4000-8000-000000000001', 'phase1-admin-a@example.test'),
+  ('10000000-0000-4000-8000-000000000002', 'phase1-student-a@example.test'),
+  ('10000000-0000-4000-8000-000000000003', 'phase1-admin-b@example.test'),
+  ('10000000-0000-4000-8000-000000000004', 'phase1-student-b@example.test'),
+  ('10000000-0000-4000-8000-000000000005', 'phase1-dual-member@example.test');
+
+insert into public.institutes (id, name, slug) values
+  ('20000000-0000-4000-8000-000000000001', 'Institute A', 'phase1-institute-a'),
+  ('20000000-0000-4000-8000-000000000002', 'Institute B', 'phase1-institute-b');
+
+insert into public.institute_members (institute_id, user_id, role, status) values
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'admin', 'active'),
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 'student', 'active'),
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000005', 'teacher', 'active'),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000003', 'admin', 'active'),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000004', 'student', 'active'),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000005', 'student', 'active');
+
+insert into public.academic_years (id, institute_id, name, starts_on, ends_on) values
+  ('30000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '2026-27', '2026-04-01', '2027-03-31'),
+  ('30000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000002', '2026-27', '2026-04-01', '2027-03-31');
+
+insert into public.classes (id, institute_id, academic_year_id, name) values
+  ('40000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', 'Class 10'),
+  ('40000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000002', 'Class 10');
+
+insert into public.student_enrollments
+  (institute_id, student_user_id, academic_year_id, class_id)
+values
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000001'),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000004', '30000000-0000-4000-8000-000000000002', '40000000-0000-4000-8000-000000000002');
+
+-- Student A: only their own institute, membership and enrollment are visible.
+set local role authenticated;
+set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000002';
+
+select results_eq(
+  'select count(*) from public.institutes',
+  array[1::bigint],
+  'Student A sees only Institute A'
+);
+select results_eq(
+  'select count(*) from public.institute_members',
+  array[1::bigint],
+  'Student A sees only their own membership'
+);
+select results_eq(
+  'select count(*) from public.student_enrollments',
+  array[1::bigint],
+  'Student A sees only their own enrollment'
+);
+select throws_ok(
+  $$insert into public.institute_members (institute_id, user_id, role, status)
+    values ('20000000-0000-4000-8000-000000000001',
+            '10000000-0000-4000-8000-000000000002', 'owner', 'active')$$,
+  '42501',
+  'Student A cannot create or promote a membership'
+);
+
+-- Institute A admin can see their institute roster, but not Institute B.
+set local role authenticated;
+set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000001';
+select results_eq(
+  'select count(*) from public.institute_members',
+  array[3::bigint],
+  'Institute A admin sees only Institute A memberships'
+);
+select results_eq(
+  $$select count(*) from public.institutes
+    where id = '20000000-0000-4000-8000-000000000002'::uuid$$,
+  array[0::bigint],
+  'Institute A admin cannot read Institute B'
+);
+select throws_ok(
+  $$insert into public.classes (institute_id, academic_year_id, name)
+    values ('20000000-0000-4000-8000-000000000001',
+            '30000000-0000-4000-8000-000000000002', 'Cross-tenant class')$$,
+  '23503',
+  'Cross-institute academic-year reference is rejected'
+);
+
+-- The same user can hold a separate role in each institute.
+set local role authenticated;
+set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000005';
+select results_eq(
+  'select count(*) from public.institutes',
+  array[2::bigint],
+  'A user can access both institutes they belong to'
+);
+
+select * from finish();
+rollback;
