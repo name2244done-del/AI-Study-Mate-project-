@@ -10,13 +10,16 @@ Status: automated test plan is wired into branch CI. Application checks have pas
 - Generic login errors do not reveal whether an email account exists.
 - Selected institute IDs are validated against the signed-in user's active memberships.
 
+## Local Supabase Auth API integration tests
+The `scripts/phase2-local-auth.integration.mjs` script runs only against a loopback API URL (`127.0.0.1` or `localhost`) and refuses non-local endpoints. It uses the disposable local Auth admin API to generate invite/recovery tokens without requiring SMTP, verifies those tokens through the local Auth API, sets an invited user's password, checks successful and failed password login, updates the password after recovery, signs out, checks unauthenticated access rejection, and deletes the disposable user in a `finally` cleanup. The workflow obtains ephemeral local credentials from `supabase status --output env`; it does not link to or authenticate against hosted Supabase.
+
 ## Auth integration tests
-- Valid invited user accepts invite and establishes a session.
+- Valid invited user accepts an invite token and establishes a local Auth session (token/API level; not the full Next.js browser journey).
 - Correct email/password signs in.
 - Incorrect credentials fail without account enumeration.
 - Sign-out clears the session.
 - Expired sessions refresh through the Next.js 16 proxy.
-- Recovery email callback validates token and sets a new password.
+- Recovery token validates and permits a new password in local Auth API tests; full browser callback flow remains a separate test.
 - Public sign-up is absent and server endpoints reject unauthenticated provisioning requests.
 - Callback URLs outside the allow-list are safely redirected to a fixed safe page.
 - Existing-account invitation acceptance activates only the selected pending institute membership.
@@ -50,6 +53,11 @@ Status: automated test plan is wired into branch CI. Application checks have pas
 - Branch CI runs npm ci, lint, typecheck, auth unit tests, and production build.
 - A local-only Supabase workflow rebuilds the database from all migrations, runs database lint, and executes pgTAP assertions for Phase 1 and Phase 2.
 - Run Supabase security/performance/health issue checks after the separately approved hosted schema deployment.
+
+## Explicit local-test limitations
+- The local integration test uses Supabase Auth's admin `generate_link` endpoint to obtain token hashes; it verifies Auth token and session behavior but does not prove SMTP delivery or that an email reaches a real inbox.
+- It does not replace a browser-level end-to-end test of the Next.js pages/server actions, nor a hosted pilot test.
+- Hosted Site URL, redirect allow-list, SMTP/provider configuration, real invite delivery, production callback URLs, and a real institute pilot remain unverified until a separately approved external environment is configured.
 
 ## Exit criteria
 Phase 2 is complete only when all required tests pass in CI, tenant-isolation tests are green, account provisioning is server-only, and a manual end-to-end pilot flow succeeds using test accounts. Hosted migration/configuration and production rollout remain separate approval gates.
