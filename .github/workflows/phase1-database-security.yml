@@ -33,26 +33,45 @@ jobs:
       - name: Initialize local-only Supabase config
         shell: bash
         run: |
-          if [ ! -f supabase/config.toml ] && [ ! -f supabase/config.jsonc ]; then
+          if [ ! -f supabase/config.toml ] && [ ! -f supabase/config.jsonc ] && [ ! -f supabase/config.json ]; then
             supabase init
           fi
-          if [ ! -f supabase/config.toml ]; then
-            echo "::error::Expected supabase/config.toml after supabase init"
-            exit 1
-          fi
 
-          # The checkout directory has mixed case and a trailing hyphen.
-          # Use a stable DNS-safe local project ID for Docker network aliases.
-          if grep -q '^project_id[[:space:]]*=' supabase/config.toml; then
-            sed -i -E 's/^project_id[[:space:]]*=.*/project_id = "ai-study-mate"/' supabase/config.toml
+          # CLI v3.4+ creates JSONC; older projects may still use TOML.
+          CONFIG_FILE=""
+          if [ -f supabase/config.jsonc ]; then
+            CONFIG_FILE="supabase/config.jsonc"
+            if grep -q '"project_id"[[:space:]]*:' "$CONFIG_FILE"; then
+              sed -i -E 's/("project_id"[[:space:]]*:[[:space:]]*)"[^"]*"/\1"ai-study-mate"/' "$CONFIG_FILE"
+            else
+              echo "::error::project_id was not found in config.jsonc"
+              exit 1
+            fi
+          elif [ -f supabase/config.json ]; then
+            CONFIG_FILE="supabase/config.json"
+            if grep -q '"project_id"[[:space:]]*:' "$CONFIG_FILE"; then
+              sed -i -E 's/("project_id"[[:space:]]*:[[:space:]]*)"[^"]*"/\1"ai-study-mate"/' "$CONFIG_FILE"
+            else
+              echo "::error::project_id was not found in config.json"
+              exit 1
+            fi
+          elif [ -f supabase/config.toml ]; then
+            CONFIG_FILE="supabase/config.toml"
+            if grep -q '^project_id[[:space:]]*=' "$CONFIG_FILE"; then
+              sed -i -E 's/^project_id[[:space:]]*=.*/project_id = "ai-study-mate"/' "$CONFIG_FILE"
+            else
+              echo 'project_id = "ai-study-mate"' >> "$CONFIG_FILE"
+            fi
           else
-            echo 'project_id = "ai-study-mate"' >> supabase/config.toml
+            echo "::error::Supabase config was not generated"
+            find . -maxdepth 3 -type f -path '*/supabase/*' -print
+            exit 1
           fi
 
           echo "Supabase CLI version:"
           supabase --version
-          echo "Local Supabase project ID:"
-          grep '^project_id' supabase/config.toml
+          echo "Local config file: $CONFIG_FILE"
+          grep -n 'project_id' "$CONFIG_FILE"
 
       - name: Start disposable local Supabase stack with failure diagnostics
         shell: bash
