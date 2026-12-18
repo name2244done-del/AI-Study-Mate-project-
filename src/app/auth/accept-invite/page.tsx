@@ -5,6 +5,8 @@ import { acceptInvitation } from "./actions";
 
 type Props = { searchParams: Promise<{ error?: string }> };
 
+export const dynamic = "force-dynamic";
+
 export default async function AcceptInvitationPage({ searchParams }: Props) {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
