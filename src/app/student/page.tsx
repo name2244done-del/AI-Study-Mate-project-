@@ -1,6 +1,8 @@
 import { signOut } from "@/app/login/actions";
 import { requireInstituteRole } from "@/lib/auth/require-institute-role";
 
+export const dynamic = "force-dynamic";
+
 export default async function StudentHomePage() {
   const { membership } = await requireInstituteRole(["student"]);
   return (
