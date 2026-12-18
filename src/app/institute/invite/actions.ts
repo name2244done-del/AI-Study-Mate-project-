@@ -51,6 +51,14 @@ export async function inviteInstituteMember(formData: FormData) {
   if (institute?.status !== "active") redirect("/access-pending");
 
   const admin = createAdminClient();
+  const { data: withinQuota, error: quotaError } = await admin.rpc("consume_invitation_quota", {
+    _institute_id: instituteId,
+    _actor_user_id: userId,
+    _max_attempts: 20,
+    _window_seconds: 3600
+  });
+  if (quotaError || withinQuota !== true) redirect("/institute/invite?error=rate");
+
   let existingUser;
   try {
     existingUser = await findExistingUser(admin, email);
