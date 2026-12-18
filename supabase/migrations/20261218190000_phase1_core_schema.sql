@@ -23,7 +23,9 @@ create table private.platform_admins (
   granted_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
+alter table private.platform_admins enable row level security;
 revoke all on table private.platform_admins from public, anon, authenticated;
+grant select, insert, delete on table private.platform_admins to service_role;
 
 create table public.institutes (
   id uuid primary key default gen_random_uuid(),
@@ -388,7 +390,7 @@ using (
 );
 
 -- Explicit API grants: no anon access. RLS and GRANT are separate controls.
-grant usage on schema public to authenticated;
+grant usage on schema public to authenticated, service_role;
 grant select, insert, update on public.profiles to authenticated;
 grant select on public.institutes, public.institute_members to authenticated;
 grant select, update on public.institute_settings to authenticated;
@@ -399,6 +401,17 @@ to authenticated;
 grant select on public.student_enrollments to authenticated;
 grant select on public.consent_records to authenticated;
 grant select on public.audit_logs, public.usage_ledger to authenticated;
+
+-- Server-only privileges are explicit too; service_role remains server-side only.
+grant select, insert, update on public.profiles to service_role;
+grant select, insert, update on public.institutes, public.institute_members, public.institute_settings to service_role;
+grant select, insert, update on
+  public.academic_years, public.courses, public.classes, public.batches,
+  public.subjects, public.topics, public.student_enrollments
+ to service_role;
+grant select, insert on public.consent_records, public.audit_logs, public.usage_ledger to service_role;
+grant usage, select on sequence public.audit_logs_id_seq, public.usage_ledger_id_seq to service_role;
+grant usage on schema private to service_role;
 
 commit;
 ),
