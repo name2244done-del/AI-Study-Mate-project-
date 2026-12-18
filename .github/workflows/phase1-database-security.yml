@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - phase-1-database-security
+      - phase-2-auth-multi-institute
     paths:
       - "supabase/**"
       - ".github/workflows/phase1-database-security.yml"
