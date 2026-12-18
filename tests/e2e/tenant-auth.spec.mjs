@@ -82,7 +82,7 @@ async function waitForMail(email, subjectPattern, timeoutMs = 15000) {
 }
 
 function extractActionUrl(raw, type) {
-  const candidates = [...raw.matchAll(/https?:\\?\/?\\?\/[^"\\s<>]+/g)].map(match => match[0].replaceAll("\\/", "/").replaceAll("&amp;", "&"));
+  const candidates = [...raw.matchAll(/https?:\/\/[^"\s<>]+/g)].map(match => match[0].replaceAll("\\/", "/").replaceAll("&amp;", "&"));
   const url = candidates.find(value => value.includes("/auth/v1/verify") && value.includes(`type=${type}`));
   if (!url) throw new Error(`Could not find a ${type} verification URL in the captured email`);
   return url.replace(/\\u0026/g, "&").replace(/\\u003d/g, "=");
