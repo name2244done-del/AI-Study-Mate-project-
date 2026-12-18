@@ -2,6 +2,8 @@ import { signOut } from "@/app/login/actions";
 import { requireInstituteRole } from "@/lib/auth/require-institute-role";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
+
 export default async function InstituteHomePage() {
   const { membership } = await requireInstituteRole(["owner", "admin"]);
   return (
