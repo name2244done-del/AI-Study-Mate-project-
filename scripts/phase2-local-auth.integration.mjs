@@ -11,7 +11,6 @@ assert.ok(serviceKey, "Missing local Supabase service role key (SUPABASE_SERVICE
 assert.match(baseUrl, /^http:\/\/(127\.0\.0\.1|localhost):\d+$/, "Refusing to run Auth integration tests against a non-local URL");
 
 const email = `phase2-${randomUUID()}@example.test`;
-const initialPassword = `Initial-${randomUUID()}-Aa9!`;
 const invitedPassword = `Invited-${randomUUID()}-Bb8!`;
 const recoveredPassword = `Recovered-${randomUUID()}-Cc7!`;
 
@@ -35,10 +34,10 @@ async function generateLink(type) {
   const { data } = await request("/auth/v1/admin/generate_link", {
     method: "POST",
     key: serviceKey,
+    bearer: serviceKey,
     body: {
       type,
       email,
-      password: type === "invite" ? undefined : undefined,
       options: { redirectTo: "http://localhost:3000/auth/callback" }
     }
   });
@@ -117,6 +116,7 @@ try {
     await request(`/auth/v1/admin/users/${userId}`, {
       method: "DELETE",
       key: serviceKey,
+      bearer: serviceKey,
       expected: [200, 204]
     }).catch((error) => {
       console.error("WARNING: unable to remove disposable local Auth user:", error.message);
