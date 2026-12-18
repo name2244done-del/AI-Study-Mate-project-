@@ -1,6 +1,6 @@
 # Phase 2 — Authentication & Multi-Institute
 
-Status: feature implementation is on the Phase 2 branch. Automated application checks passed on commit 686b1a11fb5dbc05fe855823df7c51a45a327d09; the latest local database migration/pgTAP run is still pending. Do not mark the phase fully closed until the database run and remaining end-to-end gates pass.
+Status: feature implementation is on the Phase 2 branch. Automated application checks and local database migration/pgTAP checks have passed on the Phase 2 branch. Manual/disposable-account end-to-end and hosted configuration gates remain. Do not mark the phase fully closed until the database run and remaining end-to-end gates pass.
 
 ## Approved product decisions
 - Email + password sign-in.
@@ -31,13 +31,13 @@ Status: feature implementation is on the Phase 2 branch. Automated application c
 - Database pgTAP assertions cover platform-admin and invitation-rate-limit privilege boundaries and RLS.
 
 ## Automated validation
-- GitHub Actions application run 50303524954 passed on commit 686b1a11fb5dbc05fe855823df7c51a45a327d09:
+- GitHub Actions application run 50304229591 passed on commit cf20b74ab0d22aa3b97805ac5841388fa06833dd (platform-admin institute/owner form):
   - npm ci
   - ESLint
   - TypeScript
   - authentication unit tests
   - production build
-- Local-only Supabase workflow 50303524935 was still running at last check. It rebuilds a disposable local database, runs migrations, lint, and pgTAP. It does not connect to hosted Supabase.
+- Local-only Supabase workflow 50303524935 passed on commit 686b1a11fb5dbc05fe855823df7c51a45a327d09: disposable database startup, full migration reset, migration history, database lint, and Phase 1/2 pgTAP all succeeded. It did not connect to hosted Supabase. Later commits changed only application code and documentation, not SQL migrations or pgTAP tests.
 
 ## Remaining closure gates
 - Confirm the latest local Supabase migration + pgTAP run succeeds after the final SQL/test edits.
