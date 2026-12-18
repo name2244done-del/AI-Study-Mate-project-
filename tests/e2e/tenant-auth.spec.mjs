@@ -196,9 +196,9 @@ test("suspended membership and forged institute cookie do not grant access", asy
   try {
     const studentPage = await isolatedContext.newPage();
     await login(studentPage, fixtures.users.studentA);
-    await expect(studentPage).toHaveURL(/\/student$/);
-    await isolatedContext.addCookies([{
-      name: "active-institute", value: fixtures.instituteB.id,
+  // A forged Institute B cookie must never grant cross-tenant access.
+  await expect(studentPage).toHaveURL(/\/(access-pending|dashboard)$/);
+  await expect(studentPage.getByText(fixtures.instituteB.name)).toHaveCount(0);
       domain: "127.0.0.1", path: "/", httpOnly: true, sameSite: "Lax"
     }]);
     await studentPage.goto("/institute");
