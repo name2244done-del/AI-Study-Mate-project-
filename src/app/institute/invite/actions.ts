@@ -5,7 +5,19 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { canInviteRole } from "@/lib/auth/permissions";
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+async function findExistingAuthUserByEmail(admin: ReturnType<typeof createAdminClient>, email: string) {
+  for (let page = 1; page <= 50; page += 1) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+    const match = data.users.find((user) => user.email?.toLowerCase() === email);
+    if (match) return match;
+    if (data.users.length < 1000) return null;
+  }
+  throw new Error("User lookup reached its safe pagination limit");
+}
 
 export async function inviteInstituteMember(formData: FormData) {
   const instituteId = String(formData.get("institute_id") ?? "");
@@ -13,7 +25,7 @@ export async function inviteInstituteMember(formData: FormData) {
   const displayName = String(formData.get("display_name") ?? "").trim();
   const role = String(formData.get("role") ?? "");
 
-  if (!/^[0-9a-f-]{36}$/i.test(instituteId) || !EMAIL_PATTERN.test(email) || email.length > 254 ||
+  if (!UUID_PATTERN.test(instituteId) || !EMAIL_PATTERN.test(email) || email.length > 254 ||
       displayName.length > 120 || !canInviteRole("owner", role)) {
     redirect("/institute/invite?error=invalid");
   }
@@ -31,58 +43,82 @@ export async function inviteInstituteMember(formData: FormData) {
     .eq("status", "active")
     .maybeSingle();
 
-  if (!membership || !["owner", "admin"].includes(membership.role)) {
-    redirect("/access-pending");
-  }
-
-  if (!canInviteRole(membership.role, role)) {
-    redirect("/institute/invite?error=permission");
-  }
+  if (!membership || !["owner", "admin"].includes(membership.role)) redirect("/access-pending");
+  if (!canInviteRole(membership.role, role)) redirect("/institute/invite?error=permission");
 
   const { data: institute } = await supabase
     .from("institutes")
     .select("status")
     .eq("id", instituteId)
     .maybeSingle();
-
   if (institute?.status !== "active") redirect("/access-pending");
+
+  const admin = createAdminClient();
+  let existingUser;
+  try {
+    existingUser = await findExistingAuthUserByEmail(admin, email);
+  } catch {
+    redirect("/institute/invite?error=invite");
+  }
+
+  if (existingUser) {
+    const { data: priorMembership, error: priorError } = await admin
+      .from("institute_members")
+      .select("id,status")
+      .eq("institute_id", instituteId)
+      .eq("user_id", existingUser.id)
+      .maybeSingle();
+
+    if (priorError || priorMembership?.status === "active" || priorMembership?.status === "invited") {
+      redirect("/institute/invite?error=duplicate");
+    }
+
+    if (priorMembership) {
+      const { error } = await admin.from("institute_members").update({
+        role, status: "invited"
+      }).eq("id", priorMembership.id);
+      if (error) redirect("/institute/invite?error=invite");
+    } else {
+      const { error } = await admin.from("institute_members").insert({
+        institute_id: instituteId, user_id: existingUser.id, role, status: "invited"
+      });
+      if (error) redirect("/institute/invite?error=invite");
+    }
+
+    if (displayName) {
+      const { error } = await admin.from("profiles")
+        .upsert({ user_id: existingUser.id, display_name: displayName }, { onConflict: "user_id" });
+      if (error) redirect("/institute/invite?error=invite");
+    }
+    redirect("/institute/invite?sent=existing");
+  }
 
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
   if (!origin) redirect("/institute/invite?error=configuration");
   const siteUrl = origin.startsWith("http") ? origin : `https://${origin}`;
 
-  const admin = createAdminClient();
   const { data: invitation, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
     redirectTo: `${siteUrl}/auth/callback?next=/auth/accept-invite`,
     data: { display_name: displayName || null }
   });
+  if (inviteError || !invitation.user) redirect("/institute/invite?error=invite");
 
-  if (inviteError || !invitation.user) {
-    redirect("/institute/invite?error=invite");
-  }
-
-  const { error: profileError } = await admin
-    .from("profiles")
-    .upsert({ user_id: invitation.user.id, display_name: displayName || null }, { onConflict: "user_id" });
-
+  const { error: profileError } = await admin.from("profiles").upsert(
+    { user_id: invitation.user.id, display_name: displayName || null },
+    { onConflict: "user_id" }
+  );
   if (profileError) {
     await admin.auth.admin.deleteUser(invitation.user.id);
     redirect("/institute/invite?error=invite");
   }
 
-  const { error: membershipError } = await admin
-    .from("institute_members")
-    .insert({
-      institute_id: instituteId,
-      user_id: invitation.user.id,
-      role,
-      status: "invited"
-    });
-
+  const { error: membershipError } = await admin.from("institute_members").insert({
+    institute_id: instituteId, user_id: invitation.user.id, role, status: "invited"
+  });
   if (membershipError) {
     await admin.auth.admin.deleteUser(invitation.user.id);
     redirect("/institute/invite?error=invite");
   }
 
-  redirect("/institute/invite?sent=1");
+  redirect("/institute/invite?sent=new");
 }
