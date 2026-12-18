@@ -382,7 +382,10 @@ using (
 
 create policy usage_ledger_read_own on public.usage_ledger
 for select to authenticated
-using (user_id = (select auth.uid()));
+using (
+  user_id = (select auth.uid())
+  and private.has_institute_role(institute_id, array['owner','admin','teacher','student']::text[])
+);
 
 -- Explicit API grants: no anon access. RLS and GRANT are separate controls.
 grant usage on schema public to authenticated;
