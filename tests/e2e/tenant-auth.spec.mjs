@@ -6,7 +6,7 @@ test.describe.configure({ mode: "serial" });
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const serviceKey = process.env.SUPABASE_SECRET_KEY;
-const inboxUrl = process.env.LOCAL_INBUCKET_URL || "http://127.0.0.1:54324";
+const mailpitUrl = process.env.LOCAL_MAILPIT_URL || "http://127.0.0.1:54324";
 const suffix = randomUUID().slice(0, 8);
 const password = "Local-Test-Password-2026!";
 const fixtures = {
@@ -58,10 +58,11 @@ async function signIn(email, userPassword = password) {
 }
 
 async function mailbox(email) {
-  const response = await fetch(`${inboxUrl}/api/v1/mailbox/${encodeURIComponent(email)}`);
+  const query = new URLSearchParams({ query: `to:${email}` });
+  const response = await fetch(`${mailpitUrl}/api/v1/search?${query}`);
   if (!response.ok) return [];
   const data = await response.json();
-  return Array.isArray(data) ? data : (data.messages || []);
+  return data.messages || [];
 }
 
 async function waitForMail(email, subjectPattern, timeoutMs = 15000) {
@@ -71,7 +72,7 @@ async function waitForMail(email, subjectPattern, timeoutMs = 15000) {
     for (const message of messages) {
       const id = message.ID || message.id;
       if (!id) continue;
-      const detailResponse = await fetch(`${inboxUrl}/api/v1/mailbox/${encodeURIComponent(email)}/${encodeURIComponent(id)}`);
+      const detailResponse = await fetch(`${mailpitUrl}/api/v1/message/${encodeURIComponent(id)}`);
       if (!detailResponse.ok) continue;
       const detail = await detailResponse.json();
       const raw = JSON.stringify(detail);
