@@ -102,6 +102,7 @@ jobs:
           echo "Starting local Supabase with CLI debug logging..."
           supabase start --debug 2>&1 | tee "$LOG_FILE" | sed -E \
             -e 's/(eyJ[A-Za-z0-9._-]{20,})/[REDACTED_JWT]/g' \
+            -e 's/(sb_secret_[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+)/[REDACTED_SUPABASE_KEY]/g' \
             -e 's/((password|secret|token|service_role|anon)[=: ]+)[^[:space:]]+/\1[REDACTED]/Ig'
           START_STATUS=${PIPESTATUS[0]}
 
@@ -122,6 +123,7 @@ jobs:
           if [ -s "$INSPECT_FILE" ]; then
             cat "$INSPECT_FILE" | sed -E \
               -e 's/(eyJ[A-Za-z0-9._-]{20,})/[REDACTED_JWT]/g' \
+            -e 's/(sb_secret_[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+)/[REDACTED_SUPABASE_KEY]/g' \
               -e 's/((password|secret|token|service_role|anon)[=: ]+)[^[:space:]]+/\1[REDACTED]/Ig'
           else
             echo "No Supabase container state was captured before cleanup."
@@ -131,6 +133,7 @@ jobs:
           if [ -s "$CONTAINER_LOG_FILE" ]; then
             tail -n 400 "$CONTAINER_LOG_FILE" | sed -E \
               -e 's/(eyJ[A-Za-z0-9._-]{20,})/[REDACTED_JWT]/g' \
+            -e 's/(sb_secret_[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+)/[REDACTED_SUPABASE_KEY]/g' \
               -e 's/((password|secret|token|service_role|anon)[=: ]+)[^[:space:]]+/\1[REDACTED]/Ig'
           else
             echo "No container logs were captured before cleanup."
@@ -148,6 +151,7 @@ jobs:
           echo "===== Supabase CLI debug log tail (last 250 lines) ====="
           tail -n 250 "$LOG_FILE" | sed -E \
             -e 's/(eyJ[A-Za-z0-9._-]{20,})/[REDACTED_JWT]/g' \
+            -e 's/(sb_secret_[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+)/[REDACTED_SUPABASE_KEY]/g' \
             -e 's/((password|secret|token|service_role|anon)[=: ]+)[^[:space:]]+/\1[REDACTED]/Ig' || true
 
           exit "$START_STATUS"
