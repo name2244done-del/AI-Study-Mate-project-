@@ -1,6 +1,6 @@
 # Phase 1 — Database & Security Design Review
 
-Status: DESIGN DRAFT — NOT APPLIED TO SUPABASE
+Status: USER APPROVED — MIGRATION PREPARED FOR LOCAL VALIDATION; NOT APPLIED TO SUPABASE
 Branch: phase-1-database-security
 Project: AI Study Mate (`izbawwjygjxrdbgkqteg`)
 
@@ -122,12 +122,14 @@ No SQL from this design has been executed against Supabase.
 - Audit records cannot be edited/deleted by normal institute roles.
 - Supabase security/performance/health checks return no unresolved critical findings.
 
-## 9. Approval gate
+## 9. Approval and implementation gate
 
-This is a review document only. Before creating migrations or changing the live database, confirm:
+User approval recorded: the user explicitly approved this schema and all three defaults on 2026-12-18.
 
-1. Whether multiple institute memberships per user should be allowed (current proposal: yes, with one role per institute).
-2. Whether teachers may be assigned to multiple batches (current proposal: yes, via a future class/batch assignment table).
-3. Whether institute owners/admins can view only aggregate AI usage (current proposal: yes; no default access to student prompts/responses).
+1. Multiple institute memberships per user are allowed, with one role per institute.
+2. Teachers may be assigned to multiple batches through a future assignment table.
+3. Institute owners/admins receive aggregate AI usage only; no default access to student prompts/responses or per-student usage rows.
 
-After this review, prepare and test the migration set, then request approval before applying it to the hosted Supabase project.
+Migration and pgTAP smoke-test files have been prepared on this branch. They have not yet been validated against a local Postgres/Supabase stack because the Supabase CLI and local database runtime were unavailable in the preparation environment. See `docs/PHASE-1-TEST-PLAN.md`.
+
+No SQL has been applied to hosted Supabase. A separate explicit approval is required after local migration and security tests have passed before any hosted database change.
