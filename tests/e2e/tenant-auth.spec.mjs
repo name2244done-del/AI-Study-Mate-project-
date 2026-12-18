@@ -1,0 +1,263 @@
+import { expect, test } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+
+test.describe.configure({ mode: "serial" });
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const serviceKey = process.env.SUPABASE_SECRET_KEY;
+const inboxUrl = process.env.LOCAL_INBUCKET_URL || "http://127.0.0.1:54324";
+const suffix = randomUUID().slice(0, 8);
+const password = "Local-Test-Password-2026!";
+const fixtures = {
+  instituteA: { name: `E2E Institute A ${suffix}`, slug: `e2e-a-${suffix}` },
+  instituteB: { name: `E2E Institute B ${suffix}`, slug: `e2e-b-${suffix}` },
+  users: {}
+};
+
+async function api(path, { method = "GET", key = serviceKey, bearer = key, body, prefer } = {}) {
+  const headers = { apikey: key, Authorization: `Bearer ${bearer}` };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (prefer) headers.Prefer = prefer;
+  const response = await fetch(`${supabaseUrl}${path}`, {
+    method, headers, body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  const raw = await response.text();
+  let data = null;
+  try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
+  return { response, data };
+}
+
+async function createUser(label) {
+  const email = `e2e-${label}-${suffix}@example.test`;
+  const { response, data } = await api("/auth/v1/admin/users", {
+    method: "POST", body: { email, password, email_confirm: true, user_metadata: { display_name: label } }
+  });
+  expect(response.status, JSON.stringify(data)).toBe(200);
+  expect(data.id).toBeTruthy();
+  fixtures.users[label] = { id: data.id, email, password };
+  return data.id;
+}
+
+async function createInstitute(input) {
+  const { response, data } = await api("/rest/v1/institutes?select=id,name,slug", {
+    method: "POST", body: input, prefer: "return=representation"
+  });
+  expect(response.status, JSON.stringify(data)).toBe(201);
+  return data[0];
+}
+
+async function signIn(email, userPassword = password) {
+  const { response, data } = await api("/auth/v1/token?grant_type=password", {
+    method: "POST", key: anonKey, bearer: anonKey,
+    body: { email, password: userPassword }
+  });
+  expect(response.status, JSON.stringify(data)).toBe(200);
+  return data.access_token;
+}
+
+async function mailbox(email) {
+  const response = await fetch(`${inboxUrl}/api/v1/mailbox/${encodeURIComponent(email)}`);
+  if (!response.ok) return [];
+  const data = await response.json();
+  return Array.isArray(data) ? data : (data.messages || []);
+}
+
+async function waitForMail(email, subjectPattern, timeoutMs = 15000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const messages = await mailbox(email);
+    for (const message of messages) {
+      const id = message.ID || message.id;
+      if (!id) continue;
+      const detailResponse = await fetch(`${inboxUrl}/api/v1/mailbox/${encodeURIComponent(email)}/${encodeURIComponent(id)}`);
+      if (!detailResponse.ok) continue;
+      const detail = await detailResponse.json();
+      const raw = JSON.stringify(detail);
+      if (subjectPattern.test(raw)) return { message, detail, raw };
+    }
+    await new Promise(resolve => setTimeout(resolve, 400));
+  }
+  throw new Error(`No matching local email arrived for ${email}`);
+}
+
+function extractActionUrl(raw, type) {
+  const candidates = [...raw.matchAll(/https?:\\?\/?\\?\/[^"\\s<>]+/g)].map(match => match[0].replaceAll("\\/", "/").replaceAll("&amp;", "&"));
+  const url = candidates.find(value => value.includes("/auth/v1/verify") && value.includes(`type=${type}`));
+  if (!url) throw new Error(`Could not find a ${type} verification URL in the captured email`);
+  return url.replace(/\\u0026/g, "&").replace(/\\u003d/g, "=");
+}
+
+async function login(page, user) {
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill(user.email);
+  await page.getByLabel("Password").fill(user.password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+test.beforeAll(async () => {
+  expect(supabaseUrl).toMatch(/^http:\/\/(127\.0\.0\.1|localhost):\d+$/);
+  expect(anonKey).toBeTruthy();
+  expect(serviceKey).toBeTruthy();
+
+  const users = {
+    studentA: await createUser("student-a"),
+    studentB: await createUser("student-b"),
+    teacherA: await createUser("teacher-a"),
+    adminA: await createUser("admin-a"),
+    dual: await createUser("dual-role"),
+    suspended: await createUser("suspended")
+  };
+  fixtures.instituteA = await createInstitute(fixtures.instituteA);
+  fixtures.instituteB = await createInstitute(fixtures.instituteB);
+
+  const memberships = [
+    { institute_id: fixtures.instituteA.id, user_id: users.studentA, role: "student", status: "active" },
+    { institute_id: fixtures.instituteB.id, user_id: users.studentB, role: "student", status: "active" },
+    { institute_id: fixtures.instituteA.id, user_id: users.teacherA, role: "teacher", status: "active" },
+    { institute_id: fixtures.instituteA.id, user_id: users.adminA, role: "admin", status: "active" },
+    { institute_id: fixtures.instituteA.id, user_id: users.dual, role: "student", status: "active" },
+    { institute_id: fixtures.instituteB.id, user_id: users.dual, role: "teacher", status: "active" },
+    { institute_id: fixtures.instituteA.id, user_id: users.suspended, role: "student", status: "suspended" }
+  ];
+  const membershipInsert = await api("/rest/v1/institute_members", { method: "POST", body: memberships });
+  expect(membershipInsert.response.status).toBe(201);
+
+  const profileInsert = await api("/rest/v1/profiles", {
+    method: "POST",
+    body: Object.values(users).map(user_id => ({ user_id, display_name: "Disposable E2E user" }))
+  });
+  expect(profileInsert.response.status).toBe(201);
+
+  const usageInsert = await api("/rest/v1/usage_ledger", {
+    method: "POST",
+    body: [
+      { institute_id: fixtures.instituteA.id, user_id: users.studentA, feature: "chat", provider: "test", model: "test", input_tokens: 1, output_tokens: 1 },
+      { institute_id: fixtures.instituteB.id, user_id: users.studentB, feature: "chat", provider: "test", model: "test", input_tokens: 1, output_tokens: 1 }
+    ]
+  });
+  expect(usageInsert.response.status).toBe(201);
+
+  for (const [label, user] of Object.entries(fixtures.users)) {
+    expect(user.email).toContain(label);
+  }
+});
+
+test("student and teacher role routes are restricted to their own role", async ({ page }) => {
+  await login(page, fixtures.users.studentA);
+  await expect(page).toHaveURL(/\/student$/);
+  await expect(page.getByRole("heading", { name: "Welcome to AI Study Mate" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
+
+  await page.goto("/institute");
+  await expect(page).toHaveURL(/\/student$/);
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await login(page, fixtures.users.teacherA);
+  await expect(page).toHaveURL(/\/teacher$/);
+  await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
+  await page.goto("/student");
+  await expect(page).toHaveURL(/\/teacher$/);
+});
+
+test("institute admin can open invite tools but cannot enter platform admin", async ({ page }) => {
+  await login(page, fixtures.users.adminA);
+  await expect(page).toHaveURL(/\/institute$/);
+  await expect(page.getByRole("heading", { name: "Institute administration" })).toBeVisible();
+  await page.goto("/institute/invite");
+  await expect(page.getByRole("heading", { name: "Invite a member" })).toBeVisible();
+  await page.goto("/platform-admin");
+  await expect(page).toHaveURL(/\/institute$/);
+});
+
+test("a multi-institute user must select a membership and receives that institute's role", async ({ page }) => {
+  await login(page, fixtures.users.dual);
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole("heading", { name: "Choose an institute" })).toBeVisible();
+  const instituteAForm = page.locator("form").filter({ hasText: fixtures.instituteA.name });
+  await instituteAForm.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/student$/);
+  await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
+});
+
+test("multi-institute selection can switch to the second institute and its distinct role", async ({ page }) => {
+  await login(page, fixtures.users.dual);
+  const instituteBForm = page.locator("form").filter({ hasText: fixtures.instituteB.name });
+  await instituteBForm.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\/teacher$/);
+  await expect(page.getByRole("heading", { name: fixtures.instituteB.name })).toBeVisible();
+});
+
+test("suspended membership and forged institute cookie do not grant access", async ({ page, context }) => {
+  await login(page, fixtures.users.suspended);
+  await expect(page).toHaveURL(/\/access-pending$/);
+
+  await login(page, fixtures.users.studentA);
+  await context.addCookies([{
+    name: "active-institute", value: fixtures.instituteB.id,
+    domain: "127.0.0.1", path: "/", httpOnly: true, sameSite: "Lax"
+  }]);
+  await page.goto("/institute");
+  await expect(page).toHaveURL(/\/student$/);
+  await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
+  await expect(page.getByText(fixtures.instituteB.name)).toHaveCount(0);
+});
+
+test("RLS blocks Institute A student from reading or writing Institute B data", async () => {
+  const token = await signIn(fixtures.users.studentA.email);
+  const checks = [
+    `/rest/v1/institutes?select=id&id=eq.${fixtures.instituteB.id}`,
+    `/rest/v1/institute_members?select=id&institute_id=eq.${fixtures.instituteB.id}`,
+    `/rest/v1/profiles?select=user_id&user_id=eq.${fixtures.users.studentB.id}`,
+    `/rest/v1/usage_ledger?select=id&institute_id=eq.${fixtures.instituteB.id}`
+  ];
+  for (const path of checks) {
+    const { response, data } = await api(path, { key: anonKey, bearer: token });
+    expect(response.status, path).toBe(200);
+    expect(data, path).toEqual([]);
+  }
+
+  const write = await api("/rest/v1/institute_members", {
+    method: "POST", key: anonKey, bearer: token,
+    body: { institute_id: fixtures.instituteB.id, user_id: fixtures.users.studentA.id, role: "admin", status: "active" },
+    prefer: "return=representation"
+  });
+  expect([401, 403]).toContain(write.response.status);
+});
+
+test("invite action sends an email to the local inbox and the recipient accepts it", async ({ page }) => {
+  const recipientEmail = `e2e-invite-${suffix}@example.test`;
+  await login(page, fixtures.users.adminA);
+  await page.goto("/institute/invite");
+  await page.getByLabel("Full name (optional)").fill("Invited E2E Student");
+  await page.getByLabel("Email address").fill(recipientEmail);
+  await page.getByLabel("Role").selectOption("student");
+  await page.getByRole("button", { name: "Send invitation" }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+
+  const mail = await waitForMail(recipientEmail, /invite|invitation|confirm/i);
+  const inviteUrl = extractActionUrl(mail.raw, "invite");
+  await page.goto(inviteUrl);
+  await expect(page).toHaveURL(/\/auth\/accept-invite/);
+  await page.getByLabel("Create password").fill("New-Invite-Password-2026!");
+  await page.getByLabel("Confirm password").fill("New-Invite-Password-2026!");
+  await page.getByRole("button", { name: "Accept invitation" }).click();
+  await expect(page).toHaveURL(/\/(student|dashboard)$/);
+  await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
+});
+
+test("password recovery sends a local email and completes the browser callback", async ({ page }) => {
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email address").fill(fixtures.users.studentA.email);
+  await page.getByRole("button", { name: "Send recovery link" }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+
+  const mail = await waitForMail(fixtures.users.studentA.email, /reset|recover|password/i);
+  const recoveryUrl = extractActionUrl(mail.raw, "recovery");
+  await page.goto(recoveryUrl);
+  await expect(page).toHaveURL(/\/reset-password/);
+  await page.getByLabel("New password").fill("Updated-Recovery-Password-2026!");
+  await page.getByLabel("Confirm password").fill("Updated-Recovery-Password-2026!");
+  await page.getByRole("button", { name: "Update password" }).click();
+  await expect(page).toHaveURL(/\/(student|dashboard)$/);
+});
