@@ -169,6 +169,16 @@ jobs:
       - name: Run Phase 1 and Phase 2 pgTAP tests
         run: supabase test db
 
+      - name: Run disposable local Supabase Auth integration checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Read only the ephemeral local stack's API URL and keys from the CLI.
+          # Never link this workflow to a hosted Supabase project.
+          eval "$(supabase status --output env)"
+          export API_URL ANON_KEY SERVICE_ROLE_KEY
+          node scripts/phase2-local-auth.integration.mjs
+
       - name: Stop local Supabase stack
         if: always()
         run: supabase stop --no-backup
