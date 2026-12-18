@@ -1,0 +1,54 @@
+name: Phase 1 Database Security
+
+on:
+  push:
+    branches:
+      - phase-1-database-security
+    paths:
+      - "supabase/**"
+      - ".github/workflows/phase1-database-security.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase1-database-security
+  cancel-in-progress: true
+
+jobs:
+  local-database-tests:
+    name: Local Supabase migration and pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout approved Phase 1 branch
+        uses: actions/checkout@v4
+
+      - name: Install Supabase CLI v3
+        uses: supabase/setup-cli@v3
+        with:
+          version: ^3
+
+      - name: Initialize local-only Supabase config
+        run: |
+          if [ ! -f supabase/config.toml ] && [ ! -f supabase/config.jsonc ]; then
+            supabase init
+          fi
+          supabase --version
+
+      - name: Start disposable local Supabase stack
+        run: supabase start
+
+      - name: Rebuild local database from migrations
+        run: supabase db reset
+
+      - name: Run database lint
+        run: supabase db lint
+
+      - name: Run Phase 1 pgTAP tests
+        run: supabase test db
+
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup
