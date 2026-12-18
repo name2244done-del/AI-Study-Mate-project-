@@ -1,6 +1,6 @@
 # Phase 1 — Database & Security Design Review
 
-Status: USER APPROVED — MIGRATION PREPARED FOR LOCAL VALIDATION; NOT APPLIED TO SUPABASE
+Status: USER APPROVED — LOCAL CI VALIDATION PASSED; FINAL SECURITY REVIEW UPDATED; NOT APPLIED TO HOSTED SUPABASE
 Branch: phase-1-database-security
 Project: AI Study Mate (`izbawwjygjxrdbgkqteg`)
 
@@ -76,7 +76,8 @@ These will be introduced with the feature phase that needs them, each with tenan
 | Own profile | Read/update allowed fields | Same | Same | Platform support only when necessary and audited |
 | Institute details/settings | Read limited institute details | Read | Manage own institute | Manage platform |
 | Memberships | Read own membership only | Read relevant class rosters | Manage own institute memberships | Platform-level management |
-| Academic catalog | Read enrolled content | Read assigned classes | Manage own institute | Platform support |
+| Academic years/classes/batches | Read only enrolled records | No roster access until assignment table exists | Manage own institute | Platform support |
+| Courses/subjects/topics | Admin-managed; student access waits for explicit enrollment mapping | No access until assignment/mapping exists | Manage own institute | Platform support |
 | Enrollments | Read own | Read assigned students | Manage own institute | Platform support |
 | Consent records | Read own | No general access | Limited institute compliance view | Audited platform support |
 | Audit logs | No | No | Own institute, limited | Platform-wide, audited |
@@ -107,14 +108,15 @@ These will be introduced with the feature phase that needs them, each with tenan
 8. Add append-only audit protections and server-only write paths.
 9. Run security/advisor checks and automated cross-tenant tests.
 
-No SQL from this design has been executed against Supabase.
+The migration has been executed only against disposable local Supabase databases in GitHub Actions. No SQL has been applied to the hosted Supabase project.
 
 ## 8. Required verification before Phase 1 can be marked complete
 
 - Unauthenticated requests cannot read institute or student records.
 - Student A cannot read or update Student B's profile, enrollment, or records.
 - A student cannot add themselves to an institute or promote their role.
-- A teacher cannot access classes they are not assigned to.
+- A teacher cannot access classes, batches, courses, subjects, or topics until explicit teacher-to-batch/class assignment relationships and matching RLS policies exist.
+- A student can read only their own active enrolled academic year, class, and batch. Courses, subjects, and topics remain admin-only until explicit enrollment-to-catalogue relationships exist.
 - Institute A admin cannot read or modify Institute B records, including via guessed UUIDs.
 - A suspended member loses access according to the agreed session/token strategy.
 - A normal institute admin cannot access `private.platform_admins` or platform-wide data.
