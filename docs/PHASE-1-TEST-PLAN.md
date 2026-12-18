@@ -9,7 +9,7 @@ The user explicitly approved the Phase 1 schema and all three defaults:
 - Institute admins receive aggregate usage analytics only; prompt/response content and per-user usage rows are not exposed to them through browser policies.
 
 ## Migration contents
-`20261218190000_phase1_core_schema.sql` creates the core identity, institute, academic, consent, audit, and usage tables; tenant-safe composite foreign keys; indexes; private membership helpers; enrollment validation; RLS policies; and explicit least-privilege grants for authenticated clients and the server-only service role.
+`20261218193000_phase1_core_schema.sql` creates the core identity, institute, academic, consent, audit, and usage tables; tenant-safe composite foreign keys; indexes; private membership helpers; enrollment validation; RLS policies; and explicit least-privilege grants for authenticated clients and the server-only service role.
 
 Later-phase AI, voice, materials, quiz, and subscription tables are intentionally excluded.
 
@@ -26,6 +26,7 @@ Later-phase AI, voice, materials, quiz, and subscription tables are intentionall
 
 ## Test files
 - `supabase/tests/phase1_schema.test.sql`: pgTAP smoke checks for table creation, RLS enablement, policy count, grants, private platform-admin isolation, server-only write paths, and tenant-safe composite constraints.
+- `supabase/tests/phase1_rls_behavior.test.sql`: multi-institute behavior tests for student isolation, admin boundaries, cross-tenant foreign-key rejection, multiple institute memberships, own usage visibility, and suspended-institute access.
 - `supabase/tests/phase1_rls_behavior.test.sql`: multi-institute behavior tests for student isolation, admin boundaries, cross-tenant foreign-key rejection, multiple institute memberships, own usage visibility, and suspended-institute access.
 
 ## Local verification procedure
