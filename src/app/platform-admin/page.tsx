@@ -34,6 +34,19 @@ export default async function PlatformAdminPage({ searchParams }: Props) {
         <article className="rounded-2xl border border-[var(--border)] bg-white p-5"><p className="text-sm text-[var(--muted)]">Profiles</p><p className="mt-2 text-3xl font-semibold">{userCount ?? 0}</p></article>
       </section>
       <section className="mt-8 rounded-3xl border border-[var(--border)] bg-white p-6">
+        <h2 className="text-xl font-semibold">Create institute and invite owner</h2>
+        <p className="mt-1 text-sm text-[var(--muted)]">Only a platform administrator can create an institute and issue its first owner invitation.</p>
+        {params.created ? <p role="status" className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Institute created and owner invitation prepared. Existing users can sign in and accept the pending membership.</p> : null}
+        {params.error ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">The institute or owner invitation could not be created. Check the details and configuration.</p> : null}
+        <form action={createInstituteWithOwner} className="mt-5 grid gap-4 sm:grid-cols-2">
+          <label className="block"><span className="mb-2 block text-sm font-medium">Institute name</span><input name="name" required minLength={2} maxLength={160} className="w-full rounded-xl border border-[var(--border)] px-4 py-3 text-sm" /></label>
+          <label className="block"><span className="mb-2 block text-sm font-medium">Institute slug</span><input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={80} placeholder="sample-institute" className="w-full rounded-xl border border-[var(--border)] px-4 py-3 text-sm" /></label>
+          <label className="block"><span className="mb-2 block text-sm font-medium">First owner name (optional)</span><input name="owner_name" maxLength={120} className="w-full rounded-xl border border-[var(--border)] px-4 py-3 text-sm" /></label>
+          <label className="block"><span className="mb-2 block text-sm font-medium">First owner email</span><input name="owner_email" type="email" required maxLength={254} className="w-full rounded-xl border border-[var(--border)] px-4 py-3 text-sm" /></label>
+          <div className="sm:col-span-2"><button className="rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white">Create institute and invite owner</button></div>
+        </form>
+      </section>
+      <section className="mt-8 rounded-3xl border border-[var(--border)] bg-white p-6">
         <h2 className="text-xl font-semibold">Institutes</h2>
         <p className="mt-1 text-sm text-[var(--muted)]">Showing up to 100 most recently created institutes.</p>
         <div className="mt-5 overflow-x-auto">
