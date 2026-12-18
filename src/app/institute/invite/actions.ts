@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { canInviteRole } from "@/lib/auth/permissions";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -13,7 +14,7 @@ export async function inviteInstituteMember(formData: FormData) {
   const role = String(formData.get("role") ?? "");
 
   if (!/^[0-9a-f-]{36}$/i.test(instituteId) || !EMAIL_PATTERN.test(email) || email.length > 254 ||
-      displayName.length > 120 || !["student", "teacher", "admin"].includes(role)) {
+      displayName.length > 120 || !canInviteRole("owner", role)) {
     redirect("/institute/invite?error=invalid");
   }
 
@@ -34,7 +35,7 @@ export async function inviteInstituteMember(formData: FormData) {
     redirect("/access-pending");
   }
 
-  if (role === "admin" && membership.role !== "owner") {
+  if (!canInviteRole(membership.role, role)) {
     redirect("/institute/invite?error=permission");
   }
 
