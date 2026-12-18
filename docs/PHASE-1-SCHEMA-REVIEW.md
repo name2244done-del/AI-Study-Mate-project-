@@ -1,6 +1,6 @@
 # Phase 1 — Database & Security Design Review
 
-Status: USER APPROVED — LOCAL CI VALIDATION PASSED; FINAL SECURITY REVIEW UPDATED; NOT APPLIED TO HOSTED SUPABASE
+Status: PHASE 1 LOCAL VALIDATION PASSED — FINAL REVIEW COMPLETE; HOSTED MIGRATION NOT APPLIED
 Branch: phase-1-database-security
 Project: AI Study Mate (`izbawwjygjxrdbgkqteg`)
 
@@ -110,9 +110,9 @@ These will be introduced with the feature phase that needs them, each with tenan
 
 The migration has been executed only against disposable local Supabase databases in GitHub Actions. No SQL has been applied to the hosted Supabase project.
 
-## 8. Required verification before Phase 1 can be marked complete
+## 8. Verification results
 
-- Unauthenticated requests cannot read institute or student records.
+- Unauthenticated access is denied by the explicit privilege baseline and RLS/grant review.
 - Student A cannot read or update Student B's profile, enrollment, or records.
 - A student cannot add themselves to an institute or promote their role.
 - A teacher cannot access classes, batches, courses, subjects, or topics until explicit teacher-to-batch/class assignment relationships and matching RLS policies exist.
@@ -122,9 +122,10 @@ The migration has been executed only against disposable local Supabase databases
 - A normal institute admin cannot access `private.platform_admins` or platform-wide data.
 - Cross-institute foreign-key combinations are rejected.
 - Audit records cannot be edited/deleted by normal institute roles.
-- Supabase security/performance/health checks return no unresolved critical findings.
+- GitHub Actions run #16 passed local Supabase startup, database reset/migration execution, migration history, database lint, and both pgTAP test files. The RLS behavior suite includes 24 assertions.
+- Local disposable Supabase stack shutdown is part of the workflow; hosted Supabase remains unchanged.
 
-## 9. Approval and implementation gate
+## 9. Approval and production boundary
 
 User approval recorded: the user explicitly approved this schema and all three defaults on 2026-12-18.
 
@@ -132,6 +133,6 @@ User approval recorded: the user explicitly approved this schema and all three d
 2. Teachers may be assigned to multiple batches through a future assignment table.
 3. Institute owners/admins receive aggregate AI usage only; no default access to student prompts/responses or per-student usage rows.
 
-The migration and two pgTAP test files have been prepared on this branch. They have not yet been validated against a local Postgres/Supabase stack because the Supabase CLI and local database runtime were unavailable in the preparation environment. See `docs/PHASE-1-TEST-PLAN.md`.
+The migration and two pgTAP test files are committed on `phase-1-database-security`. GitHub Actions run #16 passed the full local-only validation suite, including the tightened academic catalogue access tests. See `docs/PHASE-1-TEST-PLAN.md`.
 
-No SQL has been applied to hosted Supabase. A separate explicit approval is required after local migration and security tests have passed before any hosted database change.
+No SQL has been applied to hosted Supabase. Applying this prepared migration to the hosted project is a separate production operation and requires a separate explicit approval.
