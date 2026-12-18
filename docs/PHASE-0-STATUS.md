@@ -47,9 +47,9 @@
 - [x] Add ESLint configuration
 - [x] Add environment variable template
 - [x] Add starter responsive homepage
-- [ ] Generate npm lockfile in a Node.js environment
-- [ ] Install dependencies and run lint/typecheck/build
-- [ ] Verify deployment build compatibility
+- [x] Run dependency installation in GitHub Actions
+- [x] Pass lint, TypeScript and production build checks (CI run #3)
+- [ ] Generate and commit npm lockfile from CI
 
 ## Explicitly not done in Phase 0
 
@@ -61,4 +61,4 @@
 
 ## Next checkpoint
 
-Run dependency installation, generate and commit package-lock.json, then pass lint, TypeScript and production build checks before marking Phase 0 complete.
+Commit the generated package-lock.json, verify the resulting repository state and repeat CI against the lockfile before marking Phase 0 complete.
