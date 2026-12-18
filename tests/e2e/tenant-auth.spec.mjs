@@ -245,6 +245,28 @@ test("invite action sends an email to the local inbox and the recipient accepts 
   await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
 });
 
+test("existing account accepts a pending institute invitation without a duplicate Auth account", async ({ page }) => {
+  await login(page, fixtures.users.adminA);
+  await page.goto("/institute/invite");
+  await page.getByLabel("Full name (optional)").fill("Existing Institute Student");
+  await page.getByLabel("Email address").fill(fixtures.users.studentB.email);
+  await page.getByLabel("Role").selectOption("student");
+  await page.getByRole("button", { name: "Send invitation" }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+
+  await login(page, fixtures.users.studentB);
+  await page.goto("/access-pending");
+  await expect(page.getByText(fixtures.instituteA.name)).toBeVisible();
+  await page.getByRole("button", { name: "Accept invitation" }).click();
+  await expect(page).toHaveURL(/\\/dashboard$/);
+  await expect(page.getByRole("heading", { name: "Choose an institute" })).toBeVisible();
+
+  const instituteAForm = page.locator("form").filter({ hasText: fixtures.instituteA.name });
+  await instituteAForm.getByRole("button", { name: "Continue" }).click();
+  await expect(page).toHaveURL(/\\/student$/);
+  await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
+});
+
 test("password recovery sends a local email and completes the browser callback", async ({ page }) => {
   await page.goto("/forgot-password");
   await page.getByLabel("Email address").fill(fixtures.users.studentA.email);
