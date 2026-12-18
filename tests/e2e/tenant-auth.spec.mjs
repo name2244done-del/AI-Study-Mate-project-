@@ -139,7 +139,7 @@ test.beforeAll(async () => {
     ]
   });
   expect(usageInsert.response.status).toBe(201);
-
+});
 
 test("student and teacher role routes are restricted to their own role", async ({ page }) => {
   await login(page, fixtures.users.studentA);
