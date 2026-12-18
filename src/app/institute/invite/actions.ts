@@ -100,11 +100,6 @@ export async function inviteInstituteMember(formData: FormData) {
       redirect("/institute/invite?error=invite");
     }
 
-    if (displayName) {
-      const { error } = await admin.from("profiles")
-        .upsert({ user_id: existingUser.id, display_name: displayName }, { onConflict: "user_id" });
-      if (error) redirect("/institute/invite?error=invite");
-    }
     redirect("/institute/invite?sent=1");
   }
 
