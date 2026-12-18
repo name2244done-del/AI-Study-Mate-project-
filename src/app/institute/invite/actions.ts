@@ -72,15 +72,27 @@ export async function inviteInstituteMember(formData: FormData) {
     if (previousError || previous?.status === "active" || previous?.status === "invited") {
       redirect("/institute/invite?error=duplicate");
     }
+    let invitedMembershipId = previous?.id ?? null;
     if (previous) {
       const { error } = await admin.from("institute_members").update({ role, status: "invited" }).eq("id", previous.id);
       if (error) redirect("/institute/invite?error=invite");
     } else {
-      const { error } = await admin.from("institute_members").insert({
+      const { data: created, error } = await admin.from("institute_members").insert({
         institute_id: instituteId, user_id: existingUser.id, role, status: "invited"
-      });
-      if (error) redirect("/institute/invite?error=invite");
+      }).select("id").single();
+      if (error || !created) redirect("/institute/invite?error=invite");
+      invitedMembershipId = created.id;
     }
+    const { error: auditError } = await admin.from("audit_logs").insert({
+      institute_id: instituteId,
+      actor_user_id: userId,
+      action: "member.invitation_created",
+      target_type: "institute_member",
+      target_id: invitedMembershipId,
+      metadata: { role }
+    });
+    if (auditError) redirect("/institute/invite?error=invite");
+
     if (displayName) {
       const { error } = await admin.from("profiles")
         .upsert({ user_id: existingUser.id, display_name: displayName }, { onConflict: "user_id" });
@@ -106,10 +118,24 @@ export async function inviteInstituteMember(formData: FormData) {
     redirect("/institute/invite?error=invite");
   }
 
-  const { error: membershipError } = await admin.from("institute_members").insert({
+  const { data: createdMembership, error: membershipError } = await admin.from("institute_members").insert({
     institute_id: instituteId, user_id: invitation.user.id, role, status: "invited"
+  }).select("id").single();
+  if (membershipError || !createdMembership) {
+    await admin.auth.admin.deleteUser(invitation.user.id);
+    redirect("/institute/invite?error=invite");
+  }
+
+  const { error: auditError } = await admin.from("audit_logs").insert({
+    institute_id: instituteId,
+    actor_user_id: userId,
+    action: "member.invitation_created",
+    target_type: "institute_member",
+    target_id: createdMembership.id,
+    metadata: { role }
   });
-  if (membershipError) {
+  if (auditError) {
+    await admin.from("institute_members").delete().eq("id", createdMembership.id);
     await admin.auth.admin.deleteUser(invitation.user.id);
     redirect("/institute/invite?error=invite");
   }
