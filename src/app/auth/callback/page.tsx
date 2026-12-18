@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { createAuthCallbackClient } from "@/lib/supabase/client";
 import { getSafeAuthNext } from "@/lib/auth/redirects";
 
 export default function AuthCallbackPage() {
@@ -14,7 +14,7 @@ export default function AuthCallbackPage() {
     async function completeAuth() {
       const url = new URL(window.location.href);
       const next = getSafeAuthNext(url.searchParams.get("next"));
-      const supabase = createClient();
+      const supabase = createAuthCallbackClient();
       const code = url.searchParams.get("code");
       const tokenHash = url.searchParams.get("token_hash");
       const type = url.searchParams.get("type");
