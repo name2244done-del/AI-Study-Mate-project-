@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const highlights = [
   { number: "01", title: "Learn in your language", description: "A multilingual learning experience designed for diverse classrooms." },
   { number: "02", title: "One place for learning", description: "A foundation for lessons, practice, study materials and progress." },
@@ -8,10 +10,10 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-5 py-6 sm:px-8 lg:px-10">
       <header className="flex items-center justify-between border-b border-[var(--border)] pb-5">
-        <a href="/" className="flex items-center gap-3" aria-label="AI Study Mate home">
+        <Link href="/" className="flex items-center gap-3" aria-label="AI Study Mate home">
           <span className="grid size-10 place-items-center rounded-2xl bg-[var(--accent)] text-lg font-bold text-white">A</span>
           <span className="text-base font-semibold tracking-tight">AI Study Mate</span>
-        </a>
+        </Link>
         <span className="rounded-full border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--muted)]">Early development</span>
       </header>
 
