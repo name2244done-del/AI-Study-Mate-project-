@@ -27,7 +27,7 @@ Implement secure sign-in and tenant-aware application access for platform admini
 8. Authorization roles come from database membership rows and the private platform-admin registry, never from user-editable metadata.
 
 ## Role and routing model
-- Platform admin: `/platform`
+- Platform admin: `/platform-admin`
 - Institute owner/admin: `/institute`
 - Teacher: `/teacher`
 - Student: `/student`
@@ -71,11 +71,12 @@ Implement secure sign-in and tenant-aware application access for platform admini
 - Validate selected institute on every server action and data request.
 
 ### 2D — Account provisioning
-- Server-only invitation/provisioning endpoint for institute users.
+- Server-only invitation endpoint for institute users.
 - Enforce caller permission and same-institute boundary before invitation.
-- Platform-admin-only institute owner provisioning.
-- Create membership only after Auth user identity is established; use idempotent, recoverable steps.
-- Audit invite, accept, role assignment, suspension, removal, and recovery events.
+- New accounts receive Supabase Auth invitations; existing accounts receive a pending membership they must explicitly accept after signing in.
+- Each acceptance targets exactly one pending institute membership.
+- Invitation creation is rate-limited per actor and institute; browser roles cannot access the private quota table or consume-quota function.
+- Platform-admin registry bootstrap is a documented manual operator procedure; there is no self-service promotion route.
 - Prevent client-side role escalation and duplicate memberships.
 
 ## Dependencies and operational setup
@@ -101,3 +102,10 @@ Implement secure sign-in and tenant-aware application access for platform admini
 ## Explicitly out of scope
 - AI chat, voice, quizzes, RAG, billing/subscriptions, and production deployment.
 - Applying Phase 1 or Phase 2 migrations to hosted Supabase without separate approval.
+
+
+## Implemented platform-admin bootstrap
+- Route: /platform-admin, protected by a server-side call to public.is_platform_admin().
+- The database function returns only a boolean and reads private.platform_admins under a fixed search path.
+- Initial operator provisioning instructions are in docs/PHASE-2-PLATFORM-ADMIN-BOOTSTRAP.md.
+- The initial platform-admin account has not been selected or provisioned.
