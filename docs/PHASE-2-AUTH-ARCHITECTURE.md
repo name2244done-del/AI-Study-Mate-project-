@@ -76,7 +76,7 @@ Implement secure sign-in and tenant-aware application access for platform admini
 - New accounts receive Supabase Auth invitations; existing accounts receive a pending membership they must explicitly accept after signing in.
 - Each acceptance targets exactly one pending institute membership.
 - Invitation creation is rate-limited per actor and institute; browser roles cannot access the private quota table or consume-quota function.
-- Platform-admin registry bootstrap is a documented manual operator procedure; there is no self-service promotion route.
+- Platform admins can create institutes and invite the first owner through a protected server action. Platform-admin registry bootstrap remains a documented manual operator procedure; there is no self-service promotion route.
 - Prevent client-side role escalation and duplicate memberships.
 
 ## Dependencies and operational setup
