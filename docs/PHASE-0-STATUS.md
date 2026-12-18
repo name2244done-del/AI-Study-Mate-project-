@@ -18,7 +18,7 @@
 - Supabase project ref: izbawwjygjxrdbgkqteg
 - Supabase project URL: https://izbawwjygjxrdbgkqteg.supabase.co
 - Supabase region: ap-south-1
-- Supabase status at Phase 0 setup: ACTIVE_HEALTHY
+- Supabase status verified: ACTIVE_HEALTHY
 
 ## Application stack
 
@@ -37,7 +37,7 @@
 - Institute isolation and RLS must be designed before student data tables are introduced.
 - Student privacy, age-appropriate safeguards and consent are required design constraints.
 
-## Phase 0 scope
+## Phase 0 scope — COMPLETE
 
 - [x] Confirm private GitHub repository and main branch
 - [x] Confirm Supabase project is healthy
@@ -47,9 +47,13 @@
 - [x] Add ESLint configuration
 - [x] Add environment variable template
 - [x] Add starter responsive homepage
-- [x] Run dependency installation in GitHub Actions
-- [x] Pass lint, TypeScript and production build checks (CI run #3)
-- [ ] Generate and commit npm lockfile from CI
+- [x] Generate and commit package-lock.json
+- [x] Verify reproducible dependency installation with npm ci
+- [x] Pass lint checks
+- [x] Pass TypeScript checks
+- [x] Pass production build
+
+Latest verified CI: run #6, commit 82794679b8acd233ad24418ca87770ff43a6c0f8 — success.
 
 ## Explicitly not done in Phase 0
 
@@ -57,8 +61,12 @@
 - No authentication configured
 - No student or institute records created
 - No AI provider credentials configured
-- No production deployment created
+- No Vercel project/deployment created; production deployment was intentionally not part of the approved Phase 0 work
 
-## Next checkpoint
+## Exit criteria
 
-Commit the generated package-lock.json, verify the resulting repository state and repeat CI against the lockfile before marking Phase 0 complete.
+Phase 0 is complete. The repository has a committed npm lockfile and the clean-install CI pipeline (npm ci, lint, TypeScript check and production build) passed.
+
+## Next phase
+
+Phase 1 — Database & Security. Review the schema, tenant isolation model, RLS policies, audit requirements and migration plan before applying any database changes.
