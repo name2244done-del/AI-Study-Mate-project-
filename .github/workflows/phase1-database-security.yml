@@ -159,7 +159,7 @@ jobs:
         run: supabase migration list
 
       - name: Run database lint
-        run: supabase db lint
+        run: supabase db lint --schema public,private --fail-on error
 
       - name: Run Phase 1 pgTAP tests
         run: supabase test db
