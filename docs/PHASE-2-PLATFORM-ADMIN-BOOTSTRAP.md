@@ -30,3 +30,17 @@ To revoke access, delete only the intended row from `private.platform_admins` th
 ## Environment boundary
 
 Do not run this procedure against production until the owner explicitly approves the hosted migration and identifies the initial operator account. Do not paste service-role keys or passwords into chat, source code, GitHub issues, or logs.
+
+
+## Required Auth configuration before pilot
+
+These are manual environment gates; they have not been changed in the hosted Supabase project:
+
+1. Disable public sign-ups in Supabase Authentication settings. Keep administrator-issued invitations enabled.
+2. Set the Auth Site URL to the approved application origin.
+3. Allow only the exact application callback URLs required for invite and recovery flows.
+4. Configure reliable email delivery/SMTP and verify invite and recovery templates use the callback route.
+5. Set the public Supabase URL/publishable key and server-only Supabase secret in the hosting provider's environment settings. Never place the secret in a NEXT_PUBLIC_ variable or source control.
+6. Test invitation and recovery emails using disposable accounts before a pilot.
+
+Do not apply these settings until the owner approves the target environment and pilot window.
