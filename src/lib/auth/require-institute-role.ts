@@ -1,0 +1,38 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getRoleHome } from "./redirects";
+
+type Membership = {
+  institute_id: string;
+  role: string;
+  institutes: { name: string; slug: string; status: string } | null;
+};
+
+export async function requireInstituteRole(allowedRoles: string[]) {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const userId = claims?.claims?.sub;
+  if (!userId) redirect("/login");
+
+  const { data, error } = await supabase
+    .from("institute_members")
+    .select("institute_id,role,institutes!inner(name,slug,status)")
+    .eq("user_id", userId)
+    .eq("status", "active")
+    .eq("institutes.status", "active");
+
+  if (error) redirect("/access-pending");
+  const memberships = (data ?? []) as unknown as Membership[];
+  if (memberships.length === 0) redirect("/access-pending");
+
+  const cookieStore = await cookies();
+  const selectedId = cookieStore.get("active-institute")?.value;
+  let membership = selectedId ? memberships.find((item) => item.institute_id === selectedId) : undefined;
+
+  if (!membership && memberships.length === 1) membership = memberships[0];
+  if (!membership) redirect("/dashboard");
+  if (!allowedRoles.includes(membership.role)) redirect(getRoleHome(membership.role));
+
+  return { supabase, userId, membership };
+}
