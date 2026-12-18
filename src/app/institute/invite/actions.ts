@@ -78,7 +78,7 @@ export async function inviteInstituteMember(formData: FormData) {
         .upsert({ user_id: existingUser.id, display_name: displayName }, { onConflict: "user_id" });
       if (error) redirect("/institute/invite?error=invite");
     }
-    redirect("/institute/invite?sent=existing");
+    redirect("/institute/invite?sent=1");
   }
 
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
@@ -105,5 +105,5 @@ export async function inviteInstituteMember(formData: FormData) {
     await admin.auth.admin.deleteUser(invitation.user.id);
     redirect("/institute/invite?error=invite");
   }
-  redirect("/institute/invite?sent=new");
+  redirect("/institute/invite?sent=1");
 }
