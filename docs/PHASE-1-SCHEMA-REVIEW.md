@@ -130,6 +130,6 @@ User approval recorded: the user explicitly approved this schema and all three d
 2. Teachers may be assigned to multiple batches through a future assignment table.
 3. Institute owners/admins receive aggregate AI usage only; no default access to student prompts/responses or per-student usage rows.
 
-Migration and pgTAP smoke-test files have been prepared on this branch. They have not yet been validated against a local Postgres/Supabase stack because the Supabase CLI and local database runtime were unavailable in the preparation environment. See `docs/PHASE-1-TEST-PLAN.md`.
+The migration and two pgTAP test files have been prepared on this branch. They have not yet been validated against a local Postgres/Supabase stack because the Supabase CLI and local database runtime were unavailable in the preparation environment. See `docs/PHASE-1-TEST-PLAN.md`.
 
 No SQL has been applied to hosted Supabase. A separate explicit approval is required after local migration and security tests have passed before any hosted database change.
