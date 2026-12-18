@@ -185,7 +185,8 @@ jobs:
           {
             echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
             echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$ANON_KEY"
-            echo "NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000"\n            echo "SUPABASE_SECRET_KEY=$SERVICE_ROLE_KEY"\n            echo "LOCAL_INBUCKET_URL=http://127.0.0.1:54324"
+            echo "NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000"
+            echo "SUPABASE_SECRET_KEY=$SERVICE_ROLE_KEY"\n            echo "LOCAL_INBUCKET_URL=http://127.0.0.1:54324"
           } >> "$GITHUB_ENV"
 
       - name: Install Chromium
