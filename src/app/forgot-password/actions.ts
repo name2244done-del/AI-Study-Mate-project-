@@ -9,13 +9,18 @@ export async function requestPasswordReset(formData: FormData) {
 
   const supabase = await createClient();
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (origin) {
-    const siteUrl = origin.startsWith("http") ? origin : `https://${origin}`;
-    await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${siteUrl}/auth/callback?next=/reset-password`
-    });
+
+  if (!origin) redirect("/forgot-password?error=config");
+
+  const siteUrl = origin.startsWith("http") ? origin : `https://${origin}`;
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${siteUrl}/auth/callback?next=/reset-password`,
+  });
+
+  if (error) {
+    // Keep the response generic; never reveal whether an account exists.
+    redirect("/forgot-password?error=delivery");
   }
 
-  // Always show the same confirmation to avoid exposing whether an account exists.
   redirect("/forgot-password?sent=1");
 }
