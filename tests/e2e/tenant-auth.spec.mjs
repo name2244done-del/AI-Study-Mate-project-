@@ -258,12 +258,12 @@ test("existing account accepts a pending institute invitation without a duplicat
   await page.goto("/access-pending");
   await expect(page.getByText(fixtures.instituteA.name)).toBeVisible();
   await page.getByRole("button", { name: "Accept invitation" }).click();
-  await expect(page).toHaveURL(/\\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole("heading", { name: "Choose an institute" })).toBeVisible();
 
   const instituteAForm = page.locator("form").filter({ hasText: fixtures.instituteA.name });
   await instituteAForm.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL(/\\/student$/);
+  await expect(page).toHaveURL(/\/student$/);
   await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
 });
 
