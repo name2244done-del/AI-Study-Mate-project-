@@ -192,7 +192,7 @@ test("suspended membership and forged institute cookie do not grant access", asy
   await expect(page).toHaveURL(/\\/access-pending$/);
 
   // Use a fresh browser context so the second identity has no inherited cookies.
-  const isolatedContext = await browser.newContext();
+  const isolatedContext = await browser.newContext({ baseURL: "http://127.0.0.1:3000" });
   try {
     const studentPage = await isolatedContext.newPage();
     await login(studentPage, fixtures.users.studentA);
