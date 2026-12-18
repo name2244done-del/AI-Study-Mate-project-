@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(10);
+select plan(11);
 
 select ok(
   (select count(*) = 14
@@ -81,6 +81,13 @@ select ok(
   and not has_table_privilege('authenticated', 'public.student_enrollments', 'insert')
   and not has_table_privilege('authenticated', 'public.consent_records', 'insert'),
   'institute provisioning, enrollments, and consent recording are server-controlled'
+);
+
+select ok(
+  has_table_privilege('service_role', 'public.institute_members', 'insert')
+  and has_table_privilege('service_role', 'public.audit_logs', 'insert')
+  and not has_table_privilege('service_role', 'public.audit_logs', 'delete'),
+  'server role has minimum provisioning and append-only audit privileges'
 );
 
 select ok(
