@@ -39,15 +39,6 @@ export default async function DashboardPage() {
   const memberships = (data ?? []) as unknown as Membership[];
   if (memberships.length === 0) redirect("/access-pending");
   if (memberships.length === 1) {
-    const { cookies } = await import("next/headers");
-    const cookieStore = await cookies();
-    cookieStore.set("active-institute", memberships[0].institute_id, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 30
-    });
     const role = memberships[0].role;
     redirect(role === "student" ? "/student" : role === "teacher" ? "/teacher" : role === "owner" || role === "admin" ? "/institute" : "/access-pending");
   }
