@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(8);
+select plan(9);
 
 insert into auth.users (id, email) values
   ('10000000-0000-4000-8000-000000000001', 'phase1-admin-a@example.test'),
@@ -31,6 +31,12 @@ insert into public.academic_years (id, institute_id, name, starts_on, ends_on) v
 insert into public.classes (id, institute_id, academic_year_id, name) values
   ('40000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', 'Class 10'),
   ('40000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000002', 'Class 10');
+
+insert into public.usage_ledger
+  (institute_id, user_id, feature, provider, model, input_tokens, output_tokens)
+values
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 'chat', 'test-provider', 'test-model', 10, 20),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000004', 'chat', 'test-provider', 'test-model', 10, 20);
 
 insert into public.student_enrollments
   (institute_id, student_user_id, academic_year_id, class_id)
@@ -73,6 +79,11 @@ select results_eq(
   'select count(*) from public.institute_members',
   array[3::bigint],
   'Institute A admin sees only Institute A memberships'
+);
+select results_eq(
+  'select count(*) from public.usage_ledger',
+  array[0::bigint],
+  'Institute A admin cannot read individual student usage rows'
 );
 select results_eq(
   $$select count(*) from public.institutes
