@@ -2,7 +2,14 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(11);
+select plan(20);
+
+insert into auth.users (id, email) values
+  ('90000000-0000-4000-8000-000000000001', 'phase2-nonadmin@example.test'),
+  ('90000000-0000-4000-8000-000000000002', 'phase2-platform-admin@example.test');
+
+insert into public.institutes (id, name, slug) values
+  ('a0000000-0000-4000-8000-000000000001', 'Phase 2 Quota Test Institute', 'phase2-quota-test');
 
 select has_function(
   'public',
@@ -62,6 +69,102 @@ select ok(
   (select relrowsecurity from pg_class where oid = 'private.invitation_rate_limits'::regclass),
   'invitation rate-limit table has row-level security enabled'
 );
+
+set local role authenticated;
+set local request.jwt.claim.sub = '90000000-0000-4000-8000-000000000001';
+select is(
+  public.is_platform_admin(),
+  false,
+  'ordinary authenticated user is not a platform admin'
+);
+reset role;
+
+set local role service_role;
+insert into private.platform_admins (user_id)
+values ('90000000-0000-4000-8000-000000000002');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claim.sub = '90000000-0000-4000-8000-000000000002';
+select is(
+  public.is_platform_admin(),
+  true,
+  'registered platform admin passes the boolean access check'
+);
+select throws_ok(
+  $insert into private.platform_admins (user_id) values ('90000000-0000-4000-8000-000000000001')$,
+  '42501',
+  null,
+  'authenticated users cannot self-promote into the platform-admin registry'
+);
+reset role;
+
+set local role service_role;
+select is(
+  public.consume_invitation_quota(
+    'a0000000-0000-4000-8000-000000000001',
+    '90000000-0000-4000-8000-000000000001',
+    2,
+    60
+  ),
+  true,
+  'first invitation attempt is allowed'
+);
+select is(
+  public.consume_invitation_quota(
+    'a0000000-0000-4000-8000-000000000001',
+    '90000000-0000-4000-8000-000000000001',
+    2,
+    60
+  ),
+  true,
+  'second invitation attempt is allowed within the configured limit'
+);
+select is(
+  public.consume_invitation_quota(
+    'a0000000-0000-4000-8000-000000000001',
+    '90000000-0000-4000-8000-000000000001',
+    2,
+    60
+  ),
+  false,
+  'third invitation attempt is rejected after the configured limit'
+);
+update private.invitation_rate_limits
+set window_started_at = now() - interval '61 seconds'
+where institute_id = 'a0000000-0000-4000-8000-000000000001'
+  and actor_user_id = '90000000-0000-4000-8000-000000000001';
+select is(
+  public.consume_invitation_quota(
+    'a0000000-0000-4000-8000-000000000001',
+    '90000000-0000-4000-8000-000000000001',
+    2,
+    60
+  ),
+  true,
+  'invitation quota resets after its time window expires'
+);
+select is(
+  public.consume_invitation_quota(
+    'a0000000-0000-4000-8000-000000000001',
+    '90000000-0000-4000-8000-000000000001',
+    0,
+    60
+  ),
+  false,
+  'invalid invitation attempt limits are rejected'
+);
+select is(
+  public.consume_invitation_quota(
+    'a0000000-0000-4000-8000-000000000001',
+    '90000000-0000-4000-8000-000000000001',
+    2,
+    59
+  ),
+  false,
+  'invalid invitation quota windows are rejected'
+);
+reset role;
 
 select * from finish();
 rollback;
