@@ -1,6 +1,4 @@
--- Phase 2: expose a non-enumerating platform-admin check to authenticated sessions.
--- The private membership table itself remains inaccessible through the browser API.
-
+-- Phase 2: secure platform-admin checks and invitation throttling.
 begin;
 
 create or replace function public.is_platform_admin()
@@ -9,20 +7,17 @@ language sql
 stable
 security definer
 set search_path = pg_catalog
-as $$
+as $function$
   select exists (
     select 1
     from private.platform_admins pa
     where pa.user_id = (select auth.uid())
   );
-$$;
+$function$;
 
 revoke all on function public.is_platform_admin() from public, anon;
 grant execute on function public.is_platform_admin() to authenticated;
 
-
--- Server-only, atomic invitation quota. The application cannot bypass this
--- through a browser client; only the server service role may consume quota.
 create table private.invitation_rate_limits (
   institute_id uuid not null references public.institutes(id) on delete cascade,
   actor_user_id uuid not null references auth.users(id) on delete cascade,
@@ -44,7 +39,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = pg_catalog
-as $
+as $function$
 declare
   _allowed boolean;
 begin
@@ -71,7 +66,7 @@ begin
 
   return coalesce(_allowed, false);
 end;
-$;
+$function$;
 
 revoke all on function public.consume_invitation_quota(uuid, uuid, integer, integer) from public, anon, authenticated;
 grant execute on function public.consume_invitation_quota(uuid, uuid, integer, integer) to service_role;
