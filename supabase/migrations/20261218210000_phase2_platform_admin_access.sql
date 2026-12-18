@@ -26,6 +26,7 @@ create table private.invitation_rate_limits (
   primary key (institute_id, actor_user_id)
 );
 
+alter table private.invitation_rate_limits enable row level security;
 revoke all on table private.invitation_rate_limits from public, anon, authenticated;
 grant select, insert, update, delete on table private.invitation_rate_limits to service_role;
 
