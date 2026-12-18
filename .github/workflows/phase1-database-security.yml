@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: phase1-database-security
+  group: phase1-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -42,6 +42,9 @@ jobs:
 
       - name: Rebuild local database from migrations
         run: supabase db reset
+
+      - name: Confirm local migration history
+        run: supabase migration list
 
       - name: Run database lint
         run: supabase db lint
