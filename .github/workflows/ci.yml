@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify:
@@ -22,6 +22,18 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Commit generated npm lockfile
+        if: github.event_name == 'push' && !cancelled()
+        run: |
+          if [ -f package-lock.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: add npm lockfile"
+              git push
+            fi
+          fi
       - name: Lint
         run: npm run lint
       - name: TypeScript check
