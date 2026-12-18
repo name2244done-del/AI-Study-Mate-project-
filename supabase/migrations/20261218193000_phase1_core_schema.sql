@@ -13,7 +13,8 @@ create table public.profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
   display_name text check (display_name is null or length(display_name) <= 120),
   avatar_path text,
-  preferred_language text not null default 'en' check (preferred_language ~ '^[a-z]{2}(-[A-Z]{2})?
+  preferred_language text not null default 'en' check (preferred_language in ('en','hi','or')),
+  created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
