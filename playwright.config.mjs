@@ -23,7 +23,7 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
       NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000",
       SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY ?? "",
-      LOCAL_INBUCKET_URL: process.env.LOCAL_INBUCKET_URL ?? "http://127.0.0.1:54324",
+      LOCAL_MAILPIT_URL: process.env.LOCAL_MAILPIT_URL ?? "http://127.0.0.1:54324",
     },
   },
 });
