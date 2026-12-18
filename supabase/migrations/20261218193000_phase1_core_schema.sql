@@ -322,49 +322,80 @@ for update to authenticated
 using (private.has_institute_role(institute_id, array['owner','admin']::text[]))
 with check (private.has_institute_role(institute_id, array['owner','admin']::text[]));
 
-create policy academic_years_read_member on public.academic_years
+create policy academic_years_read_enrolled_or_admin on public.academic_years
 for select to authenticated
-using (private.has_institute_role(institute_id, array['owner','admin','teacher','student']::text[]));
+using (
+  private.has_institute_role(institute_id, array['owner','admin']::text[])
+  or exists (
+    select 1 from public.student_enrollments e
+    where e.institute_id = academic_years.institute_id
+      and e.academic_year_id = academic_years.id
+      and e.student_user_id = (select auth.uid())
+      and e.status = 'active'
+  )
+);
 create policy academic_years_manage_admin on public.academic_years
 for all to authenticated
 using (private.has_institute_role(institute_id, array['owner','admin']::text[]))
 with check (private.has_institute_role(institute_id, array['owner','admin']::text[]));
 
-create policy courses_read_member on public.courses
+-- Course-to-enrollment mapping is a later schema step; until then only admins
+-- can read this catalogue table. Do not expose the entire institute catalogue.
+create policy courses_read_admin on public.courses
 for select to authenticated
-using (private.has_institute_role(institute_id, array['owner','admin','teacher','student']::text[]));
+using (private.has_institute_role(institute_id, array['owner','admin']::text[]));
 create policy courses_manage_admin on public.courses
 for all to authenticated
 using (private.has_institute_role(institute_id, array['owner','admin']::text[]))
 with check (private.has_institute_role(institute_id, array['owner','admin']::text[]));
 
-create policy classes_read_member on public.classes
+create policy classes_read_enrolled_or_admin on public.classes
 for select to authenticated
-using (private.has_institute_role(institute_id, array['owner','admin','teacher','student']::text[]));
+using (
+  private.has_institute_role(institute_id, array['owner','admin']::text[])
+  or exists (
+    select 1 from public.student_enrollments e
+    where e.institute_id = classes.institute_id
+      and e.class_id = classes.id
+      and e.student_user_id = (select auth.uid())
+      and e.status = 'active'
+  )
+);
 create policy classes_manage_admin on public.classes
 for all to authenticated
 using (private.has_institute_role(institute_id, array['owner','admin']::text[]))
 with check (private.has_institute_role(institute_id, array['owner','admin']::text[]));
 
-create policy batches_read_member on public.batches
+create policy batches_read_enrolled_or_admin on public.batches
 for select to authenticated
-using (private.has_institute_role(institute_id, array['owner','admin','teacher','student']::text[]));
+using (
+  private.has_institute_role(institute_id, array['owner','admin']::text[])
+  or exists (
+    select 1 from public.student_enrollments e
+    where e.institute_id = batches.institute_id
+      and e.batch_id = batches.id
+      and e.student_user_id = (select auth.uid())
+      and e.status = 'active'
+  )
+);
 create policy batches_manage_admin on public.batches
 for all to authenticated
 using (private.has_institute_role(institute_id, array['owner','admin']::text[]))
 with check (private.has_institute_role(institute_id, array['owner','admin']::text[]));
 
-create policy subjects_read_member on public.subjects
+-- Subject-to-class and teacher-assignment mappings are intentionally deferred.
+-- Until those relationships exist, subject records remain admin-only.
+create policy subjects_read_admin on public.subjects
 for select to authenticated
-using (private.has_institute_role(institute_id, array['owner','admin','teacher','student']::text[]));
+using (private.has_institute_role(institute_id, array['owner','admin']::text[]));
 create policy subjects_manage_admin on public.subjects
 for all to authenticated
 using (private.has_institute_role(institute_id, array['owner','admin']::text[]))
 with check (private.has_institute_role(institute_id, array['owner','admin']::text[]));
 
-create policy topics_read_member on public.topics
+create policy topics_read_admin on public.topics
 for select to authenticated
-using (private.has_institute_role(institute_id, array['owner','admin','teacher','student']::text[]));
+using (private.has_institute_role(institute_id, array['owner','admin']::text[]));
 create policy topics_manage_admin on public.topics
 for all to authenticated
 using (private.has_institute_role(institute_id, array['owner','admin']::text[]))
