@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { getSafeAuthNext } from "@/lib/auth/redirects";
 
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const [message, setMessage] = useState("Verifying your secure sign-in link…");
 
   useEffect(() => {
     let active = true;
@@ -68,7 +67,7 @@ export default function AuthCallbackPage() {
       <section className="w-full max-w-md rounded-3xl border border-[var(--border)] bg-white p-7 text-center shadow-sm sm:p-9">
         <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-violet-200 border-t-violet-700" aria-hidden="true" />
         <h1 className="mt-6 text-xl font-semibold">Securing your account</h1>
-        <p className="mt-3 text-sm leading-6 text-[var(--muted)]" role="status">{message}</p>
+        <p className="mt-3 text-sm leading-6 text-[var(--muted)]" role="status">Verifying your secure sign-in link…</p>
       </section>
     </main>
   );
