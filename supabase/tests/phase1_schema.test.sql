@@ -1,0 +1,97 @@
+-- Phase 1 schema/security smoke tests.
+-- Run only against a disposable local Supabase database with: supabase test db
+begin;
+select plan(10);
+
+select ok(
+  (select count(*) = 14
+   from information_schema.tables
+   where table_schema = 'public'
+     and table_name in (
+       'profiles','institutes','institute_members','institute_settings',
+       'academic_years','courses','classes','batches','subjects','topics',
+       'student_enrollments','consent_records','audit_logs','usage_ledger'
+     )),
+  'all 14 Phase 1 public tables exist'
+);
+
+select ok(
+  (select count(*) = 14
+   from pg_class c
+   join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'public'
+     and c.relkind = 'r'
+     and c.relrowsecurity
+     and c.relname in (
+       'profiles','institutes','institute_members','institute_settings',
+       'academic_years','courses','classes','batches','subjects','topics',
+       'student_enrollments','consent_records','audit_logs','usage_ledger'
+     )),
+  'RLS is enabled on every Phase 1 public table'
+);
+
+select ok(
+  (select count(*) = 23
+   from pg_policies
+   where schemaname = 'public'
+     and tablename in (
+       'profiles','institutes','institute_members','institute_settings',
+       'academic_years','courses','classes','batches','subjects','topics',
+       'student_enrollments','consent_records','audit_logs','usage_ledger'
+     )),
+  'all 23 intended RLS policies exist'
+);
+
+select ok(
+  not has_table_privilege('anon', 'public.institutes', 'select')
+  and not has_table_privilege('anon', 'public.profiles', 'select'),
+  'anon cannot read institute or profile data'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.institute_members', 'insert')
+  and not has_table_privilege('authenticated', 'public.institute_members', 'update')
+  and not has_table_privilege('authenticated', 'public.institute_members', 'delete'),
+  'authenticated users cannot provision or change memberships'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.audit_logs', 'insert')
+  and not has_table_privilege('authenticated', 'public.audit_logs', 'update')
+  and not has_table_privilege('authenticated', 'public.audit_logs', 'delete'),
+  'audit log writes are server-only and append-only for app roles'
+);
+
+select ok(
+  not has_table_privilege('anon', 'private.platform_admins', 'select')
+  and not has_table_privilege('authenticated', 'private.platform_admins', 'select'),
+  'platform admin allowlist is inaccessible to browser roles'
+);
+
+select ok(
+  has_function_privilege('authenticated', 'private.has_institute_role(uuid,text[])', 'execute')
+  and not has_function_privilege('anon', 'private.has_institute_role(uuid,text[])', 'execute'),
+  'membership helper is callable only by authenticated role'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.institutes', 'insert')
+  and not has_table_privilege('authenticated', 'public.student_enrollments', 'insert')
+  and not has_table_privilege('authenticated', 'public.consent_records', 'insert'),
+  'institute provisioning, enrollments, and consent recording are server-controlled'
+);
+
+select ok(
+  (select count(*) = 4
+   from pg_constraint
+   where conname in (
+     'classes_academic_year_id_institute_id_fkey',
+     'batches_class_id_institute_id_fkey',
+     'topics_parent_topic_id_institute_id_subject_id_fkey',
+     'student_enrollments_batch_id_institute_id_class_id_fkey'
+   )),
+  'all four critical tenant-safe composite foreign keys exist'
+);
+
+select * from finish();
+rollback;
