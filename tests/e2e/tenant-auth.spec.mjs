@@ -187,21 +187,26 @@ test("multi-institute selection can switch to the second institute and its disti
   await expect(page.getByRole("heading", { name: fixtures.instituteB.name })).toBeVisible();
 });
 
-test("suspended membership and forged institute cookie do not grant access", async ({ page, context }) => {
-  await login(page, fixtures.users.suspended);
-  await expect(page).toHaveURL(/\/access-pending$/);
-  await page.getByRole("button", { name: "Sign out" }).click();
+test("suspended membership and forged institute cookie do not grant access", async ({ browser }) => {
+  const suspendedContext = await browser.newContext();
+  const suspendedPage = await suspendedContext.newPage();
+  await login(suspendedPage, fixtures.users.suspended);
+  await expect(suspendedPage).toHaveURL(/\/access-pending$/);
+  await suspendedContext.close();
 
-  await login(page, fixtures.users.studentA);
-  await expect(page).toHaveURL(/\/student$/);
-  await context.addCookies([{
+  const studentContext = await browser.newContext();
+  const studentPage = await studentContext.newPage();
+  await login(studentPage, fixtures.users.studentA);
+  await expect(studentPage).toHaveURL(/\/student$/);
+  await studentContext.addCookies([{
     name: "active-institute", value: fixtures.instituteB.id,
     domain: "127.0.0.1", path: "/", httpOnly: true, sameSite: "Lax"
   }]);
-  await page.goto("/institute");
-  await expect(page).toHaveURL(/\/student$/);
-  await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
-  await expect(page.getByText(fixtures.instituteB.name)).toHaveCount(0);
+  await studentPage.goto("/institute");
+  await expect(studentPage).toHaveURL(/\/student$/);
+  await expect(studentPage.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
+  await expect(studentPage.getByText(fixtures.instituteB.name)).toHaveCount(0);
+  await studentContext.close();
 });
 
 test("RLS blocks Institute A student from reading or writing Institute B data", async () => {
