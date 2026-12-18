@@ -1,6 +1,6 @@
 # Phase 1 — Migration and Security Test Plan
 
-Status: PREPARED FOR LOCAL VALIDATION — NOT APPLIED TO HOSTED SUPABASE
+Status: LOCAL CI VALIDATION — FINAL RLS HARDENING IN PROGRESS; NOT APPLIED TO HOSTED SUPABASE
 
 ## Approval recorded
 The user explicitly approved the Phase 1 schema and all three defaults:
@@ -22,15 +22,16 @@ The user explicitly approved the Phase 1 schema and all three defaults:
 - Student enrollment is restricted to an active student membership in the same institute.
 - Audit writes and consent recording are server-controlled; browser roles cannot modify or delete audit rows.
 - Student usage reads are limited to their own records and active institute membership. Institute-wide aggregates must be computed by a server endpoint and must not expose per-student records.
-- No policy grants teachers batch-roster access yet; that requires the future teacher-to-batch assignment table and its own RLS tests.
+- No policy grants teachers batch-roster or academic catalogue access yet; that requires the future teacher-to-batch assignment table and its own RLS tests.
+- Students can read only their own active enrolled academic year, class, and batch. Course, subject, and topic tables remain admin-only until explicit enrollment-to-catalogue relationships are implemented and tested.
 - Consent rows are created through a server-side workflow so any required guardian consent can be validated; students cannot self-assert guardian consent through direct table inserts.
 
 ## Test files
 - `supabase/tests/phase1_schema.test.sql`: pgTAP checks for table creation, RLS enablement, policy count, grants, private platform-admin isolation, server-only write paths, and tenant-safe composite constraints.
-- `supabase/tests/phase1_rls_behavior.test.sql`: pgTAP behavior tests for student isolation, institute-admin boundaries, cross-tenant foreign-key rejection, multiple institute memberships, own usage visibility, and suspended-institute access.
+- phase1_rls_behavior.test.sql: pgTAP behavior tests for student isolation, institute-admin boundaries, cross-tenant foreign-key rejection, multiple institute memberships, own usage visibility, suspended-institute access, enrolled-only academic-year/class/batch reads, and denial of unlinked course/subject/topic and unassigned teacher catalogue access.
 
 ## Local verification procedure
-The Supabase CLI and Docker are not installed in the current execution environment. Therefore, the migration has not been parsed or applied to a local Postgres stack, and the pgTAP tests have not been executed. The timestamped migration filename was prepared in the repository, but it must be regenerated with the current CLI before use.
+GitHub Actions run #14 passed the earlier 13-assertion RLS test version. Additional catalogue-boundary tests and stricter policies have now been committed and must pass a fresh CI run before Phase 1 is closed.
 
 After installing the current Supabase CLI and Docker:
 1. Run `supabase --version`, `supabase --help`, and the relevant `supabase migration new --help` / `supabase test db --help` commands.
