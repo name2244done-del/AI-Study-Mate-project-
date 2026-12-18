@@ -202,9 +202,9 @@ revoke all on table
   public.academic_years, public.courses, public.classes, public.batches,
   public.subjects, public.topics, public.student_enrollments,
   public.consent_records, public.audit_logs, public.usage_ledger
-from anon, authenticated, service_role;
+from public, anon, authenticated, service_role;
 revoke all on sequence public.audit_logs_id_seq, public.usage_ledger_id_seq
-from anon, authenticated, service_role;
+from public, anon, authenticated, service_role;
 
 create index institute_members_user_status_idx on public.institute_members(user_id, status);
 create index institute_members_institute_role_status_idx on public.institute_members(institute_id, role, status);
