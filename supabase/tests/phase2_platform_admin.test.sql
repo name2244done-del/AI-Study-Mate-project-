@@ -92,7 +92,7 @@ select is(
   'registered platform admin passes the boolean access check'
 );
 select throws_ok(
-  $insert into private.platform_admins (user_id) values ('90000000-0000-4000-8000-000000000001')$,
+  'insert into private.platform_admins (user_id) values (''90000000-0000-4000-8000-000000000001'')',
   '42501',
   null,
   'authenticated users cannot self-promote into the platform-admin registry'
