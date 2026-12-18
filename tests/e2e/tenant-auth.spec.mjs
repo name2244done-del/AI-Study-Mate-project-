@@ -106,7 +106,7 @@ test.beforeAll(async () => {
     studentB: await createUser("student-b"),
     teacherA: await createUser("teacher-a"),
     adminA: await createUser("admin-a"),
-    dual: await createUser("dual-role"),
+    dual: await createUser("dual"),
     suspended: await createUser("suspended")
   };
   fixtures.instituteA = await createInstitute(fixtures.instituteA);
