@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(9);
+select plan(11);
 
 insert into auth.users (id, email) values
   ('10000000-0000-4000-8000-000000000001', 'phase1-admin-a@example.test'),
@@ -63,6 +63,11 @@ select results_eq(
   array[1::bigint],
   'Student A sees only their own enrollment'
 );
+select results_eq(
+  'select count(*) from public.usage_ledger',
+  array[1::bigint],
+  'Student A can see their own usage row'
+);
 select throws_ok(
   $$insert into public.institute_members (institute_id, user_id, role, status)
     values ('20000000-0000-4000-8000-000000000001',
@@ -107,6 +112,19 @@ select results_eq(
   'select count(*) from public.institutes',
   array[2::bigint],
   'A user can access both institutes they belong to'
+);
+
+-- Suspending an institute must immediately block member-scoped reads.
+reset role;
+update public.institutes
+set status = 'suspended'
+where id = '20000000-0000-4000-8000-000000000002';
+set local role authenticated;
+set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000004';
+select results_eq(
+  'select count(*) from public.institutes',
+  array[0::bigint],
+  'Members cannot access an institute after it is suspended'
 );
 
 select * from finish();
