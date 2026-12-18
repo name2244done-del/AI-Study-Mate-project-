@@ -1,6 +1,8 @@
 -- Phase 1 schema/security smoke tests.
 -- Run only against a disposable local Supabase database with: supabase test db
 begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
 select plan(10);
 
 select ok(
