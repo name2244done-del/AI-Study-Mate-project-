@@ -9,7 +9,7 @@ The user explicitly approved the Phase 1 schema and all three defaults:
 - Institute admins receive aggregate usage analytics only; prompt/response content and per-user usage rows are not exposed to them through browser policies.
 
 ## Migration contents
-`20261218190000_phase1_core_schema.sql` creates the core identity, institute, academic, consent, audit, and usage tables; tenant-safe composite foreign keys; indexes; private membership helpers; enrollment validation; RLS policies; and explicit authenticated-only grants.
+`20261218190000_phase1_core_schema.sql` creates the core identity, institute, academic, consent, audit, and usage tables; tenant-safe composite foreign keys; indexes; private membership helpers; enrollment validation; RLS policies; and explicit least-privilege grants for authenticated clients and the server-only service role.
 
 Later-phase AI, voice, materials, quiz, and subscription tables are intentionally excluded.
 
@@ -26,18 +26,20 @@ Later-phase AI, voice, materials, quiz, and subscription tables are intentionall
 
 ## Test files
 - `supabase/tests/phase1_schema.test.sql`: pgTAP smoke checks for table creation, RLS enablement, policy count, grants, private platform-admin isolation, server-only write paths, and tenant-safe composite constraints.
+- `supabase/tests/phase1_rls_behavior.test.sql`: multi-institute behavior tests for student isolation, admin boundaries, cross-tenant foreign-key rejection, multiple institute memberships, own usage visibility, and suspended-institute access.
 
 ## Local verification procedure
 The Supabase CLI is not installed in the current execution environment, so the migration filename could not be generated with `supabase migration new`, and no local Postgres stack was available. The file follows the standard timestamped migration naming convention but must be regenerated/validated with the CLI before application.
 
 After installing the current Supabase CLI and Docker:
-1. Run `supabase --version` and `supabase --help`.
-2. Set up the CLI in the repository without linking or pushing to hosted production.
-3. Run `supabase start`.
-4. Run `supabase db reset` against the local stack only.
-5. Run `supabase test db`.
-6. Review migration output and run Supabase security/performance advisors against the disposable local project if supported.
-7. Fix all failures and repeat the local test suite.
+1. Run `supabase --version`, `supabase --help`, and the relevant `supabase migration new --help` / `supabase test db --help` commands.
+2. Initialize or verify the repository's local `supabase/config.toml` without linking or pushing to hosted production. Preserve the prepared migration and test files.
+3. Generate a migration filename with `supabase migration new phase1_core_schema`, then transfer the reviewed SQL into that CLI-generated file and remove the manually named draft file.
+4. Run `supabase start` using Docker.
+5. Run `supabase db reset` against the local stack only.
+6. Run `supabase test db` and `supabase db lint` against the local stack.
+7. Review migration output and run Supabase security/performance advisors against the disposable local project if supported.
+8. Fix all failures and repeat the local test suite.
 
 ## Hosted project boundary
 No SQL, migration, auth setting, or data change has been applied to hosted project `izbawwjygjxrdbgkqteg`. Hosted schema changes require a separate, explicit user approval after the local migration and tests have been reviewed.
