@@ -1,61 +1,67 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createAuthCallbackClient } from "@/lib/supabase/client";
 import { getSafeAuthNext } from "@/lib/auth/redirects";
 
+/**
+ * Exchange the callback credential once. React Strict Mode replays effects
+ * during development; sharing this promise prevents two concurrent exchanges
+ * of the same one-time PKCE code.
+ */
+async function completeAuth(): Promise<string> {
+  const url = new URL(window.location.href);
+  const next = getSafeAuthNext(url.searchParams.get("next"));
+  const supabase = createAuthCallbackClient();
+  const code = url.searchParams.get("code");
+  const tokenHash = url.searchParams.get("token_hash");
+  const type = url.searchParams.get("type");
+  const fragment = new URLSearchParams(url.hash.replace(/^#/, ""));
+  const accessToken = fragment.get("access_token");
+  const refreshToken = fragment.get("refresh_token");
+
+  let error: Error | null = null;
+
+  if (code) {
+    const result = await supabase.auth.exchangeCodeForSession(code);
+    error = result.error;
+  } else if (tokenHash && (type === "invite" || type === "recovery")) {
+    const result = await supabase.auth.verifyOtp({
+      token_hash: tokenHash,
+      type
+    });
+    error = result.error;
+  } else if (accessToken && refreshToken) {
+    const result = await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken
+    });
+    error = result.error;
+  } else {
+    error = new Error("The authentication link is incomplete or expired.");
+  }
+
+  if (error) throw error;
+  return next;
+}
+
 export default function AuthCallbackPage() {
   const router = useRouter();
+  const completionRef = useRef<Promise<string> | null>(null);
 
   useEffect(() => {
     let active = true;
+    completionRef.current ??= completeAuth();
 
-    async function completeAuth() {
-      const url = new URL(window.location.href);
-      const next = getSafeAuthNext(url.searchParams.get("next"));
-      const supabase = createAuthCallbackClient();
-      const code = url.searchParams.get("code");
-      const tokenHash = url.searchParams.get("token_hash");
-      const type = url.searchParams.get("type");
-      const fragment = new URLSearchParams(url.hash.replace(/^#/, ""));
-      const accessToken = fragment.get("access_token");
-      const refreshToken = fragment.get("refresh_token");
-
-      let error: Error | null = null;
-
-      if (code) {
-        const result = await supabase.auth.exchangeCodeForSession(code);
-        error = result.error;
-      } else if (tokenHash && (type === "invite" || type === "recovery")) {
-        const result = await supabase.auth.verifyOtp({
-          token_hash: tokenHash,
-          type
-        });
-        error = result.error;
-      } else if (accessToken && refreshToken) {
-        const result = await supabase.auth.setSession({
-          access_token: accessToken,
-          refresh_token: refreshToken
-        });
-        error = result.error;
-      } else {
-        error = new Error("The authentication link is incomplete or expired.");
+    completionRef.current.then(
+      (next) => {
+        if (active) router.replace(next);
+      },
+      () => {
+        if (active) router.replace("/login?error=invalid");
       }
-
-      if (!active) return;
-
-      if (error) {
-        router.replace("/login?error=invalid");
-        return;
-      }
-
-      router.replace(next);
-    }
-
-    void completeAuth().catch(() => {
-      if (active) router.replace("/login?error=invalid");
-    });
+    );
 
     return () => {
       active = false;
