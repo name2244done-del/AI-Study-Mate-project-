@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(11);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('10000000-0000-4000-8000-000000000001', 'phase1-admin-a@example.test'),
@@ -97,13 +97,49 @@ select results_eq(
   array[0::bigint],
   'Institute A admin cannot read Institute B'
 );
+
+-- Use the server role for integrity assertions so table grants do not mask
+-- the composite foreign-key behavior being tested.
+reset role;
+set local role service_role;
 select throws_ok(
   $$insert into public.classes (institute_id, academic_year_id, name)
     values ('20000000-0000-4000-8000-000000000001',
             '30000000-0000-4000-8000-000000000002', 'Cross-tenant class')$$,
   '23503',
   null,
-  'Cross-institute academic-year reference is rejected'
+  'Cross-institute academic-year reference is rejected by the composite foreign key'
+);
+
+select throws_ok(
+  $$insert into public.student_enrollments
+      (institute_id, student_user_id, academic_year_id, class_id)
+    values ('20000000-0000-4000-8000-000000000001',
+            '10000000-0000-4000-8000-000000000001',
+            '30000000-0000-4000-8000-000000000001',
+            '40000000-0000-4000-8000-000000000001')$$,
+  '23514',
+  null,
+  'Enrollment rejects a member whose institute role is admin, not student'
+);
+
+reset role;
+update public.institute_members
+set status = 'suspended'
+where institute_id = '20000000-0000-4000-8000-000000000002'
+  and user_id = '10000000-0000-4000-8000-000000000004';
+
+set local role service_role;
+select throws_ok(
+  $$insert into public.student_enrollments
+      (institute_id, student_user_id, academic_year_id, class_id)
+    values ('20000000-0000-4000-8000-000000000002',
+            '10000000-0000-4000-8000-000000000004',
+            '30000000-0000-4000-8000-000000000002',
+            '40000000-0000-4000-8000-000000000002')$$,
+  '23514',
+  null,
+  'Enrollment rejects a suspended student membership'
 );
 
 -- The same user can hold a separate role in each institute.
