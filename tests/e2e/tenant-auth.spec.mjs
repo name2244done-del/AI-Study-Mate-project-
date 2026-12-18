@@ -189,6 +189,7 @@ test("multi-institute selection can switch to the second institute and its disti
 test("suspended membership and forged institute cookie do not grant access", async ({ page, context }) => {
   await login(page, fixtures.users.suspended);
   await expect(page).toHaveURL(/\/access-pending$/);
+  await page.getByRole("button", { name: "Sign out" }).click();
 
   await login(page, fixtures.users.studentA);
   await context.addCookies([{
