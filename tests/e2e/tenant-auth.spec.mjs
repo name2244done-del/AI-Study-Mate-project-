@@ -35,7 +35,8 @@ async function createUser(label) {
   });
   expect(response.status, JSON.stringify(data)).toBe(200);
   expect(data.id).toBeTruthy();
-  fixtures.users[label] = { id: data.id, email, password };
+  const fixtureKey = label.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+  fixtures.users[fixtureKey] = { id: data.id, email, password };
   return data.id;
 }
 
