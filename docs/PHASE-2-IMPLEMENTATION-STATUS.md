@@ -1,52 +1,55 @@
-# Phase 2 — Implementation Checkpoint
+# Phase 2 — Authentication & Multi-Institute
 
-Status: authentication foundation implemented on the Phase 2 branch. Phase 2 is not closed yet.
+Status: feature implementation is on the Phase 2 branch. Automated application checks passed on commit 686b1a11fb5dbc05fe855823df7c51a45a327d09; the latest local database migration/pgTAP run is still pending. Do not mark the phase fully closed until the database run and remaining end-to-end gates pass.
 
-## Approved product decision
+## Approved product decisions
 - Email + password sign-in.
-- Accounts are issued by institute invitation.
+- Accounts are issued through institute invitations.
 - Public student/institute sign-up is not provided.
-- Invite recipients create their own password through the secure invite callback.
+- Invite recipients set their own password.
+- One Auth user may have multiple institute memberships, with one role per institute.
+- Institute owners can invite students, teachers, and institute admins; institute admins can invite students and teachers only.
 
-## Implemented in this branch
-- Pinned Supabase packages: `@supabase/ssr` 0.12.7 and `@supabase/supabase-js` 2.120.1.
-- Browser and server Supabase clients with cookie-based SSR sessions.
-- Next.js 16 root `proxy.ts` refreshes and verifies session claims.
-- Email/password sign-in and sign-out server actions.
-- Generic login failure response to avoid account enumeration.
-- Password recovery request and password update flow.
-- Callback supports PKCE code exchange and Supabase invite/recovery token-hash verification.
-- Server-side institute invitation action with role checks:
-  - Owner can invite student, teacher, or institute admin.
-  - Institute admin can invite student or teacher.
-  - Teacher/student cannot invite members.
-  - Institute owner/admin can only invite into their own active institute.
-- Invitation acceptance requires a signed-in invited account and a password set by the recipient.
-- Active membership checks gate student, teacher, and institute owner/admin routes.
-- Multiple active institute memberships can be selected; the selected institute is stored in an HttpOnly cookie and re-validated against the database on protected routes.
-- No authorization decision reads user-editable user metadata.
-- Server-only Supabase secret is kept out of browser environment variables.
-- Unit tests cover role routing, safe callback destinations, and invitation role boundaries.
+## Implemented on this branch
+- Pinned Supabase SSR/client dependencies and committed lockfile.
+- Browser, server, and server-only admin clients.
+- Next.js 16 root proxy refreshes/verifies Supabase session claims.
+- Email/password login and sign-out; generic credential errors.
+- Password recovery and reset flow with fixed callback destinations.
+- PKCE and invite/recovery token-hash callback handling.
+- New-account invitations through Supabase Auth.
+- Existing-account invitations create a pending membership; the user signs in and explicitly accepts it.
+- Invitation acceptance activates only the selected institute membership, never every pending membership on the account.
+- Owner/admin invitation permission and same-institute checks are performed server-side.
+- Atomic invitation throttling: 20 attempts per actor/institute per hour, stored in a private RLS-enabled table and callable only by the server service role.
+- Generic invitation confirmation to avoid disclosing whether an email already has an account.
+- Active membership/institute checks on student, teacher, and institute admin routes.
+- Multiple active institute memberships can be selected; the HttpOnly cookie is revalidated against database membership on protected routes.
+- Platform-admin checks use a boolean-only database function over the private platform-admin registry; a protected read-only /platform-admin overview is present.
+- Platform-admin bootstrap is documented as a manual operator procedure. No self-promotion endpoint exists.
+- Server-only secret key is never exposed through a public environment variable.
+- Database pgTAP assertions cover platform-admin and invitation-rate-limit privilege boundaries and RLS.
 
-## Current validation
-- GitHub Actions run 29 passed:
-  - lockfile refresh
-  - dependency installation
+## Automated validation
+- GitHub Actions application run 50303524954 passed on commit 686b1a11fb5dbc05fe855823df7c51a45a327d09:
+  - npm ci
   - ESLint
   - TypeScript
   - authentication unit tests
   - production build
-- The CI workflow now includes a follow-up job to persist the generated package lockfile to this branch after successful validation.
+- Local-only Supabase workflow 50303524935 was still running at last check. It rebuilds a disposable local database, runs migrations, lint, and pgTAP. It does not connect to hosted Supabase.
 
-## Not yet completed
-- Hosted Phase 1 migration is not applied. Authentication membership queries require the Phase 1 tables to exist in the hosted project.
-- Supabase Auth Site URL, allowed redirect URLs, email delivery/SMTP, and production app origin have not been configured.
-- Server environment variables are not set on Vercel; no production deployment was performed.
-- End-to-end tests with real invited accounts and multi-institute tenant-isolation tests remain pending.
-- The current email invitation path creates a new Auth account; adding an already-registered account to a second institute needs a separately designed, verified workflow.
-- Platform-admin provisioning and dashboard route remain a separate secured task.
+## Remaining closure gates
+- Confirm the latest local Supabase migration + pgTAP run succeeds after the final SQL/test edits.
+- Run end-to-end tests for new invite, existing-account invite, acceptance, login/logout, recovery, and multi-institute selection with disposable test accounts.
+- Complete tenant-isolation checks against a running test database, including cross-institute ID tampering and suspended memberships.
+- Configure Supabase Auth Site URL, allowed redirect URLs, and email delivery/SMTP only after the environment and pilot account are approved.
+- Identify the intended first platform-admin account before any manual bootstrap.
+- Set production environment variables securely in the hosting dashboard only when production setup is separately approved.
 
-## Safety gates
-- No hosted database migration or Auth configuration was changed.
-- No production user accounts or emails were created.
-- Do not deploy this branch until the hosted Phase 1 schema is separately approved and applied, redirect/email configuration is reviewed, and end-to-end security tests pass.
+## Explicit safety boundaries
+- Phase 1 and Phase 2 migrations have not been applied to hosted Supabase.
+- No real invitation emails or production accounts have been created.
+- No Vercel production deployment has been made.
+- Phase 1/2 have not been merged into main.
+- Hosted migration, Auth configuration, initial platform-admin provisioning, production deployment, and final merge each remain separate approval gates.
