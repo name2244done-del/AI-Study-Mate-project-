@@ -19,6 +19,9 @@ export default async function DashboardPage() {
   const userId = claims?.claims?.sub;
   if (!userId) redirect("/login");
 
+  const { data: isPlatformAdmin } = await supabase.rpc("is_platform_admin");
+  if (isPlatformAdmin === true) redirect("/platform-admin");
+
   const { data, error } = await supabase
     .from("institute_members")
     .select("id,institute_id,role,status,institutes!inner(name,slug,status)")
