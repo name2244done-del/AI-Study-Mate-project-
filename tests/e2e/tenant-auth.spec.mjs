@@ -192,6 +192,7 @@ test("suspended membership and forged institute cookie do not grant access", asy
   await page.getByRole("button", { name: "Sign out" }).click();
 
   await login(page, fixtures.users.studentA);
+  await expect(page).toHaveURL(/\/student$/);
   await context.addCookies([{
     name: "active-institute", value: fixtures.instituteB.id,
     domain: "127.0.0.1", path: "/", httpOnly: true, sameSite: "Lax"
