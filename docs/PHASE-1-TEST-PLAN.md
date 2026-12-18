@@ -1,6 +1,6 @@
 # Phase 1 — Migration and Security Test Plan
 
-Status: LOCAL CI VALIDATION — FINAL RLS HARDENING IN PROGRESS; NOT APPLIED TO HOSTED SUPABASE
+Status: PASSED — GitHub Actions run #16; hosted Supabase not changed
 
 ## Approval recorded
 The user explicitly approved the Phase 1 schema and all three defaults:
@@ -30,18 +30,19 @@ The user explicitly approved the Phase 1 schema and all three defaults:
 - `supabase/tests/phase1_schema.test.sql`: pgTAP checks for table creation, RLS enablement, policy count, grants, private platform-admin isolation, server-only write paths, and tenant-safe composite constraints.
 - phase1_rls_behavior.test.sql: pgTAP behavior tests for student isolation, institute-admin boundaries, cross-tenant foreign-key rejection, multiple institute memberships, own usage visibility, suspended-institute access, enrolled-only academic-year/class/batch reads, and denial of unlinked course/subject/topic and unassigned teacher catalogue access.
 
-## Local verification procedure
-GitHub Actions run #14 passed the earlier 13-assertion RLS test version. Additional catalogue-boundary tests and stricter policies have now been committed and must pass a fresh CI run before Phase 1 is closed.
+## Local verification results
+GitHub Actions run #16 (commit `965068c551399aaadf8a0cea6422956cb00255d0`) passed:
+1. Supabase CLI v3 installation.
+2. Local-only Supabase configuration initialization.
+3. Disposable local Supabase stack startup.
+4. Database reset and migration execution.
+5. Migration history verification.
+6. Database lint.
+7. Phase 1 pgTAP schema and RLS behavior tests; all test steps reported success, including the 24-assertion behavior suite.
 
-After installing the current Supabase CLI and Docker:
-1. Run `supabase --version`, `supabase --help`, and the relevant `supabase migration new --help` / `supabase test db --help` commands.
-2. Initialize or verify the repository's local `supabase/config.toml` without linking or pushing to hosted production. Preserve the prepared migration and test files.
-3. Generate a migration filename with `supabase migration new phase1_core_schema`, transfer the reviewed SQL into that CLI-generated file, and remove the manually named draft file.
-4. Run `supabase start` using Docker.
-5. Run `supabase db reset` against the local stack only.
-6. Run `supabase test db` and `supabase db lint` against the local stack.
-7. Review migration output and run Supabase security/performance advisors against the disposable local project if supported.
-8. Fix all failures and repeat the local test suite.
+Run: https://github.com/name2244done-del/AI-Study-Mate-project-/actions/runs/50297765498
+
+The workflow does not link to the hosted project and does not use hosted credentials or `--remote`. The migration file is already committed with its timestamp; no new migration filename needs to be generated for this prepared Phase 1 change.
 
 ## Hosted project boundary
 The hosted Supabase project `izbawwjygjxrdbgkqteg` remains `ACTIVE_HEALTHY` and still has zero migrations. No SQL, migration, auth setting, or data change has been applied to it. Hosted schema changes require a separate, explicit user approval after local migration and security tests have passed and been reviewed.
