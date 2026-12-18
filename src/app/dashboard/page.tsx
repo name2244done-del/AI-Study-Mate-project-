@@ -11,6 +11,8 @@ type Membership = {
   institutes: { name: string; slug: string; status: string } | null;
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
