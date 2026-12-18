@@ -189,14 +189,14 @@ test("multi-institute selection can switch to the second institute and its disti
 
 test("suspended membership and forged institute cookie do not grant access", async ({ page, browser }) => {
   await login(page, fixtures.users.suspended);
-  await expect(page).toHaveURL(/\\/access-pending$/);
+  await expect(page).toHaveURL(/\/access-pending$/);
 
   // Use a fresh browser context so the second identity has no inherited cookies.
   const isolatedContext = await browser.newContext({ baseURL: "http://127.0.0.1:3000" });
   try {
     const studentPage = await isolatedContext.newPage();
     await login(studentPage, fixtures.users.studentA);
-    await expect(studentPage).toHaveURL(/\\/student$/);
+    await expect(studentPage).toHaveURL(/\/student$/);
 
     // A forged Institute B cookie must not switch the Institute A student tenant.
     await isolatedContext.addCookies([{
@@ -208,7 +208,7 @@ test("suspended membership and forged institute cookie do not grant access", asy
       sameSite: "Lax"
     }]);
     await studentPage.goto("/institute");
-    await expect(studentPage).toHaveURL(/\\/student$/);
+    await expect(studentPage).toHaveURL(/\/student$/);
     await expect(studentPage.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
     await expect(studentPage.getByText(fixtures.instituteB.name)).toHaveCount(0);
   } finally {
