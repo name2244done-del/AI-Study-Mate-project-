@@ -66,6 +66,7 @@ select throws_ok(
 );
 
 -- Institute A admin can see their institute roster, but not Institute B.
+reset role;
 set local role authenticated;
 set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000001';
 select results_eq(
@@ -88,6 +89,7 @@ select throws_ok(
 );
 
 -- The same user can hold a separate role in each institute.
+reset role;
 set local role authenticated;
 set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000005';
 select results_eq(
