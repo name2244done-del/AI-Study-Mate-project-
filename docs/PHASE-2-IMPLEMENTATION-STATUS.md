@@ -25,8 +25,8 @@ Status: feature implementation is on the Phase 2 branch. Automated application c
 - Generic invitation confirmation to avoid disclosing whether an email already has an account.
 - Active membership/institute checks on student, teacher, and institute admin routes.
 - Multiple active institute memberships can be selected; the HttpOnly cookie is revalidated against database membership on protected routes.
-- Platform-admin checks use a boolean-only database function over the private platform-admin registry; a protected read-only /platform-admin overview is present.
-- Platform-admin bootstrap is documented as a manual operator procedure. No self-promotion endpoint exists.
+- Platform-admin checks use a boolean-only database function over the private platform-admin registry; a protected /platform-admin console can create institutes and invite their first owner.
+- Platform admins can create institutes and invite the first owner through a server-only action. Platform-admin bootstrap is documented as a manual operator procedure; no self-promotion endpoint exists.
 - Server-only secret key is never exposed through a public environment variable.
 - Database pgTAP assertions cover platform-admin and invitation-rate-limit privilege boundaries and RLS.
 
