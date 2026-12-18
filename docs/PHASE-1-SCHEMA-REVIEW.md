@@ -64,7 +64,7 @@ These will be introduced with the feature phase that needs them, each with tenan
 
 - Every institute-owned table includes `institute_id NOT NULL` (except explicitly platform-global records).
 - Use composite unique keys and foreign keys such as `(id, institute_id)` so a row cannot reference a parent from another institute.
-- `institute_members` has one active membership per user per institute; multiple institute memberships are allowed only if product policy later requires them.
+- `institute_members` has at most one membership per user per institute; a user may belong to multiple institutes, with a separate role in each.
 - `student_enrollments.student_user_id` must have an active `student` membership in the same institute. Enforce through a controlled server workflow/constraint trigger only after reviewing the implementation details.
 - Index every `institute_id`, membership lookup `(user_id, status)`, and foreign-key path used by RLS.
 - Soft status fields are preferred for institutes/memberships; avoid cascading deletion of academic history.
