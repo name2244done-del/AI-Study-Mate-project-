@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(13);
+select plan(24);
 
 insert into auth.users (id, email) values
   ('10000000-0000-4000-8000-000000000001', 'phase1-admin-a@example.test'),
@@ -32,6 +32,17 @@ insert into public.classes (id, institute_id, academic_year_id, name) values
   ('40000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', 'Class 10'),
   ('40000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000002', 'Class 10');
 
+insert into public.batches (id, institute_id, class_id, name) values
+  ('50000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000001', 'Batch A'),
+  ('50000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000002', '40000000-0000-4000-8000-000000000002', 'Batch B');
+
+insert into public.courses (id, institute_id, name) values
+  ('60000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'Course A');
+insert into public.subjects (id, institute_id, name) values
+  ('70000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'Subject A');
+insert into public.topics (id, institute_id, subject_id, title) values
+  ('80000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '70000000-0000-4000-8000-000000000001', 'Topic A');
+
 insert into public.usage_ledger
   (institute_id, user_id, feature, provider, model, input_tokens, output_tokens)
 values
@@ -39,10 +50,10 @@ values
   ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000004', 'chat', 'test-provider', 'test-model', 10, 20);
 
 insert into public.student_enrollments
-  (institute_id, student_user_id, academic_year_id, class_id)
+  (institute_id, student_user_id, academic_year_id, class_id, batch_id)
 values
-  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000001'),
-  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000004', '30000000-0000-4000-8000-000000000002', '40000000-0000-4000-8000-000000000002');
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001'),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000004', '30000000-0000-4000-8000-000000000002', '40000000-0000-4000-8000-000000000002', '50000000-0000-4000-8000-000000000002');
 
 -- Student A: only their own institute, membership and enrollment are visible.
 set local role authenticated;
@@ -68,6 +79,12 @@ select results_eq(
   array[1::bigint],
   'Student A can see their own usage row'
 );
+select results_eq('select count(*) from public.academic_years', array[1::bigint], 'Student A sees only their enrolled academic year');
+select results_eq('select count(*) from public.classes', array[1::bigint], 'Student A sees only their enrolled class');
+select results_eq('select count(*) from public.batches', array[1::bigint], 'Student A sees only their enrolled batch');
+select results_eq('select count(*) from public.courses', array[0::bigint], 'Student A cannot read unlinked institute course catalogue');
+select results_eq('select count(*) from public.subjects', array[0::bigint], 'Student A cannot read unlinked institute subject catalogue');
+select results_eq('select count(*) from public.topics', array[0::bigint], 'Student A cannot read unlinked institute topic catalogue');
 select throws_ok(
   $$insert into public.institute_members (institute_id, user_id, role, status)
     values ('20000000-0000-4000-8000-000000000001',
@@ -91,6 +108,8 @@ select results_eq(
   array[0::bigint],
   'Institute A admin cannot read individual student usage rows'
 );
+select results_eq('select count(*) from public.classes', array[1::bigint], 'Institute A admin can read its own class catalogue');
+select results_eq('select count(*) from public.courses', array[1::bigint], 'Institute A admin can read its own course catalogue');
 select results_eq(
   $$select count(*) from public.institutes
     where id = '20000000-0000-4000-8000-000000000002'::uuid$$,
@@ -141,6 +160,14 @@ select throws_ok(
   null,
   'Enrollment rejects a suspended student membership'
 );
+
+-- A teacher has no batch roster or unassigned academic catalogue access.
+reset role;
+set local role authenticated;
+set local request.jwt.claim.sub = '10000000-0000-4000-8000-000000000005';
+select results_eq('select count(*) from public.classes', array[0::bigint], 'Teacher cannot read classes before assignment relationships exist');
+select results_eq('select count(*) from public.batches', array[0::bigint], 'Teacher cannot read batches before assignment relationships exist');
+select results_eq('select count(*) from public.courses', array[0::bigint], 'Teacher cannot read unassigned course catalogue');
 
 -- The same user can hold a separate role in each institute.
 reset role;
