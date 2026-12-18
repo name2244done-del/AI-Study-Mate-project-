@@ -2,10 +2,13 @@ import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlatformAdmin } from "@/lib/auth/require-platform-admin";
 import { signOut } from "@/app/login/actions";
+import { createInstituteWithOwner } from "./actions";
+
+type Props = { searchParams: Promise<{ created?: string; error?: string }> };
 
 export const dynamic = "force-dynamic";
 
-export default async function PlatformAdminPage() {
+export default async function PlatformAdminPage({ searchParams }: Props) {
   await requirePlatformAdmin();
   const admin = createAdminClient();
 
@@ -17,6 +20,7 @@ export default async function PlatformAdminPage() {
 
   if (error) redirect("/access-pending");
   const rows = institutes ?? [];
+  const params = await searchParams;
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-5 py-8">
