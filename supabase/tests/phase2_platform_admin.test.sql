@@ -1,6 +1,6 @@
 begin;
 
-select plan(9);
+select plan(11);
 
 select has_function(
   'public',
@@ -49,6 +49,16 @@ select ok(
 select ok(
   not has_table_privilege('authenticated', 'private.invitation_rate_limits', 'SELECT'),
   'authenticated users cannot read private invitation rate-limit records'
+);
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'private.platform_admins'::regclass),
+  'platform-admin registry has row-level security enabled'
+);
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'private.invitation_rate_limits'::regclass),
+  'invitation rate-limit table has row-level security enabled'
 );
 
 select * from finish();
