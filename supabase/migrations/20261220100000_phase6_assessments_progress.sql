@@ -210,16 +210,22 @@ using (exists (select 1 from public.assessments a where a.id = assessment_option
 create policy assessment_answer_keys_teacher_manage on public.assessment_answer_keys
 for all to authenticated
 using (
-  private.has_institute_role(institute_id, array['owner','admin']::text[])
-  or exists (select 1 from public.assessments a where a.id = assessment_answer_keys.assessment_id
-    and a.institute_id = assessment_answer_keys.institute_id and a.status = 'draft' and a.created_by = (select auth.uid())
-    and private.has_institute_role(a.institute_id, array['teacher']::text[]))
+  exists (select 1 from public.assessments a
+    where a.id = assessment_answer_keys.assessment_id
+      and a.institute_id = assessment_answer_keys.institute_id
+      and a.status = 'draft'
+      and (private.has_institute_role(a.institute_id, array['owner','admin']::text[])
+        or (a.created_by = (select auth.uid())
+          and private.has_institute_role(a.institute_id, array['teacher']::text[]))))
 )
 with check (
-  private.has_institute_role(institute_id, array['owner','admin']::text[])
-  or exists (select 1 from public.assessments a where a.id = assessment_answer_keys.assessment_id
-    and a.institute_id = assessment_answer_keys.institute_id and a.status = 'draft' and a.created_by = (select auth.uid())
-    and private.has_institute_role(a.institute_id, array['teacher']::text[]))
+  exists (select 1 from public.assessments a
+    where a.id = assessment_answer_keys.assessment_id
+      and a.institute_id = assessment_answer_keys.institute_id
+      and a.status = 'draft'
+      and (private.has_institute_role(a.institute_id, array['owner','admin']::text[])
+        or (a.created_by = (select auth.uid())
+          and private.has_institute_role(a.institute_id, array['teacher']::text[]))))
 );
 
 create policy assessment_attempts_student_read_own on public.assessment_attempts
