@@ -76,7 +76,7 @@ Do not represent HTTP 200, a successful build, or login alone as proof of every 
 
 ## Phase 3 — Institute Admin Dashboard
 
-Status: DESIGN APPROVED; Phase 3A workspace shell implemented on the feature branch. Automated/hosted browser validation remains pending.
+Status: CORE INSTITUTE WORKSPACE, PEOPLE/INVITATIONS, ACADEMIC MANAGEMENT AND STUDENT ENROLMENT FLOWS IMPLEMENTED. Local authenticated browser and tenant-isolation checks passed in the Phase 4 CI run; real institute pilot validation remains pending.
 
 Goal: Give institute owners and institute admins a responsive, secure workspace for their own institute.
 
@@ -129,7 +129,7 @@ Status: COMPLETE for implementation and automated verification. Latest Phase 4 a
 
 ## Phase 5 — AI Teacher (text-first MVP)
 
-Status: PROPOSED; not started.
+Status: IMPLEMENTED IN CODE ON `phase-5-ai-teacher-text-mvp`; local automated validation is in progress. Hosted migration and AI provider activation remain approval-gated.
 
 - Student chat interface linked to institute/course/subject/topic context.
 - Safe tutoring: explain concepts, ask guiding questions, examples and revision support; avoid simply doing assessed work dishonestly.
@@ -137,9 +137,11 @@ Status: PROPOSED; not started.
 - Server-side AI gateway/provider abstraction; do not lock the app to one provider.
 - Usage limits and cost metering per institute/student; enforce free-tier budgets and hard stop limits.
 - Prompt-injection resistance, content safety, abuse controls and privacy boundaries.
-- Private AI sessions/messages with student-only RLS, explicit AI tutoring consent, and student-initiated chat deletion. Retention automation and formal retention schedule remain to be completed.
+- Private AI sessions/messages with student-only RLS, explicit AI tutoring consent, student-initiated chat deletion, and an atomic per-student 20-question daily quota. Retention automation and formal retention schedule remain to be completed.
 - No teacher/admin access to individual conversation contents by default.
 - Evaluate answer quality, latency, safety and cost before pilot rollout.
+- The provider is not configured. No paid model/API call has been made; cost metering and institute-level budget caps remain open.
+- See `docs/PHASE-5-AI-TEACHER-STATUS.md` for implementation and validation gates.
 
 ## Phase 6 — Assessments, quizzes & progress
 
@@ -190,12 +192,12 @@ Status: PROPOSED; not started.
 
 ## Immediate next actions
 
-1. Phase 3 dashboard design and navigation approved by the user on 2026-12-19.
-2. Existing institute route, role gate, Supabase session client and Phase 2 routing were inspected before implementation.
-3. Phase 3A workspace shell committed to `phase-3-institute-admin-dashboard` (commit `8881e1c5903b904aefa66aea14ec27205708a9dd`).
-4. Next: validate lint, typecheck, build and responsive/browser flows without deploying; then proceed to 3B People & Invitations.
-5. Preview deployment requires separate approval.
-6. Close Phase 3 with a test report and update this roadmap before starting Phase 4.
+1. Phase 4 implementation and authenticated local browser E2E passed on commit `3b3d21485a13b31a3011ff2c7728616312f3aadd`.
+2. Phase 5 student chat, consent, private history, deletion, multilingual UI and atomic daily quota are implemented on `phase-5-ai-teacher-text-mvp`.
+3. Phase 5 local database tests now include private chat isolation and 20-question quota checks; latest CI runs must pass before phase closure.
+4. Keep AI provider disabled until a model and expected cost are reviewed and explicitly approved.
+5. Hosted Phase 5 migration requires separate approval after local tests pass.
+6. Continue with Phase 6 assessments and progress after Phase 5 acceptance gates; no main merge or Production deployment without separate approval.
 
 ## Explicitly not authorized by this roadmap
 
