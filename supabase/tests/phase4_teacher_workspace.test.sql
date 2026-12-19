@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(10);
+select plan(12);
 
 insert into auth.users (id, email) values
  ('91000000-0000-4000-8000-000000000001','p4-admin-a@example.test'),
@@ -75,6 +75,20 @@ select is((select count(*) from public.learning_materials),0::bigint,'Suspended 
 
 set local request.jwt.claim.sub = '91000000-0000-4000-8000-000000000001';
 select is((select count(*) from public.teacher_assignments),1::bigint,'Institute admin sees assignments only in own institute');
+
+select ok(
+  (select count(*) = 2 from pg_policies
+   where schemaname = 'public' and tablename = 'audit_logs'
+     and policyname in ('audit_logs_insert_institute_admin','audit_logs_insert_teacher_material')),
+  'audit log insert policies are present and scoped by role'
+);
+select ok(
+  (select count(*) = 1 from storage.buckets
+   where id = 'learning-resources' and public = false
+     and file_size_limit = 10485760
+     and allowed_mime_types @> array['application/pdf','image/jpeg','image/png','image/webp','text/plain']),
+  'learning resources bucket is private and restricted to the supported 10 MB file types'
+);
 
 select * from finish();
 rollback;
