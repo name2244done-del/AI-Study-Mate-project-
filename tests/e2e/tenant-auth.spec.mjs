@@ -369,8 +369,14 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await expect(page.getByRole("heading", { name: "Student enrolment" })).toBeVisible();
   await page.locator('select[name="student_user_id"]').selectOption(fixtures.users.studentA.id);
   await page.locator('select[name="academic_year_id"]').selectOption({ label: yearName });
-  await page.locator('select[name="class_id"]').selectOption({ label: className });
-  await page.locator('select[name="batch_id"]').selectOption({ label: batchName });
+  const classOption = page.locator('select[name="class_id"] option').filter({ hasText: className }).first();
+  const classOptionValue = await classOption.getAttribute("value");
+  expect(classOptionValue).toBeTruthy();
+  await page.locator('select[name="class_id"]').selectOption(classOptionValue);
+  const batchOption = page.locator('select[name="batch_id"] option').filter({ hasText: batchName }).first();
+  const batchOptionValue = await batchOption.getAttribute("value");
+  expect(batchOptionValue).toBeTruthy();
+  await page.locator('select[name="batch_id"]').selectOption(batchOptionValue);
   await page.getByRole("button", { name: "Enrol student" }).click();
   await expect(page.getByText("Student enrolled successfully.", { exact: true })).toBeVisible();
   await expect(page.getByText(yearName)).toBeVisible();
