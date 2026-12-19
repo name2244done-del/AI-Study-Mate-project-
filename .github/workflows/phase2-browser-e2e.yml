@@ -1,9 +1,9 @@
-name: Phase 2 Browser E2E
+name: Phase 3 Institute Browser E2E
 
 on:
   push:
     branches:
-      - phase-2-auth-multi-institute
+      - phase-2-auth-multi-institute\n      - phase-3-institute-admin-dashboard
     paths:
       - "src/**"
       - "tests/e2e/**"
@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: phase2-browser-e2e-${{ github.ref }}
+  group: phase3-browser-e2e-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
-      - name: Checkout Phase 2 branch
+      - name: Checkout active feature branch
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -200,7 +200,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: phase2-playwright-report
+          name: phase3-playwright-report
           path: |
             playwright-report/
             test-results/
