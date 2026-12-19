@@ -57,7 +57,7 @@ create table public.assessment_answer_keys (
   foreign key (question_id, assessment_id, institute_id)
     references public.assessment_questions(id, assessment_id, institute_id) on delete cascade,
   foreign key (correct_option_id, question_id, assessment_id, institute_id)
-    references public.assessment_options(id, question_id, assessment_id, institute_id) on delete restrict
+    references public.assessment_options(id, question_id, assessment_id, institute_id) on delete cascade
 );
 
 create table public.assessment_attempts (
@@ -170,7 +170,8 @@ for all to authenticated
 using (
   exists (select 1 from public.assessments a where a.id = assessment_questions.assessment_id
     and a.institute_id = assessment_questions.institute_id
-    and (private.has_institute_role(a.institute_id, array['owner','admin']::text[])
+    and a.status = 'draft'
+      and (private.has_institute_role(a.institute_id, array['owner','admin']::text[])
       or (a.created_by = (select auth.uid()) and private.has_institute_role(a.institute_id, array['teacher']::text[]))))
 )
 with check (
@@ -208,7 +209,7 @@ for all to authenticated
 using (
   private.has_institute_role(institute_id, array['owner','admin']::text[])
   or exists (select 1 from public.assessments a where a.id = assessment_answer_keys.assessment_id
-    and a.institute_id = assessment_answer_keys.institute_id and a.created_by = (select auth.uid())
+    and a.institute_id = assessment_answer_keys.institute_id and a.status = 'draft' and a.created_by = (select auth.uid())
     and private.has_institute_role(a.institute_id, array['teacher']::text[]))
 )
 with check (
@@ -251,8 +252,13 @@ using (
 create or replace function private.validate_assessment_publish()
 returns trigger language plpgsql security definer set search_path = pg_catalog
 as $fn$
+declare
+  _was_published boolean := false;
 begin
-  if new.status = 'published' and old.status <> 'published' then
+  if tg_op = 'UPDATE' then
+    _was_published := old.status = 'published';
+  end if;
+  if new.status = 'published' and not _was_published then
     if not exists (select 1 from public.assessment_questions q where q.assessment_id = new.id) then
       raise exception using errcode = '23514', message = 'An assessment needs at least one question before publishing';
     end if;
@@ -270,7 +276,7 @@ end;
 $fn$;
 revoke all on function private.validate_assessment_publish() from public, anon, authenticated;
 create trigger validate_assessment_publish_before_update
-before update of status on public.assessments
+before insert or update of status on public.assessments
 for each row execute function private.validate_assessment_publish();
 
 create or replace function public.submit_assessment_attempt(_assessment_id uuid, _answers jsonb)
