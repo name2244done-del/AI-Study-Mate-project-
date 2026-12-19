@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(20);
+select plan(23);
 
 insert into auth.users (id, email) values
  ('91000000-0000-4000-8000-000000000001','p4-admin-a@example.test'),
@@ -95,6 +95,11 @@ select is((select count(*) from public.learning_materials),0::bigint,'Suspended 
 set local request.jwt.claim.sub = '91000000-0000-4000-8000-000000000001';
 select is((select count(*) from public.teacher_assignments),1::bigint,'Institute admin sees assignments only in own institute');
 select is((select count(*) from public.ai_chat_sessions),0::bigint,'Institute admin cannot read individual student AI sessions');
+select is((select count(*) from public.ai_chat_messages),0::bigint,'Institute admin cannot read individual student AI messages');
+set local request.jwt.claim.sub = '91000000-0000-4000-8000-000000000002';
+select is((select count(*) from public.ai_chat_sessions),0::bigint,'Teacher cannot read individual student AI sessions');
+select is((select count(*) from public.ai_chat_messages),0::bigint,'Teacher cannot read individual student AI messages');
+
 
 select ok(
   (select count(*) = 2 from pg_policies
