@@ -107,7 +107,8 @@ test.beforeAll(async () => {
     studentA: await createUser("student-a"),
     studentB: await createUser("student-b"),
     teacherA: await createUser("teacher-a"),
-    adminA: await createUser("admin-a"),\n    adminOther: await createUser("admin-other"),
+    adminA: await createUser("admin-a"),
+    adminOther: await createUser("admin-other"),
     dual: await createUser("dual"),
     suspended: await createUser("suspended")
   };
@@ -307,7 +308,7 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   const topicName = `E2E Topic ${suffix}`;
 
   await login(page, fixtures.users.adminA);
-  await expect(page).toHaveURL(/\\/institute$/);
+  await expect(page).toHaveURL(/\/institute$/);
 
   await page.goto("/institute/people");
   await expect(page.getByRole("heading", { name: "People & access" })).toBeVisible();
