@@ -177,6 +177,7 @@ using (
 with check (
   exists (select 1 from public.assessments a where a.id = assessment_questions.assessment_id
     and a.institute_id = assessment_questions.institute_id
+    and a.status = 'draft'
     and (private.has_institute_role(a.institute_id, array['owner','admin']::text[])
       or (a.created_by = (select auth.uid()) and private.has_institute_role(a.institute_id, array['teacher']::text[]))))
 );
@@ -190,12 +191,14 @@ for all to authenticated
 using (
   exists (select 1 from public.assessments a where a.id = assessment_options.assessment_id
     and a.institute_id = assessment_options.institute_id
+    and a.status = 'draft'
     and (private.has_institute_role(a.institute_id, array['owner','admin']::text[])
       or (a.created_by = (select auth.uid()) and private.has_institute_role(a.institute_id, array['teacher']::text[]))))
 )
 with check (
   exists (select 1 from public.assessments a where a.id = assessment_options.assessment_id
     and a.institute_id = assessment_options.institute_id
+    and a.status = 'draft'
     and (private.has_institute_role(a.institute_id, array['owner','admin']::text[])
       or (a.created_by = (select auth.uid()) and private.has_institute_role(a.institute_id, array['teacher']::text[]))))
 );
@@ -215,7 +218,7 @@ using (
 with check (
   private.has_institute_role(institute_id, array['owner','admin']::text[])
   or exists (select 1 from public.assessments a where a.id = assessment_answer_keys.assessment_id
-    and a.institute_id = assessment_answer_keys.institute_id and a.created_by = (select auth.uid())
+    and a.institute_id = assessment_answer_keys.institute_id and a.status = 'draft' and a.created_by = (select auth.uid())
     and private.has_institute_role(a.institute_id, array['teacher']::text[]))
 );
 
