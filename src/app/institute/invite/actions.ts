@@ -103,7 +103,12 @@ export async function inviteInstituteMember(formData: FormData) {
     redirect("/institute/invite?sent=1");
   }
 
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  // Keep invitation links on the deployment that sent them. In Preview,
+  // using the production URL sends recipients to the wrong site's landing page.
+  const deploymentOrigin = process.env.VERCEL_URL;
+  const origin = process.env.VERCEL_ENV === "preview" && deploymentOrigin
+    ? deploymentOrigin
+    : process.env.NEXT_PUBLIC_SITE_URL ?? deploymentOrigin ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
   if (!origin) redirect("/institute/invite?error=configuration");
   const siteUrl = origin.startsWith("http") ? origin : `https://${origin}`;
   const { data: invitation, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
