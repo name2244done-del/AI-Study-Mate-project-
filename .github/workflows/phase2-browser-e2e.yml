@@ -7,6 +7,7 @@ on:
       - phase-3-institute-admin-dashboard
       - phase-4-teacher-workspace
       - phase-5-ai-teacher-text-mvp
+      - phase-6-assessments-progress
     paths:
       - "src/**"
       - "tests/e2e/**"
