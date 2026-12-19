@@ -3,7 +3,8 @@ name: Phase 3 Institute Browser E2E
 on:
   push:
     branches:
-      - phase-2-auth-multi-institute\n      - phase-3-institute-admin-dashboard
+      - phase-2-auth-multi-institute
+      - phase-3-institute-admin-dashboard
     paths:
       - "src/**"
       - "tests/e2e/**"
