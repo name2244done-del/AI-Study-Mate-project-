@@ -31,7 +31,7 @@ export default async function DashboardPage() {
 
   const { data, error } = await supabase
     .from("institute_members")
-    .select("id,institute_id,role,status,institutes!inner(name,slug,status)")
+    .select("id,institute_id,role,status,institutes!institute_members_institute_id_fkey!inner(name,slug,status)")
     .eq("user_id", userId)
     .eq("status", "active")
     .eq("institutes.status", "active");
