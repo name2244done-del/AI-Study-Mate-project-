@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { requireInstituteRole } from "@/lib/auth/require-institute-role";\nimport { createAdminClient } from "@/lib/supabase/admin";
+import { requireInstituteRole } from "@/lib/auth/require-institute-role";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { assignTeacher, removeTeacherAssignment } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,8 @@ export default async function TeachingAssignmentsPage({ searchParams }: Props) {
   ]);
   if ([members,classes,batches,subjects,assignments].some(x => x.error)) redirect("/institute?error=teaching");
   const teacherIds = (members.data ?? []).map(x => x.user_id);
-  const admin = createAdminClient();\n  const { data: profiles } = teacherIds.length ? await admin.from("profiles").select("user_id,display_name").in("user_id", teacherIds) : { data: [] as {user_id:string;display_name:string|null}[] };
+  const admin = createAdminClient();
+  const { data: profiles } = teacherIds.length ? await admin.from("profiles").select("user_id,display_name").in("user_id", teacherIds) : { data: [] as {user_id:string;display_name:string|null}[] };
   const names = new Map((profiles ?? []).map(x => [x.user_id, x.display_name || "Teacher"]));
   const classNames = new Map((classes.data ?? []).map(x => [x.id, x.name]));
   const batchNames = new Map((batches.data ?? []).map(x => [x.id, x.name]));
