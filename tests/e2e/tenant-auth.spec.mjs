@@ -196,6 +196,10 @@ test("institute admin can open invite tools but cannot enter platform admin", as
   await login(page, fixtures.users.adminA);
   await expect(page).toHaveURL(/\/institute$/);
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await page.goto("/institute/readiness");
+  await expect(page.getByRole("heading", { name: "Pilot readiness" })).toBeVisible();
+  await expect(page.getByText("External email delivery")).toBeVisible();
+  await expect(page.getByText("AI provider configuration")).toBeVisible();
   await page.goto("/institute/invite");
   await expect(page.getByRole("heading", { name: "Invite a member" })).toBeVisible();
   await page.goto("/platform-admin");
