@@ -11,11 +11,13 @@ export const dynamic = "force-dynamic";
 export default async function PeoplePage({ searchParams }: Props) {
   const { supabase, userId, membership } = await requireInstituteRole(["owner", "admin"]);
   const instituteId = membership.institute_id;
-  const [{ data: members, error }, params] = await Promise.all([
+  const [{ data: members, error }, { data: activity }, params] = await Promise.all([
     supabase.from("institute_members")
       .select("id,user_id,role,status,created_at")
       .eq("institute_id", instituteId)
       .order("created_at", { ascending: false }),
+    supabase.from("audit_logs").select("id,action,target_type,created_at,metadata")
+      .eq("institute_id", instituteId).order("created_at", { ascending: false }).limit(15),
     searchParams
   ]);
   if (error) redirect("/institute?error=people");
@@ -48,6 +50,7 @@ export default async function PeoplePage({ searchParams }: Props) {
             {rows.length === 0 ? <p className="p-8 text-center text-sm text-[var(--muted)]">No members found in this institute yet.</p> : null}
           </div>
         </section>
+        <section id="activity" className="mt-7 rounded-2xl border border-[var(--border)] bg-white p-5"><h2 className="font-semibold">Recent activity</h2><p className="mt-1 text-xs text-[var(--muted)]">Latest administrative events recorded for this institute.</p><div className="mt-4 divide-y divide-[var(--border)]">{(activity ?? []).map((event) => <div key={event.id} className="flex flex-wrap justify-between gap-2 py-3"><div><p className="text-sm font-medium">{event.action.replaceAll(".", " ")}</p><p className="mt-1 text-xs text-[var(--muted)]">{event.target_type ?? "Workspace"}{event.metadata && Object.keys(event.metadata).length ? " · Details recorded" : ""}</p></div><time className="text-xs text-[var(--muted)]">{new Date(event.created_at).toLocaleString("en-IN")}</time></div>)}{!activity?.length ? <p className="py-5 text-sm text-[var(--muted)]">No activity recorded yet.</p> : null}</div></section>
         <p className="mt-4 text-xs text-[var(--muted)]">Account emails and private authentication details are not displayed. Owners cannot remove themselves or another owner. Institute admins cannot manage other admins.</p>
       </div>
     </main>
