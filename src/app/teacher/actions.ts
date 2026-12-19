@@ -89,6 +89,14 @@ export async function uploadLearningResource(fd: FormData) {
   if (!UUID.test(materialId) || !(file instanceof File) || file.size < 1 || file.size > 10 * 1024 * 1024) redirect("/teacher?error=file");
   const allowed = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain"]);
   if (!allowed.has(file.type)) redirect("/teacher?error=filetype");
+  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const starts = (...bytes: number[]) => bytes.every((value, index) => header[index] === value);
+  const isPdf = file.type === "application/pdf" && new TextDecoder().decode(header.slice(0, 5)) === "%PDF-";
+  const isPng = file.type === "image/png" && starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+  const isJpeg = file.type === "image/jpeg" && starts(0xff, 0xd8, 0xff);
+  const isWebp = file.type === "image/webp" && new TextDecoder().decode(header.slice(0, 4)) === "RIFF" && new TextDecoder().decode(header.slice(8, 12)) === "WEBP";
+  const isText = file.type === "text/plain" && !header.includes(0);
+  if (!(isPdf || isPng || isJpeg || isWebp || isText)) redirect("/teacher?error=filetype");
   const { data: material } = await supabase.from("learning_materials")
     .select("id,assignment_id,resource_path,version").eq("id", materialId)
     .eq("institute_id", membership.institute_id).eq("created_by", userId).maybeSingle();
