@@ -46,7 +46,9 @@ export async function enrolStudent(formData: FormData) {
         institute_id: instituteId, student_user_id: studentUserId,
         academic_year_id: academicYearId, class_id: classId, batch_id: batchId, status: "active"
       });
-  if (write.error) redirect("/institute/enrolments?error=save");
+  if (write.error) {
+    redirect(write.error.code === "23505" ? "/institute/enrolments?error=duplicate" : "/institute/enrolments?error=save");
+  }
 
   const { error: auditError } = await admin.from("audit_logs").insert({
     institute_id: instituteId, actor_user_id: userId, action: "student.enrolled",
