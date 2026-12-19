@@ -33,9 +33,10 @@ Paid services: none required for the current multiple-choice MVP.
 
 ## Validation
 
-- Local Supabase migration and pgTAP test suite are prepared.
-- Tests cover teacher ownership, student visibility, answer-key privacy, cross-institute denial, server-side scoring and attempt limits.
-- Application checks and Playwright E2E are pending for this branch.
+- Latest Application checks on commit `a151f93b`: lint, TypeScript, authentication unit tests and production build all passed.
+- Local Supabase migrations and pgTAP database RLS/privilege tests passed in the preceding browser workflow run.
+- Playwright E2E exposed an unrelated existing invite-page role-guard issue; invite page now uses the shared `requireInstituteRole` guard.
+- A fresh Playwright run is currently validating the full institute and assessment flows; its Supabase stack startup has not yet completed.
 - Hosted migration has not been applied.
 
 ## Remaining gates
