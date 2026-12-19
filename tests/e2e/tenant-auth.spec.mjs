@@ -313,6 +313,23 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await expect(page.getByRole("heading", { name: "People & access" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recent activity" })).toBeVisible();
 
+  const otherAdminLookup = await api(`/rest/v1/institute_members?select=id&institute_id=eq.${fixtures.instituteA.id}&user_id=eq.${fixtures.users.adminOther.id}`);
+  const otherAdminMembershipId = otherAdminLookup.data[0].id;
+  await expect(page.locator(`input[name="member_id"][value="${otherAdminMembershipId}"]`)).toHaveCount(0);
+
+  const studentMembershipLookup = await api(`/rest/v1/institute_members?select=id&institute_id=eq.${fixtures.instituteA.id}&user_id=eq.${fixtures.users.studentA.id}`);
+  const studentMembershipId = studentMembershipLookup.data[0].id;
+  const studentMembershipForm = page.locator("form").filter({
+    has: page.locator(`input[name="member_id"][value="${studentMembershipId}"]`)
+  });
+  await studentMembershipForm.getByRole("button", { name: "Suspend" }).click();
+  await expect(page.getByText(/student · suspended/)).toBeVisible();
+  const reactivatedForm = page.locator("form").filter({
+    has: page.locator(`input[name="member_id"][value="${studentMembershipId}"]`)
+  });
+  await reactivatedForm.getByRole("button", { name: "Reactivate" }).click();
+  await expect(page.getByText(/student · active/)).toBeVisible();
+
   await page.goto("/institute/academics");
   await expect(page.getByRole("heading", { name: "Academic structure" })).toBeVisible();
   await page.getByLabel("Year name").fill(yearName);
