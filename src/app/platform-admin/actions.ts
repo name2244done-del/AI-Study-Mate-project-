@@ -33,14 +33,13 @@ export async function createInstituteWithOwner(formData: FormData) {
   const { data: claims } = await supabase.auth.getClaims();
   const actorId = claims?.claims?.sub;
   if (!actorId) redirect("/login");
-  const { data: allowed, error: accessError } = await supabase.rpc("is_platform_admin");
+  const admin = createAdminClient();
+  const { data: allowed, error: accessError } = await admin.rpc("is_platform_admin_for_user", { _user_id: actorId });
   if (accessError || allowed !== true) redirect("/dashboard");
 
   const origin = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
   if (!origin) redirect("/platform-admin?error=configuration");
   const siteUrl = origin.startsWith("http") ? origin : `https://${origin}`;
-  const admin = createAdminClient();
-
   const { data: duplicate } = await admin.from("institutes").select("id").eq("slug", slug).maybeSingle();
   if (duplicate) redirect("/platform-admin?error=duplicate");
 
