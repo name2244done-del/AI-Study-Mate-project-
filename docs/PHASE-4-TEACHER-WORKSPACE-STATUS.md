@@ -1,0 +1,47 @@
+# Phase 4 — Teacher Workspace & Learning Content
+
+Last updated: 2026-12-19
+Branch: `phase-4-teacher-workspace`
+Pull request: #2 (draft; not merged)
+Hosted Supabase migration: applied to project `izbawwjygjxrdbgkqteg` in Mumbai.
+
+## Implemented
+
+- Institute owner/admin assignment management for active teachers.
+- Teacher assignments are institute-scoped and can target a class, optional batch and optional subject.
+- Database composite foreign keys prevent cross-institute class, batch, subject and teacher references.
+- Database trigger requires an active teacher membership and an active institute owner/admin as assignment creator.
+- Teacher workspace shows assigned teaching contexts.
+- Teachers can create, edit, version, publish and archive text-based study materials/topic outlines.
+- Editing a published material returns it to draft so changed content is not silently left published.
+- Students can read only published materials assigned to their active enrolled class and matching batch.
+- Institute admin/owner can view only institute-member display names under a dedicated RLS policy.
+- Audit insert policies are scoped to active institute admins/owners and teacher material actions.
+- No service-role key is required for Phase 4 teacher/admin page operations.
+- Vercel Preview environment has branch-specific Supabase public URL, publishable key and callback origin configured.
+
+## Validation evidence
+
+- Hosted migrations `phase4_teacher_workspace` and `phase4_scoped_profile_audit_policies` both applied successfully.
+- Supabase schema inspection confirms `teacher_assignments` and `learning_materials` exist and RLS is enabled on both.
+- Composite foreign keys verified in the hosted schema.
+- Vercel Preview build for the corrected import revision reached READY.
+- An earlier preview request returned 500 because the Phase 4 branch lacked the public Supabase environment variables. Branch-specific public settings have since been added; verify the newest deployment and runtime after it finishes.
+- Full authenticated teacher/admin/student browser flows and cross-tenant tests remain pending. Do not treat anonymous route 500/redirect behavior as authenticated E2E proof.
+
+## Known Phase 4 limitations before closure
+
+- File uploads are not implemented yet; the current learning-material editor supports text-based notes and topic outlines only.
+- The hosted role/tenant isolation checks for teacher assignment, student visibility and cross-institute access still need automated tests.
+- Real SMTP/invitation delivery remains an external pilot gate from earlier phases.
+- The Supabase leaked-password protection advisor warning remains a separate Auth configuration issue; no paid upgrade was made.
+
+## Acceptance checklist
+
+- [ ] CI lint, typecheck, unit tests and production build pass on this branch.
+- [ ] Local Supabase RLS tests cover owner/admin assignment writes, teacher own-assignment reads, student matching-enrolment reads, and cross-institute denial.
+- [ ] Authenticated browser tests cover assign teacher → teacher dashboard → create/edit/publish/archive material → student reads published material.
+- [ ] Student A cannot read Student B's class/batch materials; teacher cannot read another teacher's private drafts.
+- [ ] Preview runtime uses the correct branch-specific public Supabase configuration.
+- [ ] File upload scope is either implemented with private storage and type/size/access controls, or explicitly moved to a later phase with user acceptance.
+- [ ] No merge to main or Production deployment without separate approval.
