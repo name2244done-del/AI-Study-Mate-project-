@@ -248,7 +248,7 @@ test("invite action sends an email to the local inbox and the recipient accepts 
   await page.getByLabel("Email address").fill(recipientEmail);
   await page.getByLabel("Role").selectOption("student");
   await page.getByRole("button", { name: "Send invitation" }).click();
-  await expect(page.getByRole("status")).toBeVisible();
+  await expect(page.getByText("If the address is eligible, an invitation has been prepared.")).toBeVisible();
 
   const mail = await waitForMail(recipientEmail, /invite|invitation|confirm/i);
   const inviteUrl = extractActionUrl(mail.raw, "invite");
@@ -268,7 +268,7 @@ test("existing account accepts a pending institute invitation without a duplicat
   await page.getByLabel("Email address").fill(fixtures.users.studentB.email);
   await page.getByLabel("Role").selectOption("student");
   await page.getByRole("button", { name: "Send invitation" }).click();
-  await expect(page.getByRole("status")).toBeVisible();
+  await expect(page.getByText("If the address is eligible, an invitation has been prepared.")).toBeVisible();
 
   await login(page, fixtures.users.studentB);
   await page.goto("/access-pending");
@@ -362,7 +362,7 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
 
   await page.getByLabel("Subject name").fill(subjectName);
   await page.getByRole("button", { name: "Add subject" }).click();
-  await expect(page.getByText(subjectName)).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: subjectName })).toBeVisible();
 
   await page.getByLabel("Topic title").fill(topicName);
   await page.getByLabel("Subject").selectOption({ label: subjectName });
