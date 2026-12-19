@@ -76,3 +76,40 @@ export async function createTopic(formData: FormData) {
   if (error) redirect("/institute/academics?error=save");
   done();
 }
+
+
+export async function setAcademicYearActive(formData: FormData) {
+  const { supabase, membership } = await requireInstituteRole(["owner", "admin"]);
+  const id = value(formData, "id", 36);
+  const is_active = value(formData, "is_active", 5) === "true";
+  if (!UUID.test(id)) redirect("/institute/academics?error=invalid");
+  const { error } = await supabase.from("academic_years").update({ is_active })
+    .eq("institute_id", membership.institute_id).eq("id", id);
+  if (error) redirect("/institute/academics?error=save");
+  revalidatePath("/institute/academics");
+  redirect("/institute/academics?changed=1");
+}
+
+export async function setCourseStatus(formData: FormData) {
+  const { supabase, membership } = await requireInstituteRole(["owner", "admin"]);
+  const id = value(formData, "id", 36);
+  const status = value(formData, "status", 12);
+  if (!UUID.test(id) || !["active", "archived"].includes(status)) redirect("/institute/academics?error=invalid");
+  const { error } = await supabase.from("courses").update({ status })
+    .eq("institute_id", membership.institute_id).eq("id", id);
+  if (error) redirect("/institute/academics?error=save");
+  revalidatePath("/institute/academics");
+  redirect("/institute/academics?changed=1");
+}
+
+export async function setBatchStatus(formData: FormData) {
+  const { supabase, membership } = await requireInstituteRole(["owner", "admin"]);
+  const id = value(formData, "id", 36);
+  const status = value(formData, "status", 12);
+  if (!UUID.test(id) || !["active", "archived"].includes(status)) redirect("/institute/academics?error=invalid");
+  const { error } = await supabase.from("batches").update({ status })
+    .eq("institute_id", membership.institute_id).eq("id", id);
+  if (error) redirect("/institute/academics?error=save");
+  revalidatePath("/institute/academics");
+  redirect("/institute/academics?changed=1");
+}
