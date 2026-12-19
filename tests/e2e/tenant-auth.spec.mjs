@@ -151,6 +151,14 @@ test.beforeAll(async () => {
   expect(membershipLookup.response.status, JSON.stringify(membershipLookup.data)).toBe(200);
   expect(membershipLookup.data).toHaveLength(1);
 
+  const adminMembershipService = await api(
+    `/rest/v1/institute_members?select=id,institute_id,user_id,role,status&user_id=eq.${users.adminA}`,
+    { key: serviceKey, bearer: serviceKey }
+  );
+  expect(adminMembershipService.response.status, JSON.stringify(adminMembershipService.data)).toBe(200);
+  expect(adminMembershipService.data).toHaveLength(1);
+  expect(adminMembershipService.data[0].status).toBe("active");
+
   const adminToken = await signIn(fixtures.users.adminA.email);
   const adminMembershipLookup = await api(
     `/rest/v1/institute_members?select=id,institute_id,role,status,institutes!institute_members_institute_id_fkey!inner(name,slug,status)&user_id=eq.${users.adminA}&status=eq.active&institutes.status=eq.active`,
