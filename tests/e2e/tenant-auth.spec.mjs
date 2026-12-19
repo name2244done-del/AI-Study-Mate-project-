@@ -353,7 +353,7 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await page.getByLabel("Class name").fill(className);
   await page.getByLabel("Academic year").selectOption({ label: yearName });
   await page.getByRole("button", { name: "Add class" }).click();
-  await expect(page.getByText(className)).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: className })).toBeVisible();
 
   await page.getByLabel("Batch name").fill(batchName);
   await page.getByLabel("Class").last().selectOption({ label: className });
