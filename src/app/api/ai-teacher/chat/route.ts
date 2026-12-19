@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireInstituteRole } from "@/lib/auth/require-institute-role";
 
 export const dynamic = "force-dynamic";
-const MAX_DAILY_QUESTIONS = 20;
 const MAX_MESSAGE_LENGTH = 4000;
 const LANGUAGES = new Set(["en", "hi", "or"]);
 
