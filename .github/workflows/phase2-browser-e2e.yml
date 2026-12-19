@@ -119,7 +119,7 @@ jobs:
           MONITOR_PID=$!
 
           echo "Starting local Supabase with CLI debug logging..."
-          supabase start --debug 2>&1 | tee "$LOG_FILE" | sed -E \
+          supabase start --exclude studio,vector,imgproxy,logflare --debug 2>&1 | tee "$LOG_FILE" | sed -E \
             -e 's/(eyJ[A-Za-z0-9._-]{20,})/[REDACTED_JWT]/g' \
             -e 's/(sb_secret_[A-Za-z0-9_-]+|sb_publishable_[A-Za-z0-9_-]+)/[REDACTED_SUPABASE_KEY]/g' \
             -e 's/((password|secret|token|service_role|anon)[=: ]+)[^[:space:]]+/\1[REDACTED]/Ig'
