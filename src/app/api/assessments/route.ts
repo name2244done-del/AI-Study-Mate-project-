@@ -23,11 +23,11 @@ export async function POST(request: NextRequest) {
     const prompt = typeof q.prompt === "string" ? q.prompt.trim().slice(0,4000) : "";
     const explanation = typeof q.explanation === "string" ? q.explanation.trim().slice(0,4000) : "";
     const points = Number(q.points ?? 1);
-    const options = Array.isArray(q.options) ? q.options.map((x)=>typeof x==="string"?x.trim().slice(0,1000):"").filter(Boolean).slice(0,6) : [];
+    const options = Array.isArray(q.options) ? q.options.slice(0,6).map((x)=>typeof x==="string"?x.trim().slice(0,1000):"") : [];
     const correctIndex = Number(q.correctIndex);
     return { prompt, explanation, points, options, correctIndex };
   });
-  if (questions.some(q=>!q.prompt || !Number.isInteger(q.points) || q.points<1 || q.points>100 || q.options.length<2 || !Number.isInteger(q.correctIndex) || q.correctIndex<0 || q.correctIndex>=q.options.length)) {
+  if (questions.some(q=>!q.prompt || !Number.isInteger(q.points) || q.points<1 || q.points>100 || q.options.length<2 || q.options.some(option=>!option) || !Number.isInteger(q.correctIndex) || q.correctIndex<0 || q.correctIndex>=q.options.length)) {
     return NextResponse.json({ error:"Each question needs a prompt, 2–6 options, one correct option and a valid point value." }, { status:400 });
   }
   const { data: assignment } = await supabase.from("teacher_assignments").select("id")
