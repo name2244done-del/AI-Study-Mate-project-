@@ -166,6 +166,14 @@ test.beforeAll(async () => {
   );
   expect(adminMembershipLookup.response.status, JSON.stringify(adminMembershipLookup.data)).toBe(200);
   expect(adminMembershipLookup.data).toHaveLength(1);
+
+  const dualToken = await signIn(fixtures.users.dual.email);
+  const dualMembershipLookup = await api(
+    `/rest/v1/institute_members?select=id,institute_id,role,status,institutes!institute_members_institute_id_fkey!inner(name,slug,status)&user_id=eq.${users.dual}&status=eq.active&institutes.status=eq.active`,
+    { key: anonKey, bearer: dualToken }
+  );
+  expect(dualMembershipLookup.response.status, JSON.stringify(dualMembershipLookup.data)).toBe(200);
+  expect(dualMembershipLookup.data).toHaveLength(2);
 });
 
 test("student and teacher role routes are restricted to their own role", async ({ page }) => {
