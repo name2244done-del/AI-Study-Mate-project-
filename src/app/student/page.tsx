@@ -10,7 +10,9 @@ export default async function StudentHomePage() {
     .eq("institute_id", membership.institute_id).eq("status", "published")
     .order("published_at", { ascending: false });
   const rows = materials ?? [];
-  const resourceLinks = new Map<string, string>();\n  await Promise.all(rows.filter(m=>m.resource_path).map(async m=>{const {data}=await supabase.storage.from("learning-resources").createSignedUrl(m.resource_path!,3600);if(data?.signedUrl)resourceLinks.set(m.id,data.signedUrl);}));\n  const assignmentIds = [...new Set(rows.map(x=>x.assignment_id))];
+  const resourceLinks = new Map<string, string>();
+  await Promise.all(rows.filter(m=>m.resource_path).map(async m=>{const {data}=await supabase.storage.from("learning-resources").createSignedUrl(m.resource_path!,3600);if(data?.signedUrl)resourceLinks.set(m.id,data.signedUrl);}));
+  const assignmentIds = [...new Set(rows.map(x=>x.assignment_id))];
   const { data: assignments } = assignmentIds.length
     ? await supabase.from("teacher_assignments").select("id,class_id,batch_id,subject_id").eq("institute_id", membership.institute_id).in("id", assignmentIds)
     : { data: [] as {id:string;class_id:string;batch_id:string|null;subject_id:string|null}[] };
