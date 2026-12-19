@@ -22,17 +22,17 @@ export async function requireInstituteRole(allowedRoles: string[]) {
     .eq("status", "active")
     .eq("institutes.status", "active");
 
-  if (error) redirect("/access-pending");
+  if (error) { console.error("[requireInstituteRole] membership query error", error.code); redirect("/access-pending"); }
   const memberships = (data ?? []) as unknown as Membership[];
-  if (memberships.length === 0) redirect("/access-pending");
+  if (memberships.length === 0) { console.error("[requireInstituteRole] no active memberships", { allowedRoles }); redirect("/access-pending"); }
 
   const cookieStore = await cookies();
   const selectedId = cookieStore.get("active-institute")?.value;
   let membership = selectedId ? memberships.find((item) => item.institute_id === selectedId) : undefined;
 
   if (!membership && memberships.length === 1) membership = memberships[0];
-  if (!membership) redirect("/dashboard");
-  if (!allowedRoles.includes(membership.role)) redirect(getRoleHome(membership.role));
+  if (!membership) { console.error("[requireInstituteRole] selected institute did not match", { membershipCount: memberships.length, selectedInstituteCookiePresent: Boolean(selectedId), roles: memberships.map((item) => item.role), allowedRoles }); redirect("/dashboard"); }
+  if (!allowedRoles.includes(membership.role)) { console.error("[requireInstituteRole] role not allowed", { role: membership.role, allowedRoles }); redirect(getRoleHome(membership.role)); }
 
   return { supabase, userId, membership };
 }
