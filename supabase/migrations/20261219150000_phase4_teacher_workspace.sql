@@ -93,6 +93,19 @@ with check (private.has_institute_role(institute_id, array['owner','admin']::tex
 create policy teacher_assignments_teacher_read_own on public.teacher_assignments
 for select to authenticated using (teacher_user_id = (select auth.uid()));
 
+create policy teacher_assignments_student_read_enrolled on public.teacher_assignments
+for select to authenticated
+using (
+  exists (
+    select 1 from public.student_enrollments e
+    where e.institute_id = teacher_assignments.institute_id
+      and e.class_id = teacher_assignments.class_id
+      and e.student_user_id = (select auth.uid())
+      and e.status = 'active'
+      and (teacher_assignments.batch_id is null or teacher_assignments.batch_id = e.batch_id)
+  )
+);
+
 create policy learning_materials_admin_read on public.learning_materials
 for select to authenticated
 using (private.has_institute_role(institute_id, array['owner','admin']::text[]));
