@@ -4,7 +4,7 @@ import { requireInstituteRole } from "@/lib/auth/require-institute-role";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { updateMemberStatus } from "./actions";
 
-type Props = { searchParams: Promise<{ error?: string; updated?: string }> };
+type Props = { searchParams: Promise<{ error?: string; updated?: string; q?: string; role?: string; status?: string }> };
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +29,15 @@ export default async function PeoplePage({ searchParams }: Props) {
     : { data: [] as { user_id: string; display_name: string | null }[] };
   const names = new Map((profiles ?? []).map((p) => [p.user_id, p.display_name]));
   const canManage = (role: string) => role !== "owner" && (membership.role === "owner" || (role === "teacher" || role === "student"));
+  const query = (params.q ?? "").trim().slice(0, 100).toLocaleLowerCase();
+  const roleFilter = ["owner", "admin", "teacher", "student"].includes(params.role ?? "") ? params.role : "";
+  const statusFilter = ["active", "invited", "suspended", "removed"].includes(params.status ?? "") ? params.status : "";
+  const filteredRows = rows.filter((row) => {
+    const name = names.get(row.user_id)?.trim() || "Member account";
+    return (!query || name.toLocaleLowerCase().includes(query)) &&
+      (!roleFilter || row.role === roleFilter) &&
+      (!statusFilter || row.status === statusFilter);
+  });
 
   return (
     <main className="min-h-screen bg-[var(--background)] px-5 py-8 sm:px-8">
@@ -41,13 +50,13 @@ export default async function PeoplePage({ searchParams }: Props) {
         {params.updated ? <p role="status" className="mt-5 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Membership updated.</p> : null}
         {params.error ? <p role="alert" className="mt-5 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">Action blocked or could not be completed. Check role permissions and membership status.</p> : null}
         <section className="mt-7 overflow-hidden rounded-2xl border border-[var(--border)] bg-white">
-          <div className="flex items-center justify-between border-b border-[var(--border)] p-5"><h2 className="font-semibold">Institute members</h2><span className="text-xs text-[var(--muted)]">{rows.length} records</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] p-5"><div><h2 className="font-semibold">Institute members</h2><p className="mt-1 text-xs text-[var(--muted)]">Showing {filteredRows.length} of {rows.length} institute members.</p></div><form method="get" className="grid w-full gap-2 sm:w-auto sm:grid-cols-[minmax(160px,1fr)_auto_auto_auto]"><label className="sr-only" htmlFor="member-search">Search members</label><input id="member-search" name="q" defaultValue={params.q ?? ""} placeholder="Search by display name" className="min-w-0 rounded-lg border border-[var(--border)] px-3 py-2 text-sm"/><label className="sr-only" htmlFor="member-role">Filter by role</label><select id="member-role" name="role" defaultValue={roleFilter} className="rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-sm"><option value="">All roles</option><option value="owner">Owner</option><option value="admin">Admin</option><option value="teacher">Teacher</option><option value="student">Student</option></select><label className="sr-only" htmlFor="member-status">Filter by status</label><select id="member-status" name="status" defaultValue={statusFilter} className="rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-sm"><option value="">All statuses</option><option value="active">Active</option><option value="invited">Invited</option><option value="suspended">Suspended</option><option value="removed">Removed</option></select><button className="rounded-lg bg-violet-700 px-3 py-2 text-sm font-semibold text-white">Filter</button></form></div>
           <div className="divide-y divide-[var(--border)]">
-            {rows.map((row) => <div key={row.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            {filteredRows.map((row) => <div key={row.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div className="min-w-0"><p className="truncate text-sm font-medium">{names.get(row.user_id)?.trim() || "Member account"}</p><p className="mt-1 text-xs capitalize text-[var(--muted)]">{row.role} · {row.status} · joined {new Date(row.created_at).toLocaleDateString("en-IN")}</p></div>
               {canManage(row.role) && row.user_id !== userId && row.status !== "removed" && row.status !== "invited" ? <form action={updateMemberStatus} className="flex flex-wrap items-center gap-2"><input type="hidden" name="member_id" value={row.id}/>{row.status === "active" ? <button name="status" value="suspended" className="rounded-lg border border-amber-200 px-3 py-2 text-xs font-medium text-amber-800">Suspend</button> : <button name="status" value="active" className="rounded-lg border border-emerald-200 px-3 py-2 text-xs font-medium text-emerald-800">Reactivate</button>}<button name="status" value="removed" className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-medium text-rose-700">Remove</button></form> : <span className="text-xs text-[var(--muted)]">Protected account</span>}
             </div>)}
-            {rows.length === 0 ? <p className="p-8 text-center text-sm text-[var(--muted)]">No members found in this institute yet.</p> : null}
+            {filteredRows.length === 0 ? <p className="p-8 text-center text-sm text-[var(--muted)]">No members match these filters.</p> : null}
           </div>
         </section>
         <section id="activity" className="mt-7 rounded-2xl border border-[var(--border)] bg-white p-5"><h2 className="font-semibold">Recent activity</h2><p className="mt-1 text-xs text-[var(--muted)]">Latest administrative events recorded for this institute.</p><div className="mt-4 divide-y divide-[var(--border)]">{(activity ?? []).map((event) => <div key={event.id} className="flex flex-wrap justify-between gap-2 py-3"><div><p className="text-sm font-medium">{event.action.replaceAll(".", " ")}</p><p className="mt-1 text-xs text-[var(--muted)]">{event.target_type ?? "Workspace"}{event.metadata && Object.keys(event.metadata).length ? " · Details recorded" : ""}</p></div><time className="text-xs text-[var(--muted)]">{new Date(event.created_at).toLocaleString("en-IN")}</time></div>)}{!activity?.length ? <p className="py-5 text-sm text-[var(--muted)]">No activity recorded yet.</p> : null}</div></section>
