@@ -26,7 +26,7 @@ async function completeAuth(): Promise<string> {
   if (code) {
     const result = await supabase.auth.exchangeCodeForSession(code);
     error = result.error;
-  } else if (tokenHash && (type === "invite" || type === "recovery")) {
+  } else if (tokenHash && (type === "invite" || type === "magiclink" || type === "recovery")) {
     const result = await supabase.auth.verifyOtp({
       token_hash: tokenHash,
       type
