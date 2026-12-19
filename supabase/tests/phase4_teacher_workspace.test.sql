@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(17);
+select plan(20);
 
 insert into auth.users (id, email) values
  ('91000000-0000-4000-8000-000000000001','p4-admin-a@example.test'),
@@ -73,6 +73,14 @@ select is((select count(*) from public.teacher_assignments),1::bigint,'Student A
 select is((select count(*) from public.learning_materials where title='B published'),0::bigint,'Student A cannot read Institute B materials');
 select is((select count(*) from public.ai_chat_sessions),1::bigint,'Student A sees only their own private AI session');
 select is((select count(*) from public.ai_chat_messages),1::bigint,'Student A sees only their own private AI messages');
+select is((select count(*) from generate_series(1,20) g
+  where public.consume_ai_tutor_question('92000000-0000-4000-8000-000000000001')),20::bigint,
+  'Student A can consume exactly 20 daily AI questions');
+select is(public.consume_ai_tutor_question('92000000-0000-4000-8000-000000000001'),false,
+  'Student A is denied the 21st daily AI question');
+select is(public.consume_ai_tutor_question('92000000-0000-4000-8000-000000000002'),false,
+  'Student A cannot consume another institute AI quota');
+
 
 set local request.jwt.claim.sub = '91000000-0000-4000-8000-000000000005';
 select is((select count(*) from public.learning_materials),1::bigint,'Student B sees only Institute B published material');
