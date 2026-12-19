@@ -28,7 +28,8 @@ Paid voice services: none enabled.
 
 ## Validation and remaining gates
 
-- Application checks and browser E2E are pending for this branch.
+- Lint, TypeScript, unit tests and production build passed on the Phase 7 branch.
+- Browser E2E, including voice privacy UI, remains pending after the shared multi-institute selection fix.
 - Real AI voice conversations still require an explicitly approved AI provider/model; no paid service has been enabled.
 - Browser speech recognition support and language quality vary by browser/device. Test on Android Chrome and supported desktop browsers.
 - Native app microphone/voice workflows, streaming audio, voice activity detection and provider-hosted speech services are future enhancements.
