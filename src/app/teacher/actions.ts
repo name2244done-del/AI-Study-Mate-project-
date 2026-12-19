@@ -90,7 +90,7 @@ export async function uploadLearningResource(fd: FormData) {
   const allowed = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain"]);
   if (!allowed.has(file.type)) redirect("/teacher?error=filetype");
   const { data: material } = await supabase.from("learning_materials")
-    .select("id,assignment_id,resource_path").eq("id", materialId)
+    .select("id,assignment_id,resource_path,version").eq("id", materialId)
     .eq("institute_id", membership.institute_id).eq("created_by", userId).maybeSingle();
   if (!material) redirect("/teacher?error=scope");
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "resource";
@@ -102,7 +102,7 @@ export async function uploadLearningResource(fd: FormData) {
   const { error: updateError } = await supabase.from("learning_materials").update({
     resource_path: path, resource_filename: safeName,
     resource_mime_type: file.type, resource_size: file.size,
-    updated_at: new Date().toISOString(), version: undefined
+    updated_at: new Date().toISOString(), version: material.version + 1
   }).eq("id", materialId).eq("institute_id", membership.institute_id).eq("created_by", userId);
   if (updateError) {
     await supabase.storage.from("learning-resources").remove([path]);
@@ -125,7 +125,7 @@ export async function removeLearningResource(fd: FormData) {
   const materialId = get(fd, "material_id", 36);
   if (!UUID.test(materialId)) redirect("/teacher?error=invalid");
   const { data: material } = await supabase.from("learning_materials")
-    .select("id,resource_path").eq("id", materialId)
+    .select("id,resource_path,version").eq("id", materialId)
     .eq("institute_id", membership.institute_id).eq("created_by", userId).maybeSingle();
   if (!material) redirect("/teacher?error=scope");
   if (material.resource_path) {
