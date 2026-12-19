@@ -35,7 +35,7 @@ export async function enrolStudent(formData: FormData) {
 
   const admin = createAdminClient();
   const { data: existing, error: existingError } = await admin.from("student_enrollments")
-    .select("id,status").eq("institute_id", instituteId).eq("student_user_id", studentUserId)
+    .select("id,status,batch_id,enrolled_at").eq("institute_id", instituteId).eq("student_user_id", studentUserId)
     .eq("academic_year_id", academicYearId).eq("class_id", classId).maybeSingle();
   if (existingError) redirect("/institute/enrolments?error=save");
   if (existing?.status === "active") redirect("/institute/enrolments?error=duplicate");
@@ -53,7 +53,14 @@ export async function enrolStudent(formData: FormData) {
     target_type: "student_enrollment", target_id: studentUserId,
     metadata: { academic_year_id: academicYearId, class_id: classId, batch_id: batchId }
   });
-  if (auditError) redirect("/institute/enrolments?error=audit");
+  if (auditError) {
+    if (existing) {
+      await admin.from("student_enrollments").update({ status: existing.status, batch_id: existing.batch_id, enrolled_at: existing.enrolled_at }).eq("id", existing.id).eq("institute_id", instituteId);
+    } else {
+      await admin.from("student_enrollments").update({ status: "withdrawn" }).eq("institute_id", instituteId).eq("student_user_id", studentUserId).eq("academic_year_id", academicYearId).eq("class_id", classId);
+    }
+    redirect("/institute/enrolments?error=audit");
+  }
 
   revalidatePath("/institute");
   revalidatePath("/institute/enrolments");
