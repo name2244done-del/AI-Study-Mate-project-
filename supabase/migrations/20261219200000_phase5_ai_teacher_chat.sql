@@ -104,7 +104,7 @@ create table public.ai_usage_daily (
 alter table public.ai_usage_daily enable row level security;
 revoke all on table public.ai_usage_daily from public, anon, authenticated, service_role;
 
-create or replace function private.consume_ai_tutor_question(_institute_id uuid)
+create or replace function public.consume_ai_tutor_question(_institute_id uuid)
 returns boolean language plpgsql security definer set search_path = pg_catalog
 as $fn$
 declare _allowed boolean := false;
@@ -122,7 +122,7 @@ begin
   return coalesce(_allowed, false);
 end;
 $fn$;
-revoke all on function private.consume_ai_tutor_question(uuid) from public, anon;
-grant execute on function private.consume_ai_tutor_question(uuid) to authenticated;
+revoke all on function public.consume_ai_tutor_question(uuid) from public, anon;
+grant execute on function public.consume_ai_tutor_question(uuid) to authenticated;
 
 commit;
