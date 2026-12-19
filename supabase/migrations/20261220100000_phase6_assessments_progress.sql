@@ -207,6 +207,17 @@ for select to authenticated
 using (exists (select 1 from public.assessments a where a.id = assessment_options.assessment_id
   and a.institute_id = assessment_options.institute_id and a.status = 'published'));
 
+create policy assessment_answer_keys_teacher_read on public.assessment_answer_keys
+for select to authenticated
+using (
+  exists (select 1 from public.assessments a
+    where a.id = assessment_answer_keys.assessment_id
+      and a.institute_id = assessment_answer_keys.institute_id
+      and (private.has_institute_role(a.institute_id, array['owner','admin']::text[])
+        or (a.created_by = (select auth.uid())
+          and private.has_institute_role(a.institute_id, array['teacher']::text[]))))
+);
+
 create policy assessment_answer_keys_teacher_manage on public.assessment_answer_keys
 for all to authenticated
 using (
