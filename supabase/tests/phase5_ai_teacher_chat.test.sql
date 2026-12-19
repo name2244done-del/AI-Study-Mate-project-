@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(8);
+select plan(10);
 
 insert into auth.users (id,email) values
  ('a5100000-0000-4000-8000-000000000001','p5-student-a@example.test'),
@@ -43,6 +43,8 @@ insert into public.ai_chat_messages (session_id,institute_id,user_id,role,conten
 set local role authenticated;
 set local request.jwt.claim.sub = 'a5100000-0000-4000-8000-000000000001';
 select is((select count(*) from public.ai_chat_sessions),1::bigint,'Student A sees only own private session');
+select is(private.consume_ai_tutor_question('a5200000-0000-4000-8000-000000000001'),true,'Active student can consume an AI question allowance');
+select is((select count(*) from generate_series(1,20) n where private.consume_ai_tutor_question('a5200000-0000-4000-8000-000000000001')),19::bigint,'Atomic daily quota stops after 20 total questions');
 select is((select count(*) from public.ai_chat_messages),1::bigint,'Student A sees only own private messages');
 select is((select count(*) from public.ai_chat_sessions where title='Student B private'),0::bigint,'Student A cannot read Student B session');
 
