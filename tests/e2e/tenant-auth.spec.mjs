@@ -367,7 +367,7 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await page.getByLabel("Topic title").fill(topicName);
   await page.locator('select[name="subject_id"]').selectOption({ label: subjectName });
   await page.getByRole("button", { name: "Add topic" }).click();
-  await expect(page.getByText(topicName)).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: topicName })).toBeVisible();
 
   await page.goto("/institute/enrolments");
   await expect(page.getByRole("heading", { name: "Student enrolment" })).toBeVisible();
