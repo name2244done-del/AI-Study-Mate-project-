@@ -124,7 +124,7 @@ Status: IMPLEMENTED IN CODE; hosted schema applied; validation and file-upload a
 - Editing a published item returns it to draft.
 - Students see published materials only when they are enrolled in the matching class/batch.
 - Composite tenant-aware foreign keys, RLS and scoped audit policies protect assignments, materials and profile display names.
-- File uploads with private storage, file-type/size validation and signed access are not implemented yet; see `docs/PHASE-4-TEACHER-WORKSPACE-STATUS.md`.
+- Private learning-resource uploads support PDF/JPEG/PNG/WebP/TXT up to 10 MB, with storage RLS and signed access for authorized teachers and enrolled students; authenticated flows remain to be validated. See `docs/PHASE-4-TEACHER-WORKSPACE-STATUS.md`.
 - Authenticated role-matrix/browser tests and cross-tenant negative tests remain required before Phase 4 closure.
 
 ## Phase 5 — AI Teacher (text-first MVP)
