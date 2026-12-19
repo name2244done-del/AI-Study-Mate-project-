@@ -366,6 +366,8 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await page.getByLabel("Subject name").fill(subjectName);
   await page.getByRole("button", { name: "Add subject" }).click();
   await expect(page.getByRole("listitem").filter({ hasText: subjectName })).toBeVisible();
+  const subjectOptionValue = await page.locator('select[name="subject_id"] option').filter({ hasText: subjectName }).first().getAttribute("value");
+  expect(subjectOptionValue).toBeTruthy();
 
   await page.getByLabel("Topic title").fill(topicName);
   await page.locator('select[name="subject_id"]').selectOption({ label: subjectName });
@@ -387,4 +389,51 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await page.getByRole("button", { name: "Enrol student" }).click();
   await expect(page.getByText("Student enrolled successfully.", { exact: true })).toBeVisible();
   await expect(page.locator("section").filter({ has: page.getByRole("heading", { name: "Current enrolments" }) }).getByText(yearName, { exact: false })).toBeVisible();
+
+  const assignmentInsert = await api("/rest/v1/teacher_assignments", {
+    method: "POST",
+    body: {
+      institute_id: fixtures.instituteA.id, teacher_user_id: fixtures.users.teacherA.id,
+      class_id: classOptionValue, batch_id: batchOptionValue, subject_id: subjectOptionValue,
+      created_by: fixtures.users.adminA.id
+    },
+    prefer: "return=representation"
+  });
+  expect(assignmentInsert.response.status, JSON.stringify(assignmentInsert.data)).toBe(201);
+  const assignmentId = assignmentInsert.data[0].id;
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await login(page, fixtures.users.teacherA);
+  await page.goto("/teacher/assessments");
+  await page.getByLabel("Teaching assignment").selectOption(assignmentId);
+  await page.getByLabel("Assessment title").fill(`E2E Maths Quiz ${suffix}`);
+  await page.getByLabel("Question").fill("What is 2 + 2?");
+  await page.getByLabel("Option 1").fill("3");
+  await page.getByLabel("Option 2").fill("4");
+  await page.getByLabel("Option 3").fill("5");
+  await page.getByLabel("Option 4").fill("6");
+  await page.getByLabel("Correct option").selectOption("1");
+  await page.getByLabel("Explanation shown after submission (optional)").fill("Adding two and two gives four.");
+  await page.getByRole("button", { name: "Publish assessment" }).click();
+  await expect(page.getByRole("status")).toContainText("Assessment published. It is now available to students in the assigned class.");
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await login(page, fixtures.users.studentA, "Updated-Recovery-Password-2026!");
+  await page.goto("/student/assessments");
+  await expect(page.getByRole("heading", { name: "Practice & assessments" })).toBeVisible();
+  await expect(page.getByText("What is 2 + 2?")).toBeVisible();
+  await page.locator('input[type="radio"]').nth(1).check();
+  await page.getByRole("button", { name: "Submit answers" }).click();
+  await expect(page.getByText("1 / 1", { exact: true })).toBeVisible();
+  await expect(page.getByText("Adding two and two gives four.")).toBeVisible();
+
+  await page.goto("/student/progress");
+  await expect(page.getByRole("heading", { name: "My learning progress" })).toBeVisible();
+  await expect(page.getByText("E2E Maths Quiz " + suffix)).toBeVisible();
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await login(page, fixtures.users.teacherA);
+  await page.goto("/teacher/assessments/results");
+  await expect(page.getByRole("heading", { name: "Class progress overview" })).toBeVisible();
+  await expect(page.getByText("100%", { exact: true })).toBeVisible();
 });
