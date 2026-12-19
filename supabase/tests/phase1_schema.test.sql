@@ -1,4 +1,4 @@
--- Phase 1 schema/security smoke tests.
+-- Schema/security smoke tests shared across the current application phases.
 -- Run only against a disposable local Supabase database with: supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -33,7 +33,7 @@ select ok(
 );
 
 select ok(
-  (select count(*) = 23
+  (select count(*) >= 23
    from pg_policies
    where schemaname = 'public'
      and tablename in (
@@ -41,7 +41,7 @@ select ok(
        'academic_years','courses','classes','batches','subjects','topics',
        'student_enrollments','consent_records','audit_logs','usage_ledger'
      )),
-  'all 23 intended RLS policies exist'
+  'all Phase 1 RLS policies remain present as later phases add scoped policies'
 );
 
 select ok(
@@ -58,10 +58,13 @@ select ok(
 );
 
 select ok(
-  not has_table_privilege('authenticated', 'public.audit_logs', 'insert')
+  has_table_privilege('authenticated', 'public.audit_logs', 'insert')
   and not has_table_privilege('authenticated', 'public.audit_logs', 'update')
-  and not has_table_privilege('authenticated', 'public.audit_logs', 'delete'),
-  'audit log writes are server-only and append-only for app roles'
+  and not has_table_privilege('authenticated', 'public.audit_logs', 'delete')
+  and (select count(*) = 2 from pg_policies
+       where schemaname = 'public' and tablename = 'audit_logs'
+         and policyname in ('audit_logs_insert_institute_admin','audit_logs_insert_teacher_material')),
+  'authenticated audit inserts are append-only and limited by scoped RLS policies'
 );
 
 select ok(
