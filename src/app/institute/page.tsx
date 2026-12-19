@@ -91,8 +91,8 @@ export default async function InstituteHomePage() {
           </div>
           <nav aria-label="Mobile institute navigation" className="mx-auto mt-4 flex max-w-7xl gap-2 overflow-x-auto pb-1 lg:hidden">
             <Link href="/institute" aria-current="page" className="shrink-0 rounded-lg bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700">Overview</Link>
-            <Link href="/institute/invite" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">People & invitations</Link>
-            <Link href="/institute/academics" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">Academic structure</Link>
+            <Link href="/institute/invite" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">Invite</Link><Link href="/institute/people" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">People</Link>
+            <Link href="/institute/academics" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">Academics</Link><Link href="/institute/enrolments" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">Enrolments</Link>
             <form action={signOut} className="shrink-0"><button className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Sign out</button></form>
           </nav>
         </header>
