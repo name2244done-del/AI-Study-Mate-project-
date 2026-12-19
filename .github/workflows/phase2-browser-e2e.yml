@@ -6,6 +6,7 @@ on:
       - phase-2-auth-multi-institute
       - phase-3-institute-admin-dashboard
       - phase-4-teacher-workspace
+      - phase-5-ai-teacher-text-mvp
     paths:
       - "src/**"
       - "tests/e2e/**"
