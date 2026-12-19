@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireInstituteRole } from "@/lib/auth/require-institute-role";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const get = (fd: FormData, key: string, max: number) => String(fd.get(key) ?? "").trim().slice(0, max);
@@ -23,8 +22,7 @@ export async function saveLearningMaterial(fd: FormData) {
     ? await supabase.from("learning_materials").update({ title, summary: summary || null, content, version: undefined, updated_at: payload.updated_at }).eq("id", id).eq("institute_id", membership.institute_id).eq("created_by", userId).eq("assignment_id", assignmentId).select("id").maybeSingle()
     : await supabase.from("learning_materials").insert(payload).select("id").single();
   if (write.error || !write.data) redirect("/teacher?error=save");
-  const admin = createAdminClient();
-  await admin.from("audit_logs").insert({ institute_id: membership.institute_id, actor_user_id: userId, action: id ? "learning_material.updated" : "learning_material.created", target_type: "learning_material", target_id: write.data.id });
+  await supabase.from("audit_logs").insert({ institute_id: membership.institute_id, actor_user_id: userId, action: id ? "learning_material.updated" : "learning_material.created", target_type: "learning_material", target_id: write.data.id });
   revalidatePath("/teacher");
   redirect("/teacher?saved=1");
 }
@@ -35,8 +33,7 @@ export async function publishLearningMaterial(fd: FormData) {
   if (!UUID.test(id)) redirect("/teacher?error=invalid");
   const { error } = await supabase.from("learning_materials").update({ status: "published", published_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", id).eq("institute_id", membership.institute_id).eq("created_by", userId);
   if (error) redirect("/teacher?error=publish");
-  const admin = createAdminClient();
-  await admin.from("audit_logs").insert({ institute_id: membership.institute_id, actor_user_id: userId, action: "learning_material.published", target_type: "learning_material", target_id: id });
+  await supabase.from("audit_logs").insert({ institute_id: membership.institute_id, actor_user_id: userId, action: "learning_material.published", target_type: "learning_material", target_id: id });
   revalidatePath("/teacher");
   revalidatePath("/student");
   redirect("/teacher?published=1");
