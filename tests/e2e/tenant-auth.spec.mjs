@@ -150,6 +150,14 @@ test.beforeAll(async () => {
   );
   expect(membershipLookup.response.status, JSON.stringify(membershipLookup.data)).toBe(200);
   expect(membershipLookup.data).toHaveLength(1);
+
+  const adminToken = await signIn(fixtures.users.adminA.email);
+  const adminMembershipLookup = await api(
+    `/rest/v1/institute_members?select=id,institute_id,role,status,institutes!institute_members_institute_id_fkey!inner(name,slug,status)&user_id=eq.${users.adminA}&status=eq.active&institutes.status=eq.active`,
+    { key: anonKey, bearer: adminToken }
+  );
+  expect(adminMembershipLookup.response.status, JSON.stringify(adminMembershipLookup.data)).toBe(200);
+  expect(adminMembershipLookup.data).toHaveLength(1);
 });
 
 test("student and teacher role routes are restricted to their own role", async ({ page }) => {
