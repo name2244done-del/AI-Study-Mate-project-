@@ -17,7 +17,7 @@ export async function requireInstituteRole(allowedRoles: string[]) {
 
   const { data, error } = await supabase
     .from("institute_members")
-    .select("institute_id,role,institutes!inner(name,slug,status)")
+    .select("institute_id,role,institutes!institute_members_institute_id_fkey!inner(name,slug,status)")
     .eq("user_id", userId)
     .eq("status", "active")
     .eq("institutes.status", "active");
