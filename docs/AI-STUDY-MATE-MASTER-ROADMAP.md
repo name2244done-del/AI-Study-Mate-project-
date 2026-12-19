@@ -2,7 +2,7 @@
 
 Last revised: 2026-12-19
 Repository: `name2244done-del/AI-Study-Mate-project-`
-Current working branch: `phase-4-teacher-workspace`
+Current working branch: `phase-5-ai-teacher-text-mvp`
 Supabase project: `izbawwjygjxrdbgkqteg` (Mumbai, `ap-south-1`), Free plan
 Deployment policy: Preview/testing only with approval; no merge to `main` or Production deployment without separate explicit approval.
 
@@ -116,7 +116,7 @@ Exit gates: RLS and server-side authorization for every operation; tenant isolat
 
 ## Phase 4 — Teacher Workspace & Learning Content
 
-Status: IMPLEMENTED IN CODE; hosted schema applied; validation and file-upload acceptance gates remain open.
+Status: COMPLETE for implementation and automated verification. Latest Phase 4 application checks and local Supabase + Playwright browser E2E both passed on commit `3b3d21485a13b31a3011ff2c7728616312f3aadd`. Hosted SMTP and real institute pilot acceptance remain final external gates.
 
 - Teacher dashboard and assigned class/batch/subject context.
 - Institute owner/admin can assign active teachers to institute-scoped classes, optional batches and subjects.
@@ -125,7 +125,7 @@ Status: IMPLEMENTED IN CODE; hosted schema applied; validation and file-upload a
 - Students see published materials only when they are enrolled in the matching class/batch.
 - Composite tenant-aware foreign keys, RLS and scoped audit policies protect assignments, materials and profile display names.
 - Private learning-resource uploads support PDF/JPEG/PNG/WebP/TXT up to 10 MB, with storage RLS and signed access for authorized teachers and enrolled students; authenticated flows remain to be validated. See `docs/PHASE-4-TEACHER-WORKSPACE-STATUS.md`.
-- Authenticated role-matrix/browser tests and cross-tenant negative tests remain required before Phase 4 closure.
+- Authenticated role-matrix/browser tests and cross-tenant negative tests passed in the latest local CI run. Real hosted institute acceptance remains a pilot gate.
 
 ## Phase 5 — AI Teacher (text-first MVP)
 
@@ -137,7 +137,7 @@ Status: PROPOSED; not started.
 - Server-side AI gateway/provider abstraction; do not lock the app to one provider.
 - Usage limits and cost metering per institute/student; enforce free-tier budgets and hard stop limits.
 - Prompt-injection resistance, content safety, abuse controls and privacy boundaries.
-- Private AI sessions/messages with RLS and retention/deletion policy.
+- Private AI sessions/messages with student-only RLS, explicit AI tutoring consent, and student-initiated chat deletion. Retention automation and formal retention schedule remain to be completed.
 - No teacher/admin access to individual conversation contents by default.
 - Evaluate answer quality, latency, safety and cost before pilot rollout.
 
