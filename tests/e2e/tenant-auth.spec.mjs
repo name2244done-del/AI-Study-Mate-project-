@@ -296,3 +296,62 @@ test("password recovery sends a local email and completes the browser callback",
   await page.getByRole("button", { name: "Update password" }).click();
   await expect(page).toHaveURL(/\/(student|dashboard)$/);
 });
+
+
+test("institute admin can manage institute-scoped people, academics and enrolments", async ({ page }) => {
+  const yearName = `E2E Academic Year ${suffix}`;
+  const courseName = `E2E Course ${suffix}`;
+  const className = `E2E Class ${suffix}`;
+  const batchName = `E2E Batch ${suffix}`;
+  const subjectName = `E2E Subject ${suffix}`;
+  const topicName = `E2E Topic ${suffix}`;
+
+  await login(page, fixtures.users.adminA);
+  await expect(page).toHaveURL(/\\/institute$/);
+
+  await page.goto("/institute/people");
+  await expect(page.getByRole("heading", { name: "People & access" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Recent activity" })).toBeVisible();
+
+  await page.goto("/institute/academics");
+  await expect(page.getByRole("heading", { name: "Academic structure" })).toBeVisible();
+  await page.getByLabel("Year name").fill(yearName);
+  await page.getByLabel("Start date").fill("2026-04-01");
+  await page.getByLabel("End date").fill("2027-03-31");
+  await page.getByRole("button", { name: "Add year" }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+
+  await page.getByLabel("Course name").fill(courseName);
+  await page.getByLabel("Course code (optional)").fill(`C-${suffix}`);
+  await page.getByRole("button", { name: "Add course" }).click();
+  await expect(page.getByText(courseName)).toBeVisible();
+
+  await page.getByLabel("Class name").fill(className);
+  await page.getByLabel("Academic year").selectOption({ label: yearName });
+  await page.getByRole("button", { name: "Add class" }).click();
+  await expect(page.getByText(className)).toBeVisible();
+
+  await page.getByLabel("Batch name").fill(batchName);
+  await page.getByLabel("Class").last().selectOption({ label: className });
+  await page.getByRole("button", { name: "Add batch" }).click();
+  await expect(page.getByText(batchName)).toBeVisible();
+
+  await page.getByLabel("Subject name").fill(subjectName);
+  await page.getByRole("button", { name: "Add subject" }).click();
+  await expect(page.getByText(subjectName)).toBeVisible();
+
+  await page.getByLabel("Topic title").fill(topicName);
+  await page.getByLabel("Subject").selectOption({ label: subjectName });
+  await page.getByRole("button", { name: "Add topic" }).click();
+  await expect(page.getByText(topicName)).toBeVisible();
+
+  await page.goto("/institute/enrolments");
+  await expect(page.getByRole("heading", { name: "Student enrolment" })).toBeVisible();
+  await page.locator('select[name="student_user_id"]').selectOption(fixtures.users.studentA.id);
+  await page.locator('select[name="academic_year_id"]').selectOption({ label: yearName });
+  await page.locator('select[name="class_id"]').selectOption({ label: className });
+  await page.locator('select[name="batch_id"]').selectOption({ label: batchName });
+  await page.getByRole("button", { name: "Enrol student" }).click();
+  await expect(page.getByRole("status")).toHaveText("Student enrolled successfully.");
+  await expect(page.getByText(yearName)).toBeVisible();
+});
