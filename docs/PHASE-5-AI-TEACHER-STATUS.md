@@ -23,12 +23,13 @@ AI provider: NOT configured. No provider API key has been added and no paid AI r
 
 ## Verification evidence
 
-- GitHub Application Checks run `50490036609` on commit `1b4bb141e7cc9a8b90dff5782490dda521589c9c`: lint, TypeScript, unit tests and production build all PASS.
-- GitHub Local Supabase + Playwright run `50490036615`: running; migration, database RLS and browser results are not yet confirmed.
+- GitHub Application Checks passed on the Phase 5 branch after the AI Teacher and relationship fixes: lint, TypeScript, unit tests and production build PASS.
+- Local Supabase migrations and Phase 5 database/RLS tests PASS in GitHub Actions.
+- Browser E2E verified the student and teacher role routes and the admin invite route. The multi-institute selection test exposed an ambiguous institute relationship in the server action; an explicit foreign-key selector is committed and the final browser rerun is pending.
 
 ## Not yet complete / blocked
 
-- Phase 5 migration and RLS tests must pass in GitHub Actions before the phase can be closed.
+- Final browser E2E rerun must pass before Phase 5 can be officially closed.
 - Hosted Supabase migration has not been applied. It requires a separate review/approval because it adds private chat tables, consent policy, quota table and a security-definer quota function.
 - AI Gateway model/key are not configured. A paid provider or model may incur usage charges; no provider should be activated until the cost and model are reviewed and separately approved.
 - Provider usage cost metering and institute-level budget caps are not yet implemented.
