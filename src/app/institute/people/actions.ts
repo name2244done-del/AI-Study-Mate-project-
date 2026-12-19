@@ -51,7 +51,11 @@ export async function updateMemberStatus(formData: FormData) {
     target_id: memberId,
     metadata: { previous_status: target.status, role: target.role }
   });
-  if (auditError) redirect("/institute/people?error=audit");
+  if (auditError) {
+    await admin.from("institute_members").update({ status: target.status, updated_at: new Date().toISOString() })
+      .eq("id", memberId).eq("institute_id", instituteId).eq("status", nextStatus);
+    redirect("/institute/people?error=audit");
+  }
 
   revalidatePath("/institute");
   revalidatePath("/institute/people");
