@@ -81,3 +81,67 @@ export async function archiveLearningMaterial(fd: FormData) {
   revalidatePath("/student");
   redirect("/teacher?archived=1");
 }
+
+export async function uploadLearningResource(fd: FormData) {
+  const { supabase, userId, membership } = await requireInstituteRole(["teacher"]);
+  const materialId = get(fd, "material_id", 36);
+  const file = fd.get("resource");
+  if (!UUID.test(materialId) || !(file instanceof File) || file.size < 1 || file.size > 10 * 1024 * 1024) redirect("/teacher?error=file");
+  const allowed = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain"]);
+  if (!allowed.has(file.type)) redirect("/teacher?error=filetype");
+  const { data: material } = await supabase.from("learning_materials")
+    .select("id,assignment_id,resource_path").eq("id", materialId)
+    .eq("institute_id", membership.institute_id).eq("created_by", userId).maybeSingle();
+  if (!material) redirect("/teacher?error=scope");
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "resource";
+  const path = `${membership.institute_id}/${userId}/${material.assignment_id}/${crypto.randomUUID()}-${safeName}`;
+  const { error: uploadError } = await supabase.storage.from("learning-resources").upload(path, file, {
+    contentType: file.type, upsert: false
+  });
+  if (uploadError) redirect("/teacher?error=upload");
+  const { error: updateError } = await supabase.from("learning_materials").update({
+    resource_path: path, resource_filename: safeName,
+    resource_mime_type: file.type, resource_size: file.size,
+    updated_at: new Date().toISOString(), version: undefined
+  }).eq("id", materialId).eq("institute_id", membership.institute_id).eq("created_by", userId);
+  if (updateError) {
+    await supabase.storage.from("learning-resources").remove([path]);
+    redirect("/teacher?error=upload");
+  }
+  if (material.resource_path) await supabase.storage.from("learning-resources").remove([material.resource_path]);
+  const { error: auditError } = await supabase.from("audit_logs").insert({
+    institute_id: membership.institute_id, actor_user_id: userId,
+    action: "learning_resource.uploaded", target_type: "learning_material", target_id: materialId,
+    metadata: { mime_type: file.type, size_bytes: file.size }
+  });
+  if (auditError) redirect("/teacher?error=audit");
+  revalidatePath("/teacher");
+  revalidatePath("/student");
+  redirect("/teacher?uploaded=1");
+}
+
+export async function removeLearningResource(fd: FormData) {
+  const { supabase, userId, membership } = await requireInstituteRole(["teacher"]);
+  const materialId = get(fd, "material_id", 36);
+  if (!UUID.test(materialId)) redirect("/teacher?error=invalid");
+  const { data: material } = await supabase.from("learning_materials")
+    .select("id,resource_path").eq("id", materialId)
+    .eq("institute_id", membership.institute_id).eq("created_by", userId).maybeSingle();
+  if (!material) redirect("/teacher?error=scope");
+  if (material.resource_path) {
+    const { error } = await supabase.storage.from("learning-resources").remove([material.resource_path]);
+    if (error) redirect("/teacher?error=upload");
+  }
+  const { error: updateError } = await supabase.from("learning_materials").update({
+    resource_path: null, resource_filename: null, resource_mime_type: null, resource_size: null,
+    updated_at: new Date().toISOString()
+  }).eq("id", materialId).eq("institute_id", membership.institute_id).eq("created_by", userId);
+  if (updateError) redirect("/teacher?error=upload");
+  await supabase.from("audit_logs").insert({
+    institute_id: membership.institute_id, actor_user_id: userId,
+    action: "learning_resource.removed", target_type: "learning_material", target_id: materialId
+  });
+  revalidatePath("/teacher");
+  revalidatePath("/student");
+  redirect("/teacher?removed=1");
+}
