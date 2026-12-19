@@ -174,17 +174,17 @@ Status: IMPLEMENTED IN CODE ON `phase-7-voice-ai`; automated validation is pendi
 - No paid voice service has been activated.
 - See `docs/PHASE-7-VOICE-AI-STATUS.md`.
 
-## ## Phase 8 — Pilot, operations & rollout readiness
+## ## Phase 8 — Pilot readiness & operations
 
-Status: PROPOSED; not started.
+Status: IMPLEMENTED IN CODE ON `phase-8-pilot-readiness`; automated validation is pending. Real pilot readiness remains externally gated.
 
-- One-institute pilot with written scope, named institute owner/admin and disposable test cohort first.
-- Onboarding checklist, support process, privacy notice, terms and consent workflow.
-- Monitor reliability, AI usage/cost, abuse reports, email delivery and support load.
-- Backups, recovery, incident response, audit review and data retention/deletion procedures.
-- Security review and tenant-isolation test report.
-- Accessibility, mobile browser/device and performance testing.
-- Only after successful pilot review: propose wider rollout and a separate Production-readiness approval.
+- Institute owner/admin readiness page with verified server-side counts for teachers, students, enrolments, assignments, published resources and assessments.
+- AI provider configuration status is shown without exposing secret values.
+- External SMTP verification and institute pilot approval remain explicit pending gates.
+- Operations runbook covers onboarding, SMTP, AI costs, privacy/consent, support, incidents, backups/restore and release gates.
+- No hosted schema changes, paid provider activation, real student data import, main merge or Production deployment.
+- See `docs/PHASE-8-PILOT-READINESS-STATUS.md` and `docs/PILOT-OPERATIONS-RUNBOOK.md`.
+
 
 ## Cross-phase non-negotiable gates
 
