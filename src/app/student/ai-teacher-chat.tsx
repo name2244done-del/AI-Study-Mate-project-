@@ -9,7 +9,7 @@ const copy = {
   or: { title: "AI ଶିକ୍ଷକ", intro: "ପ୍ରଶ୍ନ ପଚାରନ୍ତୁ, ବିଷୟ ବୁଝନ୍ତୁ ଏବଂ ପଦକ୍ଷେପ ଅନୁସାରେ ଅଭ୍ୟାସ କରନ୍ତୁ।", consentTitle: "ଆରମ୍ଭ ପୂର୍ବରୁ ଗୋପନୀୟତା", consent: "ଆପଣଙ୍କ ପ୍ରଶ୍ନ ଏବଂ AI ଉତ୍ତର ଆପଣଙ୍କ ଛାତ୍ର ଆକାଉଣ୍ଟରେ ବ୍ୟକ୍ତିଗତ ଭାବେ ସଞ୍ଚୟ ହେବ। ଅନୁଷ୍ଠାନର କର୍ମଚାରୀ ଆପଣଙ୍କ ଚାଟ୍ ପଢ଼ିପାରିବେ ନାହିଁ। ଉତ୍ତର ପାଇଁ AI ପ୍ରଦାନକାରୀ ଆପଣଙ୍କ ପ୍ରଶ୍ନ ପ୍ରକ୍ରିୟାକରଣ କରିବେ। ବ୍ୟକ୍ତିଗତ କିମ୍ବା ସମ୍ବେଦନଶୀଳ ସୂଚନା ଦିଅନ୍ତୁ ନାହିଁ।", accept: "ମୁଁ ବୁଝିଛି ଏବଂ AI ଟ୍ୟୁଟର ବ୍ୟବହାରକୁ ସମ୍ମତି ଦେଉଛି", start: "AI ଶିକ୍ଷକ ଚାଲୁ କରନ୍ତୁ", subject: "ବିଷୟ (ଇଚ୍ଛାଧୀନ)", placeholder: "ଆପଣଙ୍କ ପ୍ରଶ୍ନ ଲେଖନ୍ତୁ…", send: "ପ୍ରଶ୍ନ ପଠାନ୍ତୁ", setup: "AI ଶିକ୍ଷକ ଏପର୍ଯ୍ୟନ୍ତ ସଂଯୁକ୍ତ ହୋଇନାହିଁ। ଉତ୍ତର ପୂର୍ବରୁ ପ୍ରଶାସକଙ୍କୁ AI ପ୍ରଦାନକାରୀ ସେଟ୍ କରିବାକୁ ପଡ଼ିବ।", limit: "ଦୈନିକ ସୀମା: ୨୦ଟି ପ୍ରଶ୍ନ।" }
 };
 
-export default function AITeacherChat({ consentGiven }: { consentGiven: boolean }) {
+export default function AITeacherChat({ consentGiven, initialSessionId = null, initialMessages = [] }: { consentGiven: boolean; initialSessionId?: string | null; initialMessages?: Message[] }) {
   const [language, setLanguage] = useState<"en"|"hi"|"or">("en");
   const [consented, setConsented] = useState(consentGiven);
   const [accepted, setAccepted] = useState(false);
