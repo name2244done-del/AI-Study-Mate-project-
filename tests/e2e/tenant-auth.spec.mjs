@@ -84,10 +84,10 @@ async function waitForMail(email, subjectPattern, timeoutMs = 15000) {
 }
 
 function extractActionUrl(raw, type) {
-  const candidates = [...raw.matchAll(/https?:\/\/[^"\s<>]+/g)].map(match => match[0].replaceAll("\\/", "/").replaceAll("&amp;", "&"));
+  const candidates = [...raw.matchAll(/https?:\\/\\/[^"\\s<>]+/g)].map(match => match[0].replaceAll("\\\\/", "/").replaceAll("&amp;", "&"));
   const url = candidates.find(value => value.includes("/auth/v1/verify") && value.includes(`type=${type}`));
   if (!url) throw new Error(`Could not find a ${type} verification URL in the captured email`);
-  return url.replace(/\\u0026/g, "&").replace(/\\u003d/g, "=");
+  return url.replace(/\\\\u0026/g, "&").replace(/\\\\u003d/g, "=");
 }
 
 async function login(page, user) {
@@ -95,11 +95,11 @@ async function login(page, user) {
   await page.getByLabel("Email address").fill(user.email);
   await page.getByLabel("Password").fill(user.password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/(dashboard|student|teacher|institute|platform-admin|access-pending)$/);
+  await page.waitForURL(/\\/(dashboard|student|teacher|institute|platform-admin|access-pending)$/);
 }
 
 test.beforeAll(async () => {
-  expect(supabaseUrl).toMatch(/^http:\/\/(127\.0\.0\.1|localhost):\d+$/);
+  expect(supabaseUrl).toMatch(/^http:\\/\\/(127\\.0\\.0\\.1|localhost):\\d+$/);
   expect(anonKey).toBeTruthy();
   expect(serviceKey).toBeTruthy();
 
@@ -146,38 +146,38 @@ test.beforeAll(async () => {
 
 test("student and teacher role routes are restricted to their own role", async ({ page }) => {
   await login(page, fixtures.users.studentA);
-  await expect(page).toHaveURL(/\/student$/);
+  await expect(page).toHaveURL(/\\/student$/);
   await expect(page.getByRole("heading", { name: "Welcome to AI Study Mate" })).toBeVisible();
   await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
 
   await page.goto("/institute");
-  await expect(page).toHaveURL(/\/student$/);
+  await expect(page).toHaveURL(/\\/student$/);
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await login(page, fixtures.users.teacherA);
-  await expect(page).toHaveURL(/\/teacher$/);
+  await expect(page).toHaveURL(/\\/teacher$/);
   await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
   await page.goto("/student");
-  await expect(page).toHaveURL(/\/teacher$/);
+  await expect(page).toHaveURL(/\\/teacher$/);
 });
 
 test("institute admin can open invite tools but cannot enter platform admin", async ({ page }) => {
   await login(page, fixtures.users.adminA);
-  await expect(page).toHaveURL(/\/institute$/);
+  await expect(page).toHaveURL(/\\/institute$/);
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await page.goto("/institute/invite");
   await expect(page.getByRole("heading", { name: "Invite a member" })).toBeVisible();
   await page.goto("/platform-admin");
-  await expect(page).toHaveURL(/\/institute$/);
+  await expect(page).toHaveURL(/\\/institute$/);
 });
 
 test("a multi-institute user must select a membership and receives that institute's role", async ({ page }) => {
   await login(page, fixtures.users.dual);
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\\/dashboard$/);
   await expect(page.getByRole("heading", { name: "Choose an institute" })).toBeVisible();
   const instituteAForm = page.locator("form").filter({ hasText: fixtures.instituteA.name });
   await instituteAForm.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL(/\/student$/);
+  await expect(page).toHaveURL(/\\/student$/);
   await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
 });
 
@@ -185,22 +185,19 @@ test("multi-institute selection can switch to the second institute and its disti
   await login(page, fixtures.users.dual);
   const instituteBForm = page.locator("form").filter({ hasText: fixtures.instituteB.name });
   await instituteBForm.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL(/\/teacher$/);
+  await expect(page).toHaveURL(/\\/teacher$/);
   await expect(page.getByRole("heading", { name: fixtures.instituteB.name })).toBeVisible();
 });
 
 test("suspended membership and forged institute cookie do not grant access", async ({ page, browser }) => {
   await login(page, fixtures.users.suspended);
-  await expect(page).toHaveURL(/\/access-pending$/);
+  await expect(page).toHaveURL(/\\/access-pending$/);
 
-  // Use a fresh browser context so the second identity has no inherited cookies.
   const isolatedContext = await browser.newContext({ baseURL: "http://127.0.0.1:3000" });
   try {
     const studentPage = await isolatedContext.newPage();
     await login(studentPage, fixtures.users.studentA);
-    await expect(studentPage).toHaveURL(/\/student$/);
-
-    // A forged Institute B cookie must not switch the Institute A student tenant.
+    await expect(studentPage).toHaveURL(/\\/student$/);
     await isolatedContext.addCookies([{
       name: "active-institute",
       value: fixtures.instituteB.id,
@@ -210,7 +207,7 @@ test("suspended membership and forged institute cookie do not grant access", asy
       sameSite: "Lax"
     }]);
     await studentPage.goto("/institute");
-    await expect(studentPage).toHaveURL(/\/student$/);
+    await expect(studentPage).toHaveURL(/\\/student$/);
     await expect(studentPage.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
     await expect(studentPage.getByText(fixtures.instituteB.name)).toHaveCount(0);
   } finally {
@@ -253,11 +250,11 @@ test("invite action sends an email to the local inbox and the recipient accepts 
   const mail = await waitForMail(recipientEmail, /invite|invitation|confirm/i);
   const inviteUrl = extractActionUrl(mail.raw, "invite");
   await page.goto(inviteUrl);
-  await expect(page).toHaveURL(/\/auth\/accept-invite/);
+  await expect(page).toHaveURL(/\\/auth\\/accept-invite/);
   await page.getByLabel("Create password").fill("New-Invite-Password-2026!");
   await page.getByLabel("Confirm password").fill("New-Invite-Password-2026!");
   await page.getByRole("button", { name: "Accept invitation" }).click();
-  await expect(page).toHaveURL(/\/(student|dashboard)$/);
+  await expect(page).toHaveURL(/\\/(student|dashboard)$/);
   await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
 });
 
@@ -274,12 +271,12 @@ test("existing account accepts a pending institute invitation without a duplicat
   await page.goto("/access-pending");
   await expect(page.getByText(fixtures.instituteA.name)).toBeVisible();
   await page.getByRole("button", { name: "Accept invitation" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page).toHaveURL(/\\/dashboard$/);
   await expect(page.getByRole("heading", { name: "Choose an institute" })).toBeVisible();
 
   const instituteAForm = page.locator("form").filter({ hasText: fixtures.instituteA.name });
   await instituteAForm.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL(/\/student$/);
+  await expect(page).toHaveURL(/\\/student$/);
   await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
 });
 
@@ -287,18 +284,17 @@ test("password recovery sends a local email and completes the browser callback",
   await page.goto("/forgot-password");
   await page.getByLabel("Email address").fill(fixtures.users.studentA.email);
   await page.getByRole("button", { name: "Send recovery link" }).click();
-  await expect(page.getByRole("status")).toBeVisible();
+  await expect(page.getByText("If an account matches that address, a recovery email will be sent. Check your inbox and spam folder.")).toBeVisible();
 
   const mail = await waitForMail(fixtures.users.studentA.email, /reset|recover|password/i);
   const recoveryUrl = extractActionUrl(mail.raw, "recovery");
   await page.goto(recoveryUrl);
-  await expect(page).toHaveURL(/\/reset-password/);
+  await expect(page).toHaveURL(/\\/reset-password/);
   await page.getByLabel("New password").fill("Updated-Recovery-Password-2026!");
   await page.getByLabel("Confirm password").fill("Updated-Recovery-Password-2026!");
   await page.getByRole("button", { name: "Update password" }).click();
-  await expect(page).toHaveURL(/\/(student|dashboard)$/);
+  await expect(page).toHaveURL(/\\/(student|dashboard)$/);
 });
-
 
 test("institute admin can manage institute-scoped people, academics and enrolments", async ({ page }) => {
   const yearName = `E2E Academic Year ${suffix}`;
@@ -309,7 +305,7 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   const topicName = `E2E Topic ${suffix}`;
 
   await login(page, fixtures.users.adminA);
-  await expect(page).toHaveURL(/\/institute$/);
+  await expect(page).toHaveURL(/\\/institute$/);
 
   await page.goto("/institute/people");
   await expect(page.getByRole("heading", { name: "People & access" })).toBeVisible();
