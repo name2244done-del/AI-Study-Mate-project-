@@ -16,7 +16,7 @@ export async function selectInstitute(formData: FormData) {
 
   const { data: membership } = await supabase
     .from("institute_members")
-    .select("role,institutes!inner(status)")
+    .select("role,institutes!institute_members_institute_id_fkey!inner(status)")
     .eq("institute_id", instituteId)
     .eq("user_id", userId)
     .eq("status", "active")
