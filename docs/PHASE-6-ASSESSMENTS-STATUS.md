@@ -35,7 +35,9 @@ Paid services: none required for the current multiple-choice MVP.
 
 - Local Supabase migration and pgTAP test suite are prepared.
 - Tests cover teacher ownership, student visibility, answer-key privacy, cross-institute denial, server-side scoring and attempt limits.
-- Application checks and Playwright E2E are pending for this branch.
+- Lint, TypeScript, unit tests and production build passed on the Phase 6 branch.
+- Local Supabase migrations and the 14-assertion pgTAP suite passed.
+- Browser E2E verified teacher quiz creation, student submission, automatic scoring, explanations and progress summary. The multi-institute selection test exposed an ambiguous relationship in the selection action; the explicit-FK fix is committed and the final rerun is pending.
 - Hosted migration has not been applied.
 
 ## Remaining gates
