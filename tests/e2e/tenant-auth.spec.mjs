@@ -197,7 +197,7 @@ test("suspended membership and forged institute cookie do not grant access", asy
   try {
     const studentPage = await isolatedContext.newPage();
     await login(studentPage, fixtures.users.studentA);
-  await expect(page).toHaveURL(/\/student$/);
+  await expect(studentPage).toHaveURL(/\/student$/);
     await isolatedContext.addCookies([{
       name: "active-institute",
       value: fixtures.instituteB.id,
@@ -207,7 +207,7 @@ test("suspended membership and forged institute cookie do not grant access", asy
       sameSite: "Lax"
     }]);
     await studentPage.goto("/institute");
-  await expect(page).toHaveURL(/\/student$/);
+  await expect(studentPage).toHaveURL(/\/student$/);
     await expect(studentPage.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
     await expect(studentPage.getByText(fixtures.instituteB.name)).toHaveCount(0);
   } finally {
