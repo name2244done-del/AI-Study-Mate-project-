@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 type Assignment = { id:string; label:string };
 type Question = { prompt:string; options:string[]; correctIndex:number; explanation:string; points:number };
@@ -13,6 +14,7 @@ export function AssessmentBuilder({assignments}:{assignments:Assignment[]}) {
   const [language,setLanguage]=useState("en");
   const [maxAttempts,setMaxAttempts]=useState(1);
   const [questions,setQuestions]=useState<Question[]>([newQuestion()]);
+  const router=useRouter();
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState("");
   const [error,setError]=useState("");
@@ -31,7 +33,7 @@ export function AssessmentBuilder({assignments}:{assignments:Assignment[]}) {
       const data=await response.json();
       if(!response.ok) throw new Error(data.error??"Assessment could not be created.");
       setNotice("Assessment published. It is now available to students in the assigned class.");
-      setTitle("");setDescription("");setQuestions([newQuestion()]);
+      setTitle("");setDescription("");setQuestions([newQuestion()]);router.refresh();
     } catch(e) {setError(e instanceof Error?e.message:"Assessment could not be created.");}
     finally {setBusy(false);}
   }
