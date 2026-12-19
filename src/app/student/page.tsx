@@ -6,11 +6,11 @@ export const dynamic = "force-dynamic";
 export default async function StudentHomePage() {
   const { supabase, membership } = await requireInstituteRole(["student"]);
   const { data: materials, error } = await supabase.from("learning_materials")
-    .select("id,title,summary,content,published_at,assignment_id")
+    .select("id,title,summary,content,published_at,assignment_id,resource_path,resource_filename")
     .eq("institute_id", membership.institute_id).eq("status", "published")
     .order("published_at", { ascending: false });
   const rows = materials ?? [];
-  const assignmentIds = [...new Set(rows.map(x=>x.assignment_id))];
+  const resourceLinks = new Map<string, string>();\n  await Promise.all(rows.filter(m=>m.resource_path).map(async m=>{const {data}=await supabase.storage.from("learning-resources").createSignedUrl(m.resource_path!,3600);if(data?.signedUrl)resourceLinks.set(m.id,data.signedUrl);}));\n  const assignmentIds = [...new Set(rows.map(x=>x.assignment_id))];
   const { data: assignments } = assignmentIds.length
     ? await supabase.from("teacher_assignments").select("id,class_id,batch_id,subject_id").eq("institute_id", membership.institute_id).in("id", assignmentIds)
     : { data: [] as {id:string;class_id:string;batch_id:string|null;subject_id:string|null}[] };
@@ -22,7 +22,7 @@ export default async function StudentHomePage() {
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-5"><div><p className="text-xs font-semibold uppercase tracking-wider text-violet-700">Student learning space</p><h1 className="mt-2 text-2xl font-semibold">Welcome to AI Study Mate</h1><p className="mt-1 text-sm text-[var(--muted)]">{membership.institutes?.name ?? "Your institute"}</p></div><form action={signOut}><button className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-medium">Sign out</button></form></header>
     <section className="mt-8"><h2 className="text-lg font-semibold">Study materials</h2><p className="mt-1 text-sm text-[var(--muted)]">Published notes and topic outlines shared with your enrolled class.</p>
       {error?<p role="alert" className="mt-4 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">Study materials are temporarily unavailable.</p>:null}
-      <div className="mt-4 space-y-4">{rows.map(m=>{const a=assignmentMap.get(m.assignment_id);return <article key={m.id} className="rounded-2xl border border-[var(--border)] bg-white p-5"><p className="text-xs font-medium text-violet-700">{a?classNames.get(a.class_id)??"Your class":"Your class"}</p><h3 className="mt-2 text-lg font-semibold">{m.title}</h3>{m.summary?<p className="mt-2 text-sm text-[var(--muted)]">{m.summary}</p>:null}<div className="mt-4 whitespace-pre-wrap break-words text-sm leading-7">{m.content}</div></article>})}{!error&&!rows.length?<div className="rounded-2xl border border-dashed border-[var(--border)] p-8 text-center"><p className="font-medium">No study materials yet</p><p className="mt-2 text-sm text-[var(--muted)]">Your teacher’s published notes will appear here.</p></div>:null}</div>
+      <div className="mt-4 space-y-4">{rows.map(m=>{const a=assignmentMap.get(m.assignment_id);return <article key={m.id} className="rounded-2xl border border-[var(--border)] bg-white p-5"><p className="text-xs font-medium text-violet-700">{a?classNames.get(a.class_id)??"Your class":"Your class"}</p><h3 className="mt-2 text-lg font-semibold">{m.title}</h3>{m.summary?<p className="mt-2 text-sm text-[var(--muted)]">{m.summary}</p>:null}<div className="mt-4 whitespace-pre-wrap break-words text-sm leading-7">{m.content}</div>{m.resource_path&&resourceLinks.get(m.id)?<a href={resourceLinks.get(m.id)} target="_blank" rel="noreferrer" className="mt-4 inline-flex rounded-lg bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700">Open attached resource: {m.resource_filename??"Study file"}</a>:null}</article>})}{!error&&!rows.length?<div className="rounded-2xl border border-dashed border-[var(--border)] p-8 text-center"><p className="font-medium">No study materials yet</p><p className="mt-2 text-sm text-[var(--muted)]">Your teacher’s published notes will appear here.</p></div>:null}</div>
     </section>
   </main>;
 }
