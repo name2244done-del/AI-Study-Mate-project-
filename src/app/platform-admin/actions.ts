@@ -37,7 +37,12 @@ export async function createInstituteWithOwner(formData: FormData) {
   const { data: allowed, error: accessError } = await admin.rpc("is_platform_admin_for_user", { _user_id: actorId });
   if (accessError || allowed !== true) redirect("/dashboard");
 
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  // Use the current Vercel deployment host for Preview emails. A production URL
+  // here sends preview invitations/recovery links to the unrelated production landing page.
+  const deploymentOrigin = process.env.VERCEL_URL;
+  const origin = process.env.VERCEL_ENV === "preview" && deploymentOrigin
+    ? deploymentOrigin
+    : process.env.NEXT_PUBLIC_SITE_URL ?? deploymentOrigin ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
   if (!origin) redirect("/platform-admin?error=configuration");
   const siteUrl = origin.startsWith("http") ? origin : `https://${origin}`;
   const { data: duplicate } = await admin.from("institutes").select("id").eq("slug", slug).maybeSingle();
