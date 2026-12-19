@@ -296,6 +296,7 @@ test("password recovery sends a local email and completes the browser callback",
   await expect(page).toHaveURL(/\/(student|dashboard)$/);
 });
 
+// Keep assertions tied to the exact success text and form control to avoid global UI status collisions.
 test("institute admin can manage institute-scoped people, academics and enrolments", async ({ page }) => {
   const yearName = `E2E Academic Year ${suffix}`;
   const courseName = `E2E Course ${suffix}`;
