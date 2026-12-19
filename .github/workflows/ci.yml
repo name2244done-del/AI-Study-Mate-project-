@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, phase-2-auth-multi-institute, phase-3-institute-admin-dashboard, phase-4-teacher-workspace, phase-5-ai-teacher-text-mvp, phase-6-assessments-progress]
   pull_request:
-    branches: [main, phase-3-institute-admin-dashboard, phase-4-teacher-workspace, phase-5-ai-teacher-text-mvp]
+    branches: [main, phase-3-institute-admin-dashboard, phase-4-teacher-workspace, phase-5-ai-teacher-text-mvp, phase-6-assessments-progress]
 
 permissions:
   contents: read
