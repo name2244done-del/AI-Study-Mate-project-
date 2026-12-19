@@ -164,7 +164,7 @@ test("student and teacher role routes are restricted to their own role", async (
 test("institute admin can open invite tools but cannot enter platform admin", async ({ page }) => {
   await login(page, fixtures.users.adminA);
   await expect(page).toHaveURL(/\/institute$/);
-  await expect(page.getByRole("heading", { name: "Institute administration" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await page.goto("/institute/invite");
   await expect(page.getByRole("heading", { name: "Invite a member" })).toBeVisible();
   await page.goto("/platform-admin");
