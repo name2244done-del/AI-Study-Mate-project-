@@ -145,7 +145,7 @@ Status: IMPLEMENTED IN CODE ON `phase-5-ai-teacher-text-mvp`; local automated va
 
 ## Phase 6 — Assessments, quizzes & progress
 
-Status: IMPLEMENTED IN CODE ON `phase-6-assessments-progress`; automated validation is pending.
+Status: IMPLEMENTED IN CODE ON `phase-6-assessments-progress`; app checks and local DB/RLS tests PASS. Final browser E2E rerun is pending after the multi-institute selection fix.
 
 - Teacher assessment builder for assigned classes, batches and subjects.
 - Multiple-choice questions, options, point values and post-submission explanations.
@@ -163,7 +163,7 @@ Status: IMPLEMENTED IN CODE ON `phase-6-assessments-progress`; automated validat
 
 ## ## Phase 7 — Voice AI
 
-Status: IMPLEMENTED IN CODE ON `phase-7-voice-ai`; automated validation is pending.
+Status: IMPLEMENTED IN CODE ON `phase-7-voice-ai`; app checks PASS. Browser E2E is pending.
 
 - Browser-native speech-to-text input for English, Hindi and Odia.
 - Microphone permission only after explicit student action.
@@ -176,7 +176,7 @@ Status: IMPLEMENTED IN CODE ON `phase-7-voice-ai`; automated validation is pendi
 
 ## ## Phase 8 — Pilot readiness & operations
 
-Status: IMPLEMENTED IN CODE ON `phase-8-pilot-readiness`; automated validation is pending. Real pilot readiness remains externally gated.
+Status: IMPLEMENTED IN CODE ON `phase-8-pilot-readiness`; app checks PASS. Browser E2E is pending. Real pilot readiness remains externally gated.
 
 - Institute owner/admin readiness page with verified server-side counts for teachers, students, enrolments, assignments, published resources and assessments.
 - AI provider configuration status is shown without exposing secret values.
