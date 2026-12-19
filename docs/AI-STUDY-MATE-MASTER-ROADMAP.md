@@ -1,0 +1,197 @@
+# AI Study Mate — Master Roadmap
+
+Last revised: 2026-12-19
+Repository: `name2244done-del/AI-Study-Mate-project-`
+Current working branch: `phase-3-institute-admin-dashboard`
+Supabase project: `izbawwjygjxrdbgkqteg` (Mumbai, `ap-south-1`), Free plan
+Deployment policy: Preview/testing only with approval; no merge to `main` or Production deployment without separate explicit approval.
+
+This roadmap is the single planning reference. It separates completed implementation from external pilot checks and proposed future phases. A phase is not considered fully closed merely because its pages load or its code builds.
+
+## Product vision and fixed decisions
+
+AI Study Mate is a multilingual AI learning platform offered through schools, colleges, coaching centres and other institutes. The initial pilot is one institute. Students use institute-issued accounts; public self-registration is disabled. The platform is intended for both web and mobile access.
+
+- Initial languages: English, Hindi and Odia; architecture should allow more.
+- Learning experience: AI teacher with text first; voice is a later feature.
+- Account access: institute-issued invitations; email + password.
+- Roles: Platform Admin, Institute Owner, Institute Admin, Teacher, Student.
+- A user may belong to multiple institutes and hold a different role in each.
+- Institute owners/admins are limited to their own institute. Platform Admin is a separate global role.
+- GitHub repository is private. Supabase and hosting must stay on free tiers unless the user explicitly approves a cost.
+- Student privacy, age-appropriate safeguards, minimal data collection, consent and retention controls are required.
+- AI prompts/responses are private to the student by default. Staff get aggregate analytics only unless a separately approved, disclosed and consented feature says otherwise.
+- Voice recordings are not retained by default.
+- Never expose Supabase secret/service credentials or AI provider keys to the browser or repository.
+
+## Phase 0 — Infrastructure & project setup
+
+Status: COMPLETE.
+
+- Private GitHub repository, Next.js App Router, React, strict TypeScript, Tailwind, ESLint and lockfile.
+- Supabase project created in Mumbai.
+- Reproducible install, lint, typecheck and production build validated in CI.
+- No student data or AI features introduced.
+
+## Phase 1 — Database foundation & security
+
+Status: Schema and local validation completed; hosted schema was subsequently applied during the implementation workflow. Keep future schema changes gated by review and explicit approval.
+
+Foundation includes profiles, institutes, memberships, institute settings, academic years, courses, classes, batches, subjects, topics, student enrolments, consent records, audit logs and usage ledger, plus private platform-admin and invitation rate-limit structures.
+
+Security principles:
+- RLS enabled and tested; default deny.
+- Institute-owned data is tenant-scoped.
+- Composite tenant-aware relationships prevent cross-institute references.
+- Roles come from database-controlled membership rows, not user-editable metadata.
+- Platform admins are held separately in a private registry.
+- Service credentials are server-only.
+- Audit logs must not contain passwords, tokens, secrets or AI conversation content.
+
+Before any later migration: inspect current hosted schema, migration history, RLS and Supabase advisor findings; create and test a migration locally; review impact; ask for approval before applying it to hosted Supabase.
+
+## Phase 2 — Authentication & multi-institute access
+
+Status: CORE LOGIN AND PLATFORM-ADMIN ACCESS VERIFIED BY USER; remaining external/pilot gates are tracked separately.
+
+Implemented:
+- Email/password sign-in and sign-out.
+- Password recovery/reset and invite callback handling.
+- No public signup.
+- Institute-issued invitation/provisioning flow.
+- Existing-account pending membership acceptance.
+- Multiple institute memberships and active-institute context.
+- Server-side role checks and protected routes for student, teacher, institute and platform admin.
+- Server-only privileged actions and platform-admin bootstrap.
+- Automated CI and browser E2E suite previously reported passing (13/13).
+- User confirmed login success and Super Admin panel access on 2026-12-19.
+
+Still to verify before a real institute pilot:
+- Real invitation and recovery email delivery to intended inboxes (SMTP/provider configuration may be limited on free Supabase email service).
+- Full end-to-end acceptance of a new invitation and existing-account membership invitation using disposable pilot accounts.
+- Cross-tenant ID-tampering and suspended/removed membership denial in the hosted pilot environment; automated local tests are not proof of hosted pilot isolation.
+- Confirm current security-advisor warning for the boolean-only `public.is_platform_admin()` SECURITY DEFINER function and retain only the minimum required execute permissions.
+
+Do not represent HTTP 200, a successful build, or login alone as proof of every tenant-isolation and email-delivery gate.
+
+## Phase 3 — Institute Admin Dashboard
+
+Status: PLANNING STARTED. Design approval and implementation are pending.
+
+Goal: Give institute owners and institute admins a responsive, secure workspace for their own institute.
+
+### 3A — Institute workspace
+- Active institute name, role and dashboard overview.
+- Summary cards for students, teachers, classes and activity where data exists.
+- Responsive sidebar/navigation and useful empty/loading/error states.
+
+### 3B — People and invitations
+- Search/filter institute members.
+- Invite students, teachers and (owner-only) institute admins.
+- Pending invitations and membership states.
+- Suspend/reactivate/remove membership with audit events.
+- No owner creation or platform-admin promotion by ordinary institute admins.
+
+### 3C — Academic management
+- Academic years.
+- Courses/programmes, classes, batches, subjects and topic hierarchy.
+- Validated relationships and institute-scoped operations.
+- Archive rather than destructive delete when records are referenced.
+
+### 3D — Student enrolment
+- Enrol active student members into academic year/class/batch.
+- Class and batch rosters scoped to the institute.
+- Prevent cross-institute or non-student enrolment.
+
+### 3E — Activity, permissions and quality
+- Safe audit/activity history for authorized institute roles.
+- Mobile and desktop QA, accessibility, validation and error handling.
+- Owner/admin/teacher/student permission matrix tested with disposable accounts.
+
+Exit gates: RLS and server-side authorization for every operation; tenant isolation; no secret exposure; tests pass; design and browser flows reviewed. No hosted migration, Preview deployment, main merge or Production deployment without the relevant separate approval.
+
+## Phase 4 — Teacher Workspace & Learning Content
+
+Status: PROPOSED; not started.
+
+- Teacher dashboard and assigned class/batch context.
+- Create and organize study materials and topic outlines.
+- Upload/manage learning resources with file type, size, access and retention controls.
+- Assign materials to selected classes/batches.
+- Teacher-to-class/batch assignment model must exist before teacher roster access.
+- Students see only materials assigned to them/their enrolled class.
+- Versioning, audit trail and moderation/reporting for inappropriate or incorrect content.
+
+## Phase 5 — AI Teacher (text-first MVP)
+
+Status: PROPOSED; not started.
+
+- Student chat interface linked to institute/course/subject/topic context.
+- Safe tutoring: explain concepts, ask guiding questions, examples and revision support; avoid simply doing assessed work dishonestly.
+- English, Hindi and Odia language support.
+- Server-side AI gateway/provider abstraction; do not lock the app to one provider.
+- Usage limits and cost metering per institute/student; enforce free-tier budgets and hard stop limits.
+- Prompt-injection resistance, content safety, abuse controls and privacy boundaries.
+- Private AI sessions/messages with RLS and retention/deletion policy.
+- No teacher/admin access to individual conversation contents by default.
+- Evaluate answer quality, latency, safety and cost before pilot rollout.
+
+## Phase 6 — Assessments, quizzes & progress
+
+Status: PROPOSED; not started.
+
+- Teacher-managed question banks and quizzes.
+- Topic-wise practice, revision and mock tests.
+- Attempts, answers, scoring and explanations.
+- Student progress view and learning recommendations.
+- Teacher/institute analytics are aggregate and limited to assigned cohorts.
+- Prevent answer leakage before assessment completion; support retakes and audit changes.
+- Accessibility and multilingual content support.
+
+## Phase 7 — Voice AI & richer learning tools
+
+Status: PROPOSED; not started.
+
+- Voice conversation with explicit microphone permission and clear recording indicators.
+- Voice recordings not stored by default; if any retention is later needed, define consent, purpose, access and deletion first.
+- Speech recognition and text-to-speech language quality tests for English/Hindi/Odia.
+- Optional summaries, flashcards and revision aids from approved study content.
+- Accessibility alternatives for users who cannot or do not wish to use voice.
+
+## Phase 8 — Pilot, operations & rollout readiness
+
+Status: PROPOSED; not started.
+
+- One-institute pilot with written scope, named institute owner/admin and disposable test cohort first.
+- Onboarding checklist, support process, privacy notice, terms and consent workflow.
+- Monitor reliability, AI usage/cost, abuse reports, email delivery and support load.
+- Backups, recovery, incident response, audit review and data retention/deletion procedures.
+- Security review and tenant-isolation test report.
+- Accessibility, mobile browser/device and performance testing.
+- Only after successful pilot review: propose wider rollout and a separate Production-readiness approval.
+
+## Cross-phase non-negotiable gates
+
+1. Work in a dedicated feature branch; preserve previous phase branches and commits.
+2. No merge to `main` or Production deployment without explicit user approval.
+3. No paid plan, paid AI model, SMTP provider or external service without explicit cost approval. Prefer free local testing and document free-tier limits.
+4. No hosted schema/config/auth change without explaining impact and receiving approval.
+5. Every tenant-owned query and mutation must enforce active institute membership server-side and via RLS.
+6. Test role boundaries and cross-tenant access, not only page rendering.
+7. Keep secrets out of chat, logs, source control and browser bundles.
+8. Use synthetic/disposable student accounts for testing; minimize real student personal data.
+9. For each phase, publish scope, decisions, tests, known gaps and next phase in this roadmap and its phase-specific status document.
+10. A phase may be marked complete only when its acceptance criteria pass or the user explicitly accepts documented external limitations.
+
+## Immediate next actions
+
+1. Review and approve the Phase 3 dashboard design and navigation.
+2. Inspect current Phase 2 branch, hosted schema and RLS before coding.
+3. Implement Phase 3A workspace shell first, then 3B people management, 3C academic structure, 3D enrolment, and 3E QA.
+4. Run automated tests and browser E2E with disposable roles.
+5. Review preview only after separate approval.
+6. Close Phase 3 with a test report and update this roadmap before starting Phase 4.
+
+## Explicitly not authorized by this roadmap
+
+This roadmap does not authorize a hosted migration, paid subscription/service, production deployment, merge to `main`, real student data import, or access to student AI conversations by staff. Each requires a separate review and explicit approval.
