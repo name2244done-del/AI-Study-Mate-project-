@@ -107,7 +107,7 @@ test.beforeAll(async () => {
     studentA: await createUser("student-a"),
     studentB: await createUser("student-b"),
     teacherA: await createUser("teacher-a"),
-    adminA: await createUser("admin-a"),
+    adminA: await createUser("admin-a"),\n    adminOther: await createUser("admin-other"),
     dual: await createUser("dual"),
     suspended: await createUser("suspended")
   };
@@ -118,7 +118,7 @@ test.beforeAll(async () => {
     { institute_id: fixtures.instituteA.id, user_id: users.studentA, role: "student", status: "active" },
     { institute_id: fixtures.instituteB.id, user_id: users.studentB, role: "student", status: "active" },
     { institute_id: fixtures.instituteA.id, user_id: users.teacherA, role: "teacher", status: "active" },
-    { institute_id: fixtures.instituteA.id, user_id: users.adminA, role: "admin", status: "active" },
+    { institute_id: fixtures.instituteA.id, user_id: users.adminA, role: "admin", status: "active" },\n    { institute_id: fixtures.instituteA.id, user_id: users.adminOther, role: "admin", status: "active" },
     { institute_id: fixtures.instituteA.id, user_id: users.dual, role: "student", status: "active" },
     { institute_id: fixtures.instituteB.id, user_id: users.dual, role: "teacher", status: "active" },
     { institute_id: fixtures.instituteA.id, user_id: users.suspended, role: "student", status: "suspended" }
