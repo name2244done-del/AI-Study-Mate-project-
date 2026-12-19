@@ -82,6 +82,10 @@ select ok(
      and policyname in ('audit_logs_insert_institute_admin','audit_logs_insert_teacher_material')),
   'audit log insert policies are present and scoped by role'
 );
+reset role;
+
+-- Bucket configuration is project metadata; inspect it as the migration/test owner,
+-- not as the authenticated application role used for the tenant RLS assertions.
 select ok(
   (select count(*) = 1 from storage.buckets
    where id = 'learning-resources' and public = false
