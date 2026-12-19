@@ -324,12 +324,12 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
     has: page.locator(`input[name="member_id"][value="${studentMembershipId}"]`)
   });
   await studentMembershipForm.getByRole("button", { name: "Suspend" }).click();
-  await expect(page.getByText(/student · suspended/)).toBeVisible();
+  await expect(studentMembershipForm.getByRole("button", { name: "Reactivate" })).toBeVisible();
   const reactivatedForm = page.locator("form").filter({
     has: page.locator(`input[name="member_id"][value="${studentMembershipId}"]`)
   });
   await reactivatedForm.getByRole("button", { name: "Reactivate" }).click();
-  await expect(page.getByText(/student · active/)).toBeVisible();
+  await expect(reactivatedForm.getByRole("button", { name: "Suspend" })).toBeVisible();
 
   await page.goto("/institute/academics");
   await expect(page.getByRole("heading", { name: "Academic structure" })).toBeVisible();
