@@ -16,9 +16,9 @@ AI provider: NOT configured. No provider API key has been added and no paid AI r
 - Private chat sessions and messages with RLS restricted to the owning active student and active enrollment.
 - Teacher and institute admin roles have no policy to read individual AI chat sessions or messages.
 - Student can delete the current private chat; deleting chat history does not reset the daily quota.
-- Atomic per-student daily question allowance of 20, enforced by a private database function.
+- Atomic per-student daily question allowance of 20, enforced atomically by a security-definer database function whose execute permission is limited to authenticated users.
 - Prompt instructions favour age-appropriate explanations, step-by-step learning, privacy and safe tutoring.
-- New database tests cover student ownership, cross-student isolation, teacher/admin denial and daily quota enforcement.
+- Database tests cover student ownership, cross-student isolation, institute-admin denial, exact 20-question daily quota and cross-institute quota denial.
 - Workflow updated to run local Supabase + Playwright checks on this Phase 5 branch.
 
 ## Not yet complete / blocked
