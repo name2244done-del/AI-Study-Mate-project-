@@ -99,7 +99,7 @@ async function login(page, user) {
 }
 
 test.beforeAll(async () => {
-  expect(supabaseUrl).toMatch(/^http:\\/\\/(127\\.0\\.0\\.1|localhost):\\d+$/);
+  expect(supabaseUrl).toMatch(/^http:\/\/(127\.0\.0\.1|localhost):\d+$/);
   expect(anonKey).toBeTruthy();
   expect(serviceKey).toBeTruthy();
 
