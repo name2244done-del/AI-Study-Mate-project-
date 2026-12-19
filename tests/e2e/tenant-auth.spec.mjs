@@ -338,7 +338,7 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await page.getByLabel("Start date").fill("2026-04-01");
   await page.getByLabel("End date").fill("2027-03-31");
   await page.getByRole("button", { name: "Add year" }).click();
-  await expect(page.getByRole("status")).toBeVisible();
+  await expect(page.getByText("Record created.", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Set active" }).click();
   await expect(page.getByRole("button", { name: "Deactivate" })).toBeVisible();
 
@@ -365,7 +365,7 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await expect(page.getByRole("listitem").filter({ hasText: subjectName })).toBeVisible();
 
   await page.getByLabel("Topic title").fill(topicName);
-  await page.getByLabel("Subject").selectOption({ label: subjectName });
+  await page.locator('select[name="subject_id"]').selectOption({ label: subjectName });
   await page.getByRole("button", { name: "Add topic" }).click();
   await expect(page.getByText(topicName)).toBeVisible();
 
