@@ -33,10 +33,10 @@ export async function POST(request: NextRequest) {
     .eq("consent_type", "ai_tutoring").order("recorded_at", { ascending: false }).limit(1).maybeSingle();
   if (consent?.status !== "granted") return NextResponse.json({ error: "Please review and accept the AI tutoring privacy notice first.", code: "CONSENT_REQUIRED" }, { status: 403 });
 
-  const since = new Date(); since.setHours(0, 0, 0, 0);
-  const { count } = await supabase.from("ai_chat_messages").select("id", { count: "exact", head: true })
-    .eq("institute_id", membership.institute_id).eq("user_id", userId).eq("role", "user").gte("created_at", since.toISOString());
-  if ((count ?? 0) >= MAX_DAILY_QUESTIONS) return NextResponse.json({ error: "You have reached today's 20-question limit. Please continue tomorrow." }, { status: 429 });
+  const { data: allowed, error: quotaError } = await supabase.rpc("consume_ai_tutor_question", { _institute_id: membership.institute_id });
+  if (quotaError || allowed !== true) {
+    return NextResponse.json({ error: "You have reached today's 20-question limit. Please continue tomorrow." }, { status: 429 });
+  }
 
   let activeSessionId = sessionId;
   if (activeSessionId) {
