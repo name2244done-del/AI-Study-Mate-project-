@@ -142,6 +142,14 @@ test.beforeAll(async () => {
     ]
   });
   expect(usageInsert.response.status).toBe(201);
+
+  const studentToken = await signIn(fixtures.users.studentA.email);
+  const membershipLookup = await api(
+    `/rest/v1/institute_members?select=id,institute_id,role,status,institutes!inner(name,slug,status)&user_id=eq.${users.studentA}&status=eq.active&institutes.status=eq.active`,
+    { key: anonKey, bearer: studentToken }
+  );
+  expect(membershipLookup.response.status, JSON.stringify(membershipLookup.data)).toBe(200);
+  expect(membershipLookup.data).toHaveLength(1);
 });
 
 test("student and teacher role routes are restricted to their own role", async ({ page }) => {
