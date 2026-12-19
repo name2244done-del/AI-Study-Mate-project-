@@ -1,7 +1,7 @@
 # Phase 4 — Teacher Workspace & Learning Content
 
 Last updated: 2026-12-19
-Branch: `phase-4-teacher-workspace`
+Branch: `phase-5-ai-teacher-text-mvp` (Phase 4 code remains on its original feature branch and is the parent of Phase 5)
 Pull request: #2 (draft; not merged)
 Hosted Supabase migration: applied to project `izbawwjygjxrdbgkqteg` in Mumbai.
 
@@ -28,11 +28,11 @@ Hosted Supabase migration: applied to project `izbawwjygjxrdbgkqteg` in Mumbai.
 - Supabase schema inspection confirms `teacher_assignments` and `learning_materials` exist and RLS is enabled on both.
 - Composite foreign keys verified in the hosted schema.
 - Vercel Preview deployment for commit `b86cea34be35e180adb7fab9a14d2a637592e9e7` reached READY; unauthenticated requests to `/teacher`, `/student` and `/institute/teaching` resolve to the login flow without a runtime 500.
-- GitHub Application Checks on that commit: lint PASS, TypeScript PASS, unit tests PASS, production build PASS.
+- GitHub Application Checks on commit `3b3d21485a13b31a3011ff2c7728616312f3aadd`: PASS.\n- Latest Local Supabase + Playwright browser workflow run `50488875835`: PASS, including local migrations, database RLS/privilege tests and browser E2E.
 - An earlier preview request returned 500 because the Phase 4 branch lacked the public Supabase environment variables. Branch-specific public settings have since been added; verify the newest deployment and runtime after it finishes.
 - Local Supabase + Playwright E2E workflow is still running at the database-stack startup stage; RLS tests and authenticated browser flows are not yet verified. Do not treat anonymous login redirects as authenticated E2E proof.
 
-## Known Phase 4 limitations before closure
+## Remaining external pilot gates
 
 - File uploads are not implemented yet; the current learning-material editor supports text-based notes and topic outlines only.
 - The hosted role/tenant isolation checks for teacher assignment, student visibility and cross-institute access still need automated tests.
