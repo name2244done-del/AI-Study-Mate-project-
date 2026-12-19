@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(12);
+select plan(17);
 
 insert into auth.users (id, email) values
  ('91000000-0000-4000-8000-000000000001','p4-admin-a@example.test'),
@@ -55,6 +55,13 @@ insert into public.learning_materials (id,institute_id,assignment_id,created_by,
  ('98000000-0000-4000-8000-000000000002','92000000-0000-4000-8000-000000000001','97000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000002','A draft','Private draft','draft',null),
  ('98000000-0000-4000-8000-000000000003','92000000-0000-4000-8000-000000000002','97000000-0000-4000-8000-000000000002','91000000-0000-4000-8000-000000000004','B published','Notes B','published',now());
 
+insert into public.ai_chat_sessions (id,institute_id,user_id,title,language) values
+ ('99000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000003','Student A private session','en'),
+ ('99000000-0000-4000-8000-000000000002','92000000-0000-4000-8000-000000000002','91000000-0000-4000-8000-000000000005','Student B private session','hi');
+insert into public.ai_chat_messages (session_id,institute_id,user_id,role,content) values
+ ('99000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000003','user','Private question A'),
+ ('99000000-0000-4000-8000-000000000002','92000000-0000-4000-8000-000000000005','91000000-0000-4000-8000-000000000005','user','Private question B');
+
 set local role authenticated;
 set local request.jwt.claim.sub = '91000000-0000-4000-8000-000000000002';
 select is((select count(*) from public.teacher_assignments),1::bigint,'Teacher A sees only own active assignment');
@@ -64,10 +71,14 @@ set local request.jwt.claim.sub = '91000000-0000-4000-8000-000000000003';
 select is((select count(*) from public.learning_materials),1::bigint,'Student A sees only published material for enrolled class and batch');
 select is((select count(*) from public.teacher_assignments),1::bigint,'Student A sees only matching assignment context');
 select is((select count(*) from public.learning_materials where title='B published'),0::bigint,'Student A cannot read Institute B materials');
+select is((select count(*) from public.ai_chat_sessions),1::bigint,'Student A sees only their own private AI session');
+select is((select count(*) from public.ai_chat_messages),1::bigint,'Student A sees only their own private AI messages');
 
 set local request.jwt.claim.sub = '91000000-0000-4000-8000-000000000005';
 select is((select count(*) from public.learning_materials),1::bigint,'Student B sees only Institute B published material');
 select is((select count(*) from public.learning_materials where title='A published'),0::bigint,'Student B cannot read Institute A materials');
+select is((select count(*) from public.ai_chat_sessions),1::bigint,'Student B sees only their own private AI session');
+select is((select count(*) from public.ai_chat_messages),1::bigint,'Student B sees only their own private AI messages');
 
 set local request.jwt.claim.sub = '91000000-0000-4000-8000-000000000006';
 select is((select count(*) from public.teacher_assignments),0::bigint,'Suspended teacher cannot read assignments');
@@ -75,6 +86,7 @@ select is((select count(*) from public.learning_materials),0::bigint,'Suspended 
 
 set local request.jwt.claim.sub = '91000000-0000-4000-8000-000000000001';
 select is((select count(*) from public.teacher_assignments),1::bigint,'Institute admin sees assignments only in own institute');
+select is((select count(*) from public.ai_chat_sessions),0::bigint,'Institute admin cannot read individual student AI sessions');
 
 select ok(
   (select count(*) = 2 from pg_policies
