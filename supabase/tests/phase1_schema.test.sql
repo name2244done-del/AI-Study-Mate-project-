@@ -82,8 +82,13 @@ select ok(
 select ok(
   not has_table_privilege('authenticated', 'public.institutes', 'insert')
   and not has_table_privilege('authenticated', 'public.student_enrollments', 'insert')
-  and not has_table_privilege('authenticated', 'public.consent_records', 'insert'),
-  'institute provisioning, enrollments, and consent recording are server-controlled'
+  and has_table_privilege('authenticated', 'public.consent_records', 'insert')
+  and exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'consent_records'
+      and policyname = 'consent_records_insert_student_own'
+  ),
+  'institute provisioning and enrollments stay server-controlled; only scoped student AI consent can be recorded'
 );
 
 select ok(
