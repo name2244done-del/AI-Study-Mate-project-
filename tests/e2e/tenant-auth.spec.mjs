@@ -119,7 +119,8 @@ test.beforeAll(async () => {
     { institute_id: fixtures.instituteA.id, user_id: users.studentA, role: "student", status: "active" },
     { institute_id: fixtures.instituteB.id, user_id: users.studentB, role: "student", status: "active" },
     { institute_id: fixtures.instituteA.id, user_id: users.teacherA, role: "teacher", status: "active" },
-    { institute_id: fixtures.instituteA.id, user_id: users.adminA, role: "admin", status: "active" },\n    { institute_id: fixtures.instituteA.id, user_id: users.adminOther, role: "admin", status: "active" },
+    { institute_id: fixtures.instituteA.id, user_id: users.adminA, role: "admin", status: "active" },
+    { institute_id: fixtures.instituteA.id, user_id: users.adminOther, role: "admin", status: "active" },
     { institute_id: fixtures.instituteA.id, user_id: users.dual, role: "student", status: "active" },
     { institute_id: fixtures.instituteB.id, user_id: users.dual, role: "teacher", status: "active" },
     { institute_id: fixtures.instituteA.id, user_id: users.suspended, role: "student", status: "suspended" }
