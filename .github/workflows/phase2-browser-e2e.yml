@@ -9,6 +9,7 @@ on:
       - phase-5-ai-teacher-text-mvp
       - phase-6-assessments-progress
       - phase-7-voice-ai
+      - phase-8-pilot-readiness
     paths:
       - "src/**"
       - "tests/e2e/**"
