@@ -1,30 +1,12 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireInstituteRole } from "@/lib/auth/require-institute-role";
 import { inviteInstituteMember } from "./actions";
 
 type Props = { searchParams: Promise<{ error?: string; sent?: string }> };
 export const dynamic = "force-dynamic";
 
 export default async function InviteMemberPage({ searchParams }: Props) {
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  const userId = claims?.claims?.sub;
-  if (!userId) redirect("/login");
-
-  const { data: memberships } = await supabase
-    .from("institute_members")
-    .select("institute_id,role,institutes!inner(name,status)")
-    .eq("user_id", userId)
-    .eq("status", "active")
-    .in("role", ["owner", "admin"])
-    .eq("institutes.status", "active");
-
-  const available = (memberships ?? []) as unknown as Array<{
-    institute_id: string;
-    role: string;
-    institutes: { name: string; status: string } | null;
-  }>;
-  if (available.length === 0) redirect("/access-pending");
+  const { membership } = await requireInstituteRole(["owner", "admin"]);
+  const available = [membership];
   const params = await searchParams;
 
   return (
