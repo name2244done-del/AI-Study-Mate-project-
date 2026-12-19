@@ -5,6 +5,7 @@ on:
     branches:
       - phase-2-auth-multi-institute
       - phase-3-institute-admin-dashboard
+      - phase-4-teacher-workspace
     paths:
       - "src/**"
       - "tests/e2e/**"
