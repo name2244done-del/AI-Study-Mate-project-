@@ -8,7 +8,12 @@ export async function requestPasswordReset(formData: FormData) {
   if (!email || email.length > 254) redirect("/forgot-password?sent=1");
 
   const supabase = await createClient();
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  // Use the current Vercel deployment host for Preview emails. A production URL
+  // here sends preview invitations/recovery links to the unrelated production landing page.
+  const deploymentOrigin = process.env.VERCEL_URL;
+  const origin = process.env.VERCEL_ENV === "preview" && deploymentOrigin
+    ? deploymentOrigin
+    : process.env.NEXT_PUBLIC_SITE_URL ?? deploymentOrigin ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
   if (!origin) redirect("/forgot-password?error=config");
 
