@@ -145,17 +145,23 @@ Status: IMPLEMENTED IN CODE ON `phase-5-ai-teacher-text-mvp`; local automated va
 
 ## Phase 6 — Assessments, quizzes & progress
 
-Status: PROPOSED; not started.
+Status: IMPLEMENTED IN CODE ON `phase-6-assessments-progress`; automated validation is pending.
 
-- Teacher-managed question banks and quizzes.
-- Topic-wise practice, revision and mock tests.
-- Attempts, answers, scoring and explanations.
-- Student progress view and learning recommendations.
-- Teacher/institute analytics are aggregate and limited to assigned cohorts.
-- Prevent answer leakage before assessment completion; support retakes and audit changes.
-- Accessibility and multilingual content support.
+- Teacher assessment builder for assigned classes, batches and subjects.
+- Multiple-choice questions, options, point values and post-submission explanations.
+- English, Hindi and Odia assessment language metadata.
+- Teacher-configured attempt limits from 1–5.
+- Database validation before publication; published question content and answer keys are locked against edits.
+- Correct answer keys are stored separately and cannot be queried by students.
+- Server-side grading and attempt-limit enforcement through a security-definer RPC.
+- Student sees only published assessments for the active enrolled class/batch.
+- Student assessment history and points summary.
+- Teacher class progress view is aggregate only.
+- Cross-tenant RLS, answer-key privacy, scoring and attempt-limit tests are prepared.
+- No paid AI provider is needed for this phase. Hosted migration has not been applied.
+- See `docs/PHASE-6-ASSESSMENTS-STATUS.md`.
 
-## Phase 7 — Voice AI & richer learning tools
+## ## Phase 7 — Voice AI & richer learning tools
 
 Status: PROPOSED; not started.
 
