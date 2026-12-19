@@ -380,5 +380,5 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await page.locator('select[name="batch_id"]').selectOption(batchOptionValue);
   await page.getByRole("button", { name: "Enrol student" }).click();
   await expect(page.getByText("Student enrolled successfully.", { exact: true })).toBeVisible();
-  await expect(page.getByText(yearName)).toBeVisible();
+  await expect(page.locator("section").filter({ has: page.getByRole("heading", { name: "Current enrolments" }) }).getByText(yearName, { exact: false })).toBeVisible();
 });
