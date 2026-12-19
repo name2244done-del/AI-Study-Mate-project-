@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { signOut } from "@/app/login/actions";
 import { requireInstituteRole } from "@/lib/auth/require-institute-role";
 import { saveLearningMaterial, publishLearningMaterial, archiveLearningMaterial, uploadLearningResource, removeLearningResource } from "./actions";
@@ -31,7 +32,7 @@ export default async function TeacherHomePage({ searchParams }: Props) {
     if (data?.signedUrl) resourceLinks.set(material.id, data.signedUrl);
   }));
   return <main className="min-h-screen bg-[var(--background)] px-5 py-7 sm:px-8"><div className="mx-auto max-w-6xl">
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-5"><div><p className="text-xs font-semibold uppercase tracking-wider text-violet-700">Teacher workspace</p><h1 className="mt-2 text-2xl font-semibold">Welcome to AI Study Mate</h1><p className="mt-1 text-sm text-[var(--muted)]">{membership.institutes?.name ?? "Your institute"}</p></div><form action={signOut}><button className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-medium">Sign out</button></form></header>
+    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-5"><div><p className="text-xs font-semibold uppercase tracking-wider text-violet-700">Teacher workspace</p><h1 className="mt-2 text-2xl font-semibold">Welcome to AI Study Mate</h1><p className="mt-1 text-sm text-[var(--muted)]">{membership.institutes?.name ?? "Your institute"}</p><Link href="/teacher/assessments" className="mt-3 inline-flex rounded-lg bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700">Manage assessments & quizzes →</Link></div><form action={signOut}><button className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-medium">Sign out</button></form></header>
     {params.saved || params.published || params.archived ? <p role="status" className="mt-5 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Your learning material was updated.</p> : null}
     {params.error ? <p role="alert" className="mt-5 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">Could not save this material. Check the selected assignment and required fields.</p> : null}
     <section className="mt-7"><div className="flex items-end justify-between gap-3"><div><h2 className="text-lg font-semibold">Your teaching assignments</h2><p className="mt-1 text-sm text-[var(--muted)]">Classes and subjects assigned by your institute.</p></div><span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">{assignmentRows.length} assignments</span></div>
