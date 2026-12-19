@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
 
   const { data: assessment, error: assessmentError } = await supabase.from("assessments").insert({
     institute_id:membership.institute_id,assignment_id:assignmentId,created_by:userId,
-    title,description:description||null,language,max_attempts,status:"draft"
+    title,description:description||null,language,max_attempts:maxAttempts,status:"draft"
   }).select("id").single();
   if (assessmentError || !assessment) return NextResponse.json({ error:"Could not create the assessment." }, { status:400 });
 
