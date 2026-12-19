@@ -72,7 +72,7 @@ export default async function InstituteHomePage() {
           <Link href="/institute" aria-current="page" className="flex items-center gap-3 rounded-xl bg-violet-500/15 px-3 py-2.5 text-sm font-medium text-violet-200"><span aria-hidden="true">▦</span>Overview</Link>
           <Link href="/institute/invite" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/[0.07] hover:text-white"><span aria-hidden="true">＋</span>People & invitations</Link>
           <Link href="/institute/academics" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/[0.07] hover:text-white"><span aria-hidden="true">▤</span>Academic structure</Link>
-          <Link href="/institute/enrolments" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/[0.07] hover:text-white"><span aria-hidden="true">◎</span>Student enrolment</Link>
+          <Link href="/institute/enrolments" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/[0.07] hover:text-white"><span aria-hidden="true">◎</span>Student enrolment</Link>\n          <Link href="/institute/teaching" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/[0.07] hover:text-white"><span aria-hidden="true">✦</span>Teacher assignments</Link>
           <Link href="/institute/people#activity" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/[0.07] hover:text-white"><span aria-hidden="true">◷</span>Activity</Link>
         </nav>
         <div className="mt-auto border-t border-white/10 pt-5">
@@ -96,7 +96,7 @@ export default async function InstituteHomePage() {
           <nav aria-label="Mobile institute navigation" className="mx-auto mt-4 flex max-w-7xl gap-2 overflow-x-auto pb-1 lg:hidden">
             <Link href="/institute" aria-current="page" className="shrink-0 rounded-lg bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700">Overview</Link>
             <Link href="/institute/invite" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">Invite</Link><Link href="/institute/people" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">People</Link>
-            <Link href="/institute/academics" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">Academics</Link><Link href="/institute/enrolments" className="shrink-0 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Enrolments</Link>
+            <Link href="/institute/academics" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">Academics</Link><Link href="/institute/enrolments" className="shrink-0 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Enrolments</Link><Link href="/institute/teaching" className="shrink-0 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Teaching</Link>
             <form action={signOut} className="shrink-0"><button className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Sign out</button></form>
           </nav>
         </header>
