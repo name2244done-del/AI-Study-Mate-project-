@@ -129,7 +129,7 @@ Status: COMPLETE for implementation and automated verification. Latest Phase 4 a
 
 ## Phase 5 — AI Teacher (text-first MVP)
 
-Status: IMPLEMENTED IN CODE ON `phase-5-ai-teacher-text-mvp`; local automated validation is in progress. Hosted migration and AI provider activation remain approval-gated.
+Status: IMPLEMENTED IN CODE ON `phase-5-ai-teacher-text-mvp`; app checks and local DB/RLS tests PASS. Final browser E2E rerun is pending after the multi-institute selection fix. Hosted migration and AI provider activation remain approval-gated.
 
 - Student chat interface linked to institute/course/subject/topic context.
 - Safe tutoring: explain concepts, ask guiding questions, examples and revision support; avoid simply doing assessed work dishonestly.
