@@ -36,12 +36,14 @@ export async function updateMemberStatus(formData: FormData) {
     redirect("/institute/people?error=invalid-transition");
   }
 
-  const { error } = await admin.from("institute_members")
+  const { data: updated, error } = await admin.from("institute_members")
     .update({ status: nextStatus, updated_at: new Date().toISOString() })
     .eq("id", memberId)
     .eq("institute_id", instituteId)
-    .eq("status", target.status);
-  if (error) redirect("/institute/people?error=update");
+    .eq("status", target.status)
+    .select("id")
+    .maybeSingle();
+  if (error || !updated) redirect("/institute/people?error=update");
 
   const { error: auditError } = await admin.from("audit_logs").insert({
     institute_id: instituteId,
