@@ -285,7 +285,13 @@ declare
   _score integer := 0;
   _attempt_id uuid;
 begin
-  if _student is null or jsonb_typeof(_answers) <> 'array' or jsonb_array_length(_answers) > 100 then
+  if _student is null then
+    return jsonb_build_object('error','INVALID_SUBMISSION');
+  end if;
+  if jsonb_typeof(_answers) is distinct from 'array' then
+    return jsonb_build_object('error','INVALID_SUBMISSION');
+  end if;
+  if jsonb_array_length(_answers) > 100 then
     return jsonb_build_object('error','INVALID_SUBMISSION');
   end if;
 
