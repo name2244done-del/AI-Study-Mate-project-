@@ -32,11 +32,6 @@ export async function POST(request: NextRequest) {
     .eq("consent_type", "ai_tutoring").order("recorded_at", { ascending: false }).limit(1).maybeSingle();
   if (consent?.status !== "granted") return NextResponse.json({ error: "Please review and accept the AI tutoring privacy notice first.", code: "CONSENT_REQUIRED" }, { status: 403 });
 
-  const { data: allowed, error: quotaError } = await supabase.rpc("consume_ai_tutor_question", { _institute_id: membership.institute_id });
-  if (quotaError || allowed !== true) {
-    return NextResponse.json({ error: "You have reached today's 20-question limit. Please continue tomorrow." }, { status: 429 });
-  }
-
   let activeSessionId = sessionId;
   if (activeSessionId) {
     const { data: session } = await supabase.from("ai_chat_sessions").select("id")
@@ -50,6 +45,10 @@ export async function POST(request: NextRequest) {
     if (error || !session) return NextResponse.json({ error: "Could not start a private study session." }, { status: 400 });
     activeSessionId = session.id;
   }
+
+  const { data: allowed, error: quotaError } = await supabase.rpc("consume_ai_tutor_question", { _institute_id: membership.institute_id });
+  if (quotaError) return NextResponse.json({ error: "The daily usage limit could not be checked. Please try again later." }, { status: 503 });
+  if (allowed !== true) return NextResponse.json({ error: "You have reached today's 20-question limit. Please continue tomorrow." }, { status: 429 });
 
   const { data: history } = await supabase.from("ai_chat_messages").select("role,content")
     .eq("session_id", activeSessionId).eq("user_id", userId).order("created_at", { ascending: false }).limit(12);
