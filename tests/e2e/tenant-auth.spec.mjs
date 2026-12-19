@@ -339,11 +339,16 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await page.getByLabel("End date").fill("2027-03-31");
   await page.getByRole("button", { name: "Add year" }).click();
   await expect(page.getByRole("status")).toBeVisible();
+  await page.getByRole("button", { name: "Set active" }).click();
+  await expect(page.getByRole("button", { name: "Deactivate" })).toBeVisible();
 
   await page.getByLabel("Course name").fill(courseName);
   await page.getByLabel("Course code (optional)").fill(`C-${suffix}`);
   await page.getByRole("button", { name: "Add course" }).click();
   await expect(page.getByText(courseName)).toBeVisible();
+  await page.getByRole("button", { name: "Archive" }).click();
+  await expect(page.getByRole("button", { name: "Restore" })).toBeVisible();
+  await page.getByRole("button", { name: "Restore" }).click();
 
   await page.getByLabel("Class name").fill(className);
   await page.getByLabel("Academic year").selectOption({ label: yearName });
