@@ -181,6 +181,12 @@ with check (
     and (private.has_institute_role(a.institute_id, array['owner','admin']::text[])
       or (a.created_by = (select auth.uid()) and private.has_institute_role(a.institute_id, array['teacher']::text[]))))
 );
+create policy assessment_questions_teacher_read on public.assessment_questions
+for select to authenticated
+using (exists (select 1 from public.assessments a where a.id = assessment_questions.assessment_id
+  and a.institute_id = assessment_questions.institute_id
+  and (private.has_institute_role(a.institute_id, array['owner','admin']::text[])
+    or (a.created_by = (select auth.uid()) and private.has_institute_role(a.institute_id, array['teacher']::text[])))));
 create policy assessment_questions_student_read on public.assessment_questions
 for select to authenticated
 using (exists (select 1 from public.assessments a where a.id = assessment_questions.assessment_id
@@ -202,6 +208,12 @@ with check (
     and (private.has_institute_role(a.institute_id, array['owner','admin']::text[])
       or (a.created_by = (select auth.uid()) and private.has_institute_role(a.institute_id, array['teacher']::text[]))))
 );
+create policy assessment_options_teacher_read on public.assessment_options
+for select to authenticated
+using (exists (select 1 from public.assessments a where a.id = assessment_options.assessment_id
+  and a.institute_id = assessment_options.institute_id
+  and (private.has_institute_role(a.institute_id, array['owner','admin']::text[])
+    or (a.created_by = (select auth.uid()) and private.has_institute_role(a.institute_id, array['teacher']::text[])))));
 create policy assessment_options_student_read on public.assessment_options
 for select to authenticated
 using (exists (select 1 from public.assessments a where a.id = assessment_options.assessment_id
@@ -295,8 +307,11 @@ begin
 end;
 $fn$;
 revoke all on function private.validate_assessment_publish() from public, anon, authenticated;
+create trigger validate_assessment_publish_before_insert
+before insert on public.assessments
+for each row execute function private.validate_assessment_publish();
 create trigger validate_assessment_publish_before_update
-before insert or update of status on public.assessments
+before update of status on public.assessments
 for each row execute function private.validate_assessment_publish();
 
 create or replace function public.submit_assessment_attempt(_assessment_id uuid, _answers jsonb)
