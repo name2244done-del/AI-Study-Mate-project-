@@ -91,3 +91,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "The AI tutor could not be reached. Please try again later." }, { status: 502 });
   }
 }
+
+export async function DELETE(request: NextRequest) {
+  const { supabase, userId, membership } = await requireInstituteRole(["student"]);
+  let body: { sessionId?: unknown };
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
+  if (typeof body.sessionId !== "string") return NextResponse.json({ error: "A valid chat session is required." }, { status: 400 });
+  const { error } = await supabase.from("ai_chat_sessions").delete()
+    .eq("id", body.sessionId).eq("institute_id", membership.institute_id).eq("user_id", userId);
+  if (error) return NextResponse.json({ error: "Chat history could not be deleted." }, { status: 400 });
+  return NextResponse.json({ ok: true });
+}
