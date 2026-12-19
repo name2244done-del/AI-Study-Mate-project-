@@ -67,9 +67,9 @@ export default async function InstituteHomePage() {
         <nav aria-label="Institute navigation" className="space-y-1">
           <Link href="/institute" aria-current="page" className="flex items-center gap-3 rounded-xl bg-violet-500/15 px-3 py-2.5 text-sm font-medium text-violet-200"><span aria-hidden="true">▦</span>Overview</Link>
           <Link href="/institute/invite" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/[0.07] hover:text-white"><span aria-hidden="true">＋</span>People & invitations</Link>
-          <span className="flex cursor-not-allowed items-center justify-between rounded-xl px-3 py-2.5 text-sm text-slate-500" aria-disabled="true"><span className="flex items-center gap-3"><span aria-hidden="true">▤</span>Academic structure</span><span className="text-[9px] uppercase tracking-wide">Soon</span></span>
-          <span className="flex cursor-not-allowed items-center justify-between rounded-xl px-3 py-2.5 text-sm text-slate-500" aria-disabled="true"><span className="flex items-center gap-3"><span aria-hidden="true">◎</span>Student enrolment</span><span className="text-[9px] uppercase tracking-wide">Soon</span></span>
-          <span className="flex cursor-not-allowed items-center justify-between rounded-xl px-3 py-2.5 text-sm text-slate-500" aria-disabled="true"><span className="flex items-center gap-3"><span aria-hidden="true">◷</span>Activity</span><span className="text-[9px] uppercase tracking-wide">Soon</span></span>
+          <Link href="/institute/academics" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/[0.07] hover:text-white"><span aria-hidden="true">▤</span>Academic structure</Link>
+          <Link href="/institute/enrolments" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/[0.07] hover:text-white"><span aria-hidden="true">◎</span>Student enrolment</Link>
+          <Link href="/institute/people#activity" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/[0.07] hover:text-white"><span aria-hidden="true">◷</span>Activity</Link>
         </nav>
         <div className="mt-auto border-t border-white/10 pt-5">
           <form action={signOut}><button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-slate-300 transition hover:bg-white/[0.07] hover:text-white"><span aria-hidden="true">↗</span>Sign out</button></form>
@@ -92,7 +92,7 @@ export default async function InstituteHomePage() {
           <nav aria-label="Mobile institute navigation" className="mx-auto mt-4 flex max-w-7xl gap-2 overflow-x-auto pb-1 lg:hidden">
             <Link href="/institute" aria-current="page" className="shrink-0 rounded-lg bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700">Overview</Link>
             <Link href="/institute/invite" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">People & invitations</Link>
-            <span className="shrink-0 rounded-lg border border-[var(--border)] px-3 py-2 text-xs text-[var(--muted)]">Academic structure · Soon</span>
+            <Link href="/institute/academics" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">Academic structure</Link>
             <form action={signOut} className="shrink-0"><button className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Sign out</button></form>
           </nav>
         </header>
