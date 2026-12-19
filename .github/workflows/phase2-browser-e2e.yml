@@ -18,10 +18,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: phase3-browser-e2e-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   browser-e2e:
     name: Local Supabase + Playwright browser tests
