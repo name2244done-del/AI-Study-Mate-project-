@@ -148,7 +148,7 @@ test("student and teacher role routes are restricted to their own role", async (
   await login(page, fixtures.users.studentA);
   await expect(page).toHaveURL(/\/student$/);
   await expect(page.getByRole("heading", { name: "Welcome to AI Study Mate" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
+  await expect(page.getByText(fixtures.instituteA.name, { exact: true })).toBeVisible();
 
   await page.goto("/institute");
   await expect(page).toHaveURL(/\/student$/);
@@ -156,7 +156,7 @@ test("student and teacher role routes are restricted to their own role", async (
   await page.getByRole("button", { name: "Sign out" }).click();
   await login(page, fixtures.users.teacherA);
   await expect(page).toHaveURL(/\/teacher$/);
-  await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
+  await expect(page.getByText(fixtures.instituteA.name, { exact: true })).toBeVisible();
   await page.goto("/student");
   await expect(page).toHaveURL(/\/teacher$/);
 });
@@ -178,7 +178,7 @@ test("a multi-institute user must select a membership and receives that institut
   const instituteAForm = page.locator("form").filter({ hasText: fixtures.instituteA.name });
   await instituteAForm.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/student$/);
-  await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
+  await expect(page.getByText(fixtures.instituteA.name, { exact: true })).toBeVisible();
 });
 
 test("multi-institute selection can switch to the second institute and its distinct role", async ({ page }) => {
@@ -186,7 +186,7 @@ test("multi-institute selection can switch to the second institute and its disti
   const instituteBForm = page.locator("form").filter({ hasText: fixtures.instituteB.name });
   await instituteBForm.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/teacher$/);
-  await expect(page.getByRole("heading", { name: fixtures.instituteB.name })).toBeVisible();
+  await expect(page.getByText(fixtures.instituteB.name, { exact: true })).toBeVisible();
 });
 
 test("suspended membership and forged institute cookie do not grant access", async ({ page, browser }) => {
@@ -255,7 +255,7 @@ test("invite action sends an email to the local inbox and the recipient accepts 
   await page.getByLabel("Confirm password").fill("New-Invite-Password-2026!");
   await page.getByRole("button", { name: "Accept invitation" }).click();
   await expect(page).toHaveURL(/\/(student|dashboard)$/);
-  await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
+  await expect(page.getByText(fixtures.instituteA.name, { exact: true })).toBeVisible();
 });
 
 test("existing account receives a secure invitation link and accepts without a duplicate Auth account", async ({ page }) => {
@@ -281,7 +281,7 @@ test("existing account receives a secure invitation link and accepts without a d
   const instituteAForm = page.locator("form").filter({ hasText: fixtures.instituteA.name });
   await instituteAForm.getByRole("button", { name: "Continue" }).click();
   await expect(page).toHaveURL(/\/student$/);
-  await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
+  await expect(page.getByText(fixtures.instituteA.name, { exact: true })).toBeVisible();
 });
 test("password recovery sends a local email and completes the browser callback", async ({ page }) => {
   await page.goto("/forgot-password");
