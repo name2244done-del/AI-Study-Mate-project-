@@ -27,7 +27,8 @@ Hosted Supabase migration: applied to project `izbawwjygjxrdbgkqteg` in Mumbai.
 - Hosted migrations `phase4_teacher_workspace` and `phase4_scoped_profile_audit_policies` both applied successfully.
 - Supabase schema inspection confirms `teacher_assignments` and `learning_materials` exist and RLS is enabled on both.
 - Composite foreign keys verified in the hosted schema.
-- Vercel Preview deployment for commit `b86cea34be35e180adb7fab9a14d2a637592e9e7` reached READY; unauthenticated requests to `/teacher`, `/student` and `/institute/teaching` resolve to the login flow without a runtime 500.\n- GitHub Application Checks on that commit: lint PASS, TypeScript PASS, unit tests PASS, production build PASS.
+- Vercel Preview deployment for commit `b86cea34be35e180adb7fab9a14d2a637592e9e7` reached READY; unauthenticated requests to `/teacher`, `/student` and `/institute/teaching` resolve to the login flow without a runtime 500.
+- GitHub Application Checks on that commit: lint PASS, TypeScript PASS, unit tests PASS, production build PASS.
 - An earlier preview request returned 500 because the Phase 4 branch lacked the public Supabase environment variables. Branch-specific public settings have since been added; verify the newest deployment and runtime after it finishes.
 - Local Supabase + Playwright E2E workflow is still running at the database-stack startup stage; RLS tests and authenticated browser flows are not yet verified. Do not treat anonymous login redirects as authenticated E2E proof.
 
