@@ -1,6 +1,6 @@
 # Phase 3 — Institute Admin Dashboard
 
-Status: planning and design approval. No application code or hosted database changes are authorized by this document alone.
+Status: design approved by user on 2026-12-19. Phase 3A workspace shell code committed; validation pending. No hosted database changes, Preview deployment, main merge or Production deployment have been performed.
 
 ## Goal
 Give institute owners and institute admins a secure workspace to manage their own institute's people and academic structure. All data access remains scoped to the active institute and enforced server-side with Supabase RLS.
@@ -16,10 +16,14 @@ Give institute owners and institute admins a secure workspace to manage their ow
 ## Proposed delivery slices
 
 ### 3A — Institute workspace shell
-- Responsive navigation and dashboard overview.
+Status: implemented in code; validation pending.
+- Responsive desktop sidebar and mobile navigation.
 - Active institute identity and role context.
-- Clear empty states for a newly onboarded institute.
-- Sign-out and multi-institute context remain compatible with Phase 2.
+- Overview metrics for active students, teachers, admins, academic years and courses; query errors are not shown as zero counts.
+- Quick-start steps and existing member-invitation entry point.
+- Uses the authenticated Supabase session and verified active institute ID; RLS remains the final boundary.
+- Existing sign-out and multi-institute context remain compatible with Phase 2.
+- Commit: `8881e1c5903b904aefa66aea14ec27205708a9dd`.
 
 ### 3B — People management
 - List institute members with role and status.
