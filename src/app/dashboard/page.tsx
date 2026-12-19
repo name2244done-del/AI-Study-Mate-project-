@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { signOut } from "@/app/login/actions";
 import { selectInstitute } from "./actions";
 
@@ -19,8 +20,14 @@ export default async function DashboardPage() {
   const userId = claims?.claims?.sub;
   if (!userId) redirect("/login");
 
-  const { data: isPlatformAdmin } = await supabase.rpc("is_platform_admin");
-  if (isPlatformAdmin === true) redirect("/platform-admin");
+  // Platform-admin lookup is server-only: authenticated browser sessions no
+  // longer have EXECUTE permission on the SECURITY DEFINER allowlist RPC.
+  const admin = createAdminClient();
+  const { data: isPlatformAdmin, error: platformAdminError } = await admin.rpc(
+    "is_platform_admin_for_user",
+    { _user_id: userId }
+  );
+  if (!platformAdminError && isPlatformAdmin === true) redirect("/platform-admin");
 
   const { data, error } = await supabase
     .from("institute_members")
