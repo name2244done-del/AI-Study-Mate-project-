@@ -14,12 +14,10 @@ export async function assignTeacher(fd: FormData) {
   const classId = field(fd, "class_id");
   const batchId = field(fd, "batch_id");
   const subjectId = field(fd, "subject_id");
-  if (!UUID.test(teacher) || !UUID.test(classId) || (batchId && !UUID.test(batchId)) || (subjectId && !UUID.test(subjectId))) {
-    redirect("/institute/teaching?error=invalid");
-  }
+  if (!UUID.test(teacher) || !UUID.test(classId) || (batchId && !UUID.test(batchId)) || (subjectId && !UUID.test(subjectId))) redirect("/institute/teaching?error=invalid");
   const [{ data: member }, { data: klass }] = await Promise.all([
     supabase.from("institute_members").select("user_id,role,status").eq("institute_id", instituteId).eq("user_id", teacher).maybeSingle(),
-    supabase.from("classes").select("id,academic_year_id").eq("institute_id", instituteId).eq("id", classId).maybeSingle()
+    supabase.from("classes").select("id").eq("institute_id", instituteId).eq("id", classId).maybeSingle()
   ]);
   if (!member || member.role !== "teacher" || member.status !== "active" || !klass) redirect("/institute/teaching?error=scope");
   if (batchId) {
@@ -47,14 +45,20 @@ export async function assignTeacher(fd: FormData) {
 }
 
 export async function removeTeacherAssignment(fd: FormData) {
-  const { userId, membership } = await requireInstituteRole(["owner", "admin"]);
+  const { supabase, userId, membership } = await requireInstituteRole(["owner", "admin"]);
   const id = field(fd, "id");
   if (!UUID.test(id)) redirect("/institute/teaching?error=invalid");
-  const { data, error } = await supabase.from("teacher_assignments").select("id,teacher_user_id").eq("id", id).eq("institute_id", membership.institute_id).maybeSingle();
+  const { data, error } = await supabase.from("teacher_assignments").select("id").eq("id", id).eq("institute_id", membership.institute_id).maybeSingle();
   if (error || !data) redirect("/institute/teaching?error=scope");
+  const { count, error: countError } = await supabase.from("learning_materials").select("id", { count: "exact", head: true }).eq("assignment_id", id).eq("institute_id", membership.institute_id);
+  if (countError || (count ?? 0) > 0) redirect("/institute/teaching?error=used");
   const { error: removeError } = await supabase.from("teacher_assignments").delete().eq("id", id).eq("institute_id", membership.institute_id);
   if (removeError) redirect("/institute/teaching?error=save");
-  await supabase.from("audit_logs").insert({ institute_id: membership.institute_id, actor_user_id: userId, action: "teacher.assignment_removed", target_type: "teacher_assignment", target_id: id });
+  const { error: auditError } = await supabase.from("audit_logs").insert({
+    institute_id: membership.institute_id, actor_user_id: userId,
+    action: "teacher.assignment_removed", target_type: "teacher_assignment", target_id: id
+  });
+  if (auditError) redirect("/institute/teaching?error=audit");
   revalidatePath("/institute/teaching");
   revalidatePath("/teacher");
   redirect("/institute/teaching?changed=1");
