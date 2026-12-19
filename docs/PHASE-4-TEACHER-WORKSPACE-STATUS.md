@@ -17,7 +17,7 @@ Hosted Supabase migration: applied to project `izbawwjygjxrdbgkqteg` in Mumbai.
 - Students can read only published materials assigned to their active enrolled class and matching batch.
 - Institute admin/owner can view only institute-member display names under a dedicated RLS policy.
 - Audit insert policies are scoped to active institute admins/owners and teacher material actions.
-- No service-role key is required for Phase 4 teacher/admin page operations.
+- No service-role key is required for Phase 4 teacher/admin page operations.\n- Private `learning-resources` storage supports PDF, JPEG, PNG, WebP and TXT files up to 10 MB, with teacher-only uploads/removal and signed links for authorized teachers/enrolled students.\n- Uploads validate declared MIME type and file signatures for PDF and image formats; text files reject NUL bytes. Resource changes increment material version and return published materials to draft.
 - Vercel Preview environment has branch-specific Supabase public URL, publishable key and callback origin configured.
 
 ## Validation evidence
@@ -43,5 +43,5 @@ Hosted Supabase migration: applied to project `izbawwjygjxrdbgkqteg` in Mumbai.
 - [ ] Authenticated browser tests cover assign teacher → teacher dashboard → create/edit/publish/archive material → student reads published material.
 - [ ] Student A cannot read Student B's class/batch materials; teacher cannot read another teacher's private drafts.
 - [ ] Preview runtime uses the correct branch-specific public Supabase configuration.
-- [ ] File upload scope is either implemented with private storage and type/size/access controls, or explicitly moved to a later phase with user acceptance.
+- [ ] Authenticated teacher upload, replace and remove flows pass; students can download only resources attached to published materials for their enrolled class/batch.
 - [ ] No merge to main or Production deployment without separate approval.
