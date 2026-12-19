@@ -139,5 +139,20 @@ export async function createInstituteWithOwner(formData: FormData) {
     redirect("/platform-admin?error=provision");
   }
 
+  if (!newAuthUserId) {
+    const { error: emailError } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: `${siteUrl}/auth/callback?next=/auth/accept-invite`
+      }
+    });
+    if (emailError) {
+      await admin.from("institute_members").update({ status: "removed" }).eq("id", membership.id);
+      await admin.from("institutes").update({ status: "archived" }).eq("id", institute.id);
+      redirect("/platform-admin?error=provision");
+    }
+  }
+
   redirect("/platform-admin?created=1");
 }
