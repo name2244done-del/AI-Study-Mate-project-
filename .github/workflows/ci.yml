@@ -2,9 +2,9 @@ name: Application checks
 
 on:
   push:
-    branches: [main, phase-2-auth-multi-institute, phase-3-institute-admin-dashboard]
+    branches: [main, phase-2-auth-multi-institute, phase-3-institute-admin-dashboard, phase-4-teacher-workspace]
   pull_request:
-    branches: [main, phase-3-institute-admin-dashboard]
+    branches: [main, phase-3-institute-admin-dashboard, phase-4-teacher-workspace]
 
 permissions:
   contents: read
