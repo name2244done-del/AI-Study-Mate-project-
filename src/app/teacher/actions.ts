@@ -17,12 +17,31 @@ export async function saveLearningMaterial(fd: FormData) {
   if (!UUID.test(assignmentId) || (id && !UUID.test(id)) || title.length < 2 || !content.trim()) redirect("/teacher?error=invalid");
   const { data: assignment } = await supabase.from("teacher_assignments").select("id").eq("id", assignmentId).eq("institute_id", membership.institute_id).eq("teacher_user_id", userId).maybeSingle();
   if (!assignment) redirect("/teacher?error=scope");
-  const payload = { institute_id: membership.institute_id, assignment_id: assignmentId, created_by: userId, title, summary: summary || null, content, status: "draft" as const, updated_at: new Date().toISOString() };
-  const write = id
-    ? await supabase.from("learning_materials").update({ title, summary: summary || null, content, version: undefined, updated_at: payload.updated_at }).eq("id", id).eq("institute_id", membership.institute_id).eq("created_by", userId).eq("assignment_id", assignmentId).select("id").maybeSingle()
-    : await supabase.from("learning_materials").insert(payload).select("id").single();
+  const updatedAt = new Date().toISOString();
+  let write;
+  if (id) {
+    const { data: current, error: currentError } = await supabase.from("learning_materials")
+      .select("id,version").eq("id", id).eq("institute_id", membership.institute_id)
+      .eq("created_by", userId).eq("assignment_id", assignmentId).maybeSingle();
+    if (currentError || !current) redirect("/teacher?error=scope");
+    write = await supabase.from("learning_materials").update({
+      title, summary: summary || null, content, version: current.version + 1,
+      status: "draft", published_at: null, updated_at: updatedAt
+    }).eq("id", id).eq("institute_id", membership.institute_id)
+      .eq("created_by", userId).eq("version", current.version).select("id").maybeSingle();
+  } else {
+    write = await supabase.from("learning_materials").insert({
+      institute_id: membership.institute_id, assignment_id: assignmentId,
+      created_by: userId, title, summary: summary || null, content, status: "draft"
+    }).select("id").single();
+  }
   if (write.error || !write.data) redirect("/teacher?error=save");
-  await supabase.from("audit_logs").insert({ institute_id: membership.institute_id, actor_user_id: userId, action: id ? "learning_material.updated" : "learning_material.created", target_type: "learning_material", target_id: write.data.id });
+  const { error: auditError } = await supabase.from("audit_logs").insert({
+    institute_id: membership.institute_id, actor_user_id: userId,
+    action: id ? "learning_material.updated" : "learning_material.created",
+    target_type: "learning_material", target_id: write.data.id
+  });
+  if (auditError) redirect("/teacher?error=audit");
   revalidatePath("/teacher");
   redirect("/teacher?saved=1");
 }
@@ -31,9 +50,15 @@ export async function publishLearningMaterial(fd: FormData) {
   const { supabase, userId, membership } = await requireInstituteRole(["teacher"]);
   const id = get(fd, "id", 36);
   if (!UUID.test(id)) redirect("/teacher?error=invalid");
-  const { error } = await supabase.from("learning_materials").update({ status: "published", published_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", id).eq("institute_id", membership.institute_id).eq("created_by", userId);
+  const { error } = await supabase.from("learning_materials").update({
+    status: "published", published_at: new Date().toISOString(), updated_at: new Date().toISOString()
+  }).eq("id", id).eq("institute_id", membership.institute_id).eq("created_by", userId);
   if (error) redirect("/teacher?error=publish");
-  await supabase.from("audit_logs").insert({ institute_id: membership.institute_id, actor_user_id: userId, action: "learning_material.published", target_type: "learning_material", target_id: id });
+  const { error: auditError } = await supabase.from("audit_logs").insert({
+    institute_id: membership.institute_id, actor_user_id: userId,
+    action: "learning_material.published", target_type: "learning_material", target_id: id
+  });
+  if (auditError) redirect("/teacher?error=audit");
   revalidatePath("/teacher");
   revalidatePath("/student");
   redirect("/teacher?published=1");
@@ -43,10 +68,15 @@ export async function archiveLearningMaterial(fd: FormData) {
   const { supabase, userId, membership } = await requireInstituteRole(["teacher"]);
   const id = get(fd, "id", 36);
   if (!UUID.test(id)) redirect("/teacher?error=invalid");
-  const { error } = await supabase.from("learning_materials").update({ status: "archived", published_at: null, updated_at: new Date().toISOString() }).eq("id", id).eq("institute_id", membership.institute_id).eq("created_by", userId);
+  const { error } = await supabase.from("learning_materials").update({
+    status: "archived", published_at: null, updated_at: new Date().toISOString()
+  }).eq("id", id).eq("institute_id", membership.institute_id).eq("created_by", userId);
   if (error) redirect("/teacher?error=archive");
-  const admin = createAdminClient();
-  await admin.from("audit_logs").insert({ institute_id: membership.institute_id, actor_user_id: userId, action: "learning_material.archived", target_type: "learning_material", target_id: id });
+  const { error: auditError } = await supabase.from("audit_logs").insert({
+    institute_id: membership.institute_id, actor_user_id: userId,
+    action: "learning_material.archived", target_type: "learning_material", target_id: id
+  });
+  if (auditError) redirect("/teacher?error=audit");
   revalidatePath("/teacher");
   revalidatePath("/student");
   redirect("/teacher?archived=1");
