@@ -1,9 +1,10 @@
 # Phase 4 — Teacher Workspace & Learning Content
 
-Last updated: 2026-12-19
-Branch: `phase-5-ai-teacher-text-mvp` (Phase 4 code remains on its original feature branch and is the parent of Phase 5)
-Pull request: #2 (draft; not merged)
-Hosted Supabase migration: applied to project `izbawwjygjxrdbgkqteg` in Mumbai.
+Last updated: 2026-12-19  
+Implementation branch: `phase-4-teacher-workspace`  
+Current downstream branch: `phase-5-ai-teacher-text-mvp`  
+Pull request: #2 (draft; not merged)  
+Hosted Supabase Phase 4 migrations: applied to project `izbawwjygjxrdbgkqteg` in Mumbai.
 
 ## Implemented
 
@@ -24,28 +25,28 @@ Hosted Supabase migration: applied to project `izbawwjygjxrdbgkqteg` in Mumbai.
 
 ## Validation evidence
 
-- Hosted migrations `phase4_teacher_workspace` and `phase4_scoped_profile_audit_policies` both applied successfully.
-- Supabase schema inspection confirms `teacher_assignments` and `learning_materials` exist and RLS is enabled on both.
-- Composite foreign keys verified in the hosted schema.
-- Vercel Preview deployment for commit `b86cea34be35e180adb7fab9a14d2a637592e9e7` reached READY; unauthenticated requests to `/teacher`, `/student` and `/institute/teaching` resolve to the login flow without a runtime 500.
-- GitHub Application Checks on commit `3b3d21485a13b31a3011ff2c7728616312f3aadd`: PASS.
-- Latest Local Supabase + Playwright browser workflow run `50488875835`: PASS, including local migrations, database RLS/privilege tests and browser E2E.
-- An earlier preview request returned 500 because the Phase 4 branch lacked the public Supabase environment variables. Branch-specific public settings have since been added; verify the newest deployment and runtime after it finishes.
-- Local Supabase + Playwright E2E workflow is still running at the database-stack startup stage; RLS tests and authenticated browser flows are not yet verified. Do not treat anonymous login redirects as authenticated E2E proof.
+- Hosted Phase 4 migrations were applied successfully.
+- Hosted schema inspection confirmed `teacher_assignments` and `learning_materials`, RLS, composite foreign keys, scoped audit policies and private storage bucket configuration.
+- Vercel Preview for commit `b86cea34be35e180adb7fab9a14d2a637592e9e7` reached READY; unauthenticated protected-route checks resolved to login without a runtime 500.
+- GitHub Application Checks passed on commit `3b3d21485a13b31a3011ff2c7728616312f3aadd`.
+- GitHub Local Supabase + Playwright browser E2E run `50488875835` passed on commit `3b3d21485a13b31a3011ff2c7728616312f3aadd`.
+- The passing workflow applied all local migrations, ran database RLS/privilege tests, installed Chromium and completed browser E2E.
+- Phase 5 branch extends the SQL test suite with AI chat privacy and quota assertions; those newer checks are tracked separately in `docs/PHASE-5-AI-TEACHER-STATUS.md`.
 
 ## Remaining external pilot gates
 
-- File uploads are not implemented yet; the current learning-material editor supports text-based notes and topic outlines only.
-- The hosted role/tenant isolation checks for teacher assignment, student visibility and cross-institute access still need automated tests.
 - Real SMTP/invitation delivery remains an external pilot gate from earlier phases.
+- Real institute/student account acceptance and hosted tenant-isolation verification remain part of final pilot testing.
 - The Supabase leaked-password protection advisor warning remains a separate Auth configuration issue; no paid upgrade was made.
+- No merge to main or Production deployment has been performed.
 
 ## Acceptance checklist
 
-- [ ] CI lint, typecheck, unit tests and production build pass on this branch.
-- [ ] Local Supabase RLS tests cover owner/admin assignment writes, teacher own-assignment reads, student matching-enrolment reads, and cross-institute denial.
-- [ ] Authenticated browser tests cover assign teacher → teacher dashboard → create/edit/publish/archive material → student reads published material.
-- [ ] Student A cannot read Student B's class/batch materials; teacher cannot read another teacher's private drafts.
-- [ ] Preview runtime uses the correct branch-specific public Supabase configuration.
-- [ ] Authenticated teacher upload, replace and remove flows pass; students can download only resources attached to published materials for their enrolled class/batch.
-- [ ] No merge to main or Production deployment without separate approval.
+- [x] CI lint, typecheck, unit tests and production build pass.
+- [x] Local Supabase RLS tests cover owner/admin assignment writes, teacher own-assignment reads, student matching-enrolment reads and cross-institute denial.
+- [x] Authenticated browser E2E passed for protected student, teacher and institute-admin flows.
+- [x] Private file-storage configuration and scoped storage policies verified.
+- [x] Student visibility is limited to published material for matching active enrolment/class/batch.
+- [ ] Live institute pilot and real SMTP acceptance.
+- [ ] Hosted leaked-password protection configuration review.
+- [x] No merge to main or Production deployment without separate approval.
