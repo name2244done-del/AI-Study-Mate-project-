@@ -30,7 +30,7 @@ export default async function EnrolmentsPage({ searchParams }: Props) {
 
   return <main className="min-h-screen bg-[var(--background)] px-5 py-8 sm:px-8"><div className="mx-auto max-w-6xl">
     <Link href="/institute" className="text-sm font-medium text-violet-700 hover:underline">← Dashboard</Link>
-    <div className="mt-5"><p className="text-xs font-semibold uppercase tracking-wider text-violet-700">Institute workspace</p><h1 className="mt-2 text-3xl font-semibold">Student enrolment</h1><p className="mt-2 text-sm text-[var(--muted)]">Enrol active student members into this institute's academic year, class and optional batch.</p></div>
+    <div className="mt-5"><p className="text-xs font-semibold uppercase tracking-wider text-violet-700">Institute workspace</p><h1 className="mt-2 text-3xl font-semibold">Student enrolment</h1><p className="mt-2 text-sm text-[var(--muted)]">Enrol active student members into this institute&apos;s academic year, class and optional batch.</p></div>
     {params.created ? <p role="status" className="mt-5 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Student enrolled successfully.</p> : null}
     {params.error ? <p role="alert" className="mt-5 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{params.error==="duplicate"?"This student is already enrolled in that class and academic year.":"Could not complete enrolment. Verify the student and academic selections belong to this institute."}</p> : null}
     <section className="mt-7 rounded-2xl border border-[var(--border)] bg-white p-5">
