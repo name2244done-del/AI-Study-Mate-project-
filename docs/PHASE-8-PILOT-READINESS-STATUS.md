@@ -20,7 +20,8 @@ Paid services: none enabled.
 
 ## Validation and remaining gates
 
-- Application checks and browser E2E are pending for this branch.
+- Lint, TypeScript, unit tests and production build passed on the Phase 8 branch.
+- Browser E2E for the readiness page is pending; the final workflow run is still validating the disposable local Supabase startup and browser suite.
 - Real SMTP, real institute/student pilot, provider billing and backup/restore cannot be verified from local CI alone.
 - Institute-level AI budget limits, verified cost metering and automated chat-retention schedules remain open.
 - Hosted Phase 6 schema migration has not been applied.
