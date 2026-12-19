@@ -32,12 +32,14 @@ export default async function InstituteHomePage() {
 
   // Counts use the signed-in user's Supabase session and are explicitly scoped
   // to the verified active institute. RLS remains the final access boundary.
-  const [students, teachers, admins, academicYears, courses] = await Promise.all([
+  const [students, teachers, admins, academicYears, courses, batches, enrollments] = await Promise.all([
     supabase.from("institute_members").select("id", { count: "exact", head: true }).eq("institute_id", instituteId).eq("role", "student").eq("status", "active"),
     supabase.from("institute_members").select("id", { count: "exact", head: true }).eq("institute_id", instituteId).eq("role", "teacher").eq("status", "active"),
     supabase.from("institute_members").select("id", { count: "exact", head: true }).eq("institute_id", instituteId).eq("role", "admin").eq("status", "active"),
     supabase.from("academic_years").select("id", { count: "exact", head: true }).eq("institute_id", instituteId),
-    supabase.from("courses").select("id", { count: "exact", head: true }).eq("institute_id", instituteId)
+    supabase.from("courses").select("id", { count: "exact", head: true }).eq("institute_id", instituteId),
+    supabase.from("batches").select("id", { count: "exact", head: true }).eq("institute_id", instituteId),
+    supabase.from("student_enrollments").select("id", { count: "exact", head: true }).eq("institute_id", instituteId).eq("status", "active")
   ]);
 
   const metrics: Metric[] = [
@@ -45,7 +47,9 @@ export default async function InstituteHomePage() {
     { label: "Active teachers", value: teachers.error ? null : teachers.count ?? 0, detail: "Teaching team members", symbol: "TC" },
     { label: "Institute admins", value: admins.error ? null : admins.count ?? 0, detail: "Active admin members", symbol: "AD" },
     { label: "Academic years", value: academicYears.error ? null : academicYears.count ?? 0, detail: "Academic year records", symbol: "AY" },
-    { label: "Courses", value: courses.error ? null : courses.count ?? 0, detail: "Courses configured", symbol: "CR" }
+    { label: "Courses", value: courses.error ? null : courses.count ?? 0, detail: "Courses configured", symbol: "CR" },
+    { label: "Active enrolments", value: enrollments.error ? null : enrollments.count ?? 0, detail: "Current student enrolments", symbol: "EN" },
+    { label: "Batches", value: batches.error ? null : batches.count ?? 0, detail: "Configured learning batches", symbol: "BT" }
   ];
 
   const firstLetter = instituteName.trim().charAt(0).toUpperCase() || "I";
@@ -92,7 +96,7 @@ export default async function InstituteHomePage() {
           <nav aria-label="Mobile institute navigation" className="mx-auto mt-4 flex max-w-7xl gap-2 overflow-x-auto pb-1 lg:hidden">
             <Link href="/institute" aria-current="page" className="shrink-0 rounded-lg bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700">Overview</Link>
             <Link href="/institute/invite" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">Invite</Link><Link href="/institute/people" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">People</Link>
-            <Link href="/institute/academics" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">Academics</Link><Link href="/institute/enrolments" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">Enrolments</Link>
+            <Link href="/institute/academics" className="shrink-0 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-medium">Academics</Link><Link href="/institute/enrolments" className="shrink-0 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Enrolments</Link>
             <form action={signOut} className="shrink-0"><button className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium">Sign out</button></form>
           </nav>
         </header>
@@ -103,7 +107,7 @@ export default async function InstituteHomePage() {
               <div className="max-w-2xl">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-violet-200">{roleLabel}</p>
                 <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Welcome to {instituteName}</h2>
-                <p className="mt-3 max-w-xl text-sm leading-6 text-violet-100">Your institute workspace is ready. Manage your people and keep academic operations organised from one place.</p>
+                <p className="mt-3 max-w-xl text-sm leading-6 text-violet-100">Your institute workspace is ready. Manage your people and academic operations from one place.</p>
               </div>
               <Link href="/institute/invite" className="inline-flex w-fit items-center justify-center rounded-xl bg-white px-4 py-3 text-sm font-semibold text-violet-800 shadow-sm transition hover:bg-violet-50">＋ Invite a member</Link>
             </div>
@@ -121,11 +125,11 @@ export default async function InstituteHomePage() {
 
           <section className="mt-8 grid gap-4 xl:grid-cols-[1.25fr_0.75fr]">
             <article className="rounded-2xl border border-[var(--border)] bg-white p-5 sm:p-6">
-              <div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold">Get your institute started</h2><p className="mt-1 text-sm text-[var(--muted)]">A few useful next steps for a new workspace.</p></div><span className="rounded-xl bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700">Setup</span></div>
+              <div className="flex items-center justify-between gap-3"><div><h2 className="font-semibold">Get your institute started</h2><p className="mt-1 text-sm text-[var(--muted)]">Your workspace setup checklist.</p></div><span className="rounded-xl bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700">Setup</span></div>
               <div className="mt-5 space-y-3">
-                <div className="flex items-start gap-3 rounded-xl bg-[var(--background)] p-4"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-sm font-semibold text-violet-700">01</span><div className="min-w-0 flex-1"><p className="text-sm font-medium">Invite your team</p><p className="mt-1 text-xs leading-5 text-[var(--muted)]">Add teachers and students using institute-issued invitations.</p></div><Link href="/institute/invite" className="shrink-0 text-xs font-semibold text-violet-700 hover:underline">Open</Link></div>
-                <div className="flex items-start gap-3 rounded-xl bg-[var(--background)] p-4"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-sm font-semibold text-violet-700">02</span><div><p className="text-sm font-medium">Set up academic structure</p><p className="mt-1 text-xs leading-5 text-[var(--muted)]">Academic years, courses, classes and batches will be available in the next dashboard slice.</p></div></div>
-                <div className="flex items-start gap-3 rounded-xl bg-[var(--background)] p-4"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-sm font-semibold text-violet-700">03</span><div><p className="text-sm font-medium">Enrol your students</p><p className="mt-1 text-xs leading-5 text-[var(--muted)]">Student enrolment tools follow after academic setup.</p></div></div>
+                <Link href="/institute/invite" className="flex items-start gap-3 rounded-xl bg-[var(--background)] p-4"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-sm font-semibold text-violet-700">01</span><span className="min-w-0 flex-1"><span className="block text-sm font-medium">Invite your team</span><span className="mt-1 block text-xs leading-5 text-[var(--muted)]">Add teachers and students using institute-issued invitations.</span></span><span className="shrink-0 text-xs font-semibold text-violet-700">Open →</span></Link>
+                <Link href="/institute/academics" className="flex items-start gap-3 rounded-xl bg-[var(--background)] p-4"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-sm font-semibold text-violet-700">02</span><span className="min-w-0 flex-1"><span className="block text-sm font-medium">Set up academic structure</span><span className="mt-1 block text-xs leading-5 text-[var(--muted)]">Create academic years, courses, classes, batches, subjects and topics.</span></span><span className="shrink-0 text-xs font-semibold text-violet-700">Open →</span></Link>
+                <Link href="/institute/enrolments" className="flex items-start gap-3 rounded-xl bg-[var(--background)] p-4"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-sm font-semibold text-violet-700">03</span><span className="min-w-0 flex-1"><span className="block text-sm font-medium">Enrol your students</span><span className="mt-1 block text-xs leading-5 text-[var(--muted)]">Place active student members into their academic year, class and batch.</span></span><span className="shrink-0 text-xs font-semibold text-violet-700">Open →</span></Link>
               </div>
             </article>
 
