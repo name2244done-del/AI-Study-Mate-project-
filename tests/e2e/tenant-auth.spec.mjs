@@ -208,7 +208,7 @@ test("suspended membership and forged institute cookie do not grant access", asy
     }]);
     await studentPage.goto("/institute");
   await expect(studentPage).toHaveURL(/\/student$/);
-    await expect(studentPage.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
+    await expect(studentPage.getByText(fixtures.instituteA.name, { exact: true })).toBeVisible();
     await expect(studentPage.getByText(fixtures.instituteB.name)).toHaveCount(0);
   } finally {
     await isolatedContext.close();
