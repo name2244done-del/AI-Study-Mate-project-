@@ -271,16 +271,16 @@ test("existing account receives a secure invitation link and accepts without a d
   const mail = await waitForMail(existing.email, /magic|sign in|login|invitation/i);
   const inviteUrl = extractActionUrl(mail.raw, "magiclink");
   await page.goto(inviteUrl);
-  await expect(page).toHaveURL(/\\/auth\\/accept-invite/);
+  await expect(page).toHaveURL(/\/auth\/accept-invite/);
   await page.getByLabel("Create password").fill("Existing-Invite-Password-2026!");
   await page.getByLabel("Confirm password").fill("Existing-Invite-Password-2026!");
   await page.getByRole("button", { name: "Accept invitation" }).click();
-  await expect(page).toHaveURL(/\\/dashboard$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole("heading", { name: "Choose an institute" })).toBeVisible();
 
   const instituteAForm = page.locator("form").filter({ hasText: fixtures.instituteA.name });
   await instituteAForm.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL(/\\/student$/);
+  await expect(page).toHaveURL(/\/student$/);
   await expect(page.getByRole("heading", { name: fixtures.instituteA.name })).toBeVisible();
 });
 test("password recovery sends a local email and completes the browser callback", async ({ page }) => {
