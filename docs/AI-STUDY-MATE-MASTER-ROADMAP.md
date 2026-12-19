@@ -161,17 +161,20 @@ Status: IMPLEMENTED IN CODE ON `phase-6-assessments-progress`; automated validat
 - No paid AI provider is needed for this phase. Hosted migration has not been applied.
 - See `docs/PHASE-6-ASSESSMENTS-STATUS.md`.
 
-## ## Phase 7 — Voice AI & richer learning tools
+## ## Phase 7 — Voice AI
 
-Status: PROPOSED; not started.
+Status: IMPLEMENTED IN CODE ON `phase-7-voice-ai`; automated validation is pending.
 
-- Voice conversation with explicit microphone permission and clear recording indicators.
-- Voice recordings not stored by default; if any retention is later needed, define consent, purpose, access and deletion first.
-- Speech recognition and text-to-speech language quality tests for English/Hindi/Odia.
-- Optional summaries, flashcards and revision aids from approved study content.
-- Accessibility alternatives for users who cannot or do not wish to use voice.
+- Browser-native speech-to-text input for English, Hindi and Odia.
+- Microphone permission only after explicit student action.
+- Transcript is inserted into editable draft text and is not sent automatically.
+- Browser speech synthesis can read AI Teacher responses aloud.
+- Audio is not recorded or stored by the app; browser speech processing is disclosed.
+- Voice controls remain disabled until the AI provider is configured and AI tutoring consent is active.
+- No paid voice service has been activated.
+- See `docs/PHASE-7-VOICE-AI-STATUS.md`.
 
-## Phase 8 — Pilot, operations & rollout readiness
+## ## Phase 8 — Pilot, operations & rollout readiness
 
 Status: PROPOSED; not started.
 
