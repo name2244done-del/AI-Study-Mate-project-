@@ -106,7 +106,7 @@ revoke all on table public.ai_usage_daily from public, anon, authenticated, serv
 
 create or replace function private.consume_ai_tutor_question(_institute_id uuid)
 returns boolean language plpgsql security definer set search_path = pg_catalog
-as $
+as $fn$
 declare _allowed boolean := false;
 begin
   if auth.uid() is null or not private.has_institute_role(_institute_id, array['student']::text[])
@@ -121,7 +121,7 @@ begin
   returning true into _allowed;
   return coalesce(_allowed, false);
 end;
-$;
+$fn$;
 revoke all on function private.consume_ai_tutor_question(uuid) from public, anon;
 grant execute on function private.consume_ai_tutor_question(uuid) to authenticated;
 
