@@ -37,6 +37,7 @@ export default async function DashboardPage() {
     .eq("institutes.status", "active");
 
   if (error) {
+    console.error("[dashboard] membership lookup failed", error.code);
     return (
       <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-5 py-12">
         <h1 className="text-2xl font-semibold">Account setup is pending</h1>
