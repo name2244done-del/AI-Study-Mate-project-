@@ -149,6 +149,9 @@ test("student and teacher role routes are restricted to their own role", async (
   await expect(page).toHaveURL(/\/student$/);
   await expect(page.getByRole("heading", { name: "Welcome to AI Study Mate" })).toBeVisible();
   await expect(page.getByText(fixtures.instituteA.name, { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "AI Teacher" })).toBeVisible();
+  await expect(page.getByText("Privacy before you begin")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Enable AI Teacher" })).toBeDisabled();
 
   await page.goto("/institute");
   await expect(page).toHaveURL(/\/student$/);
