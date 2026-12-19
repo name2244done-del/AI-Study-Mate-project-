@@ -145,7 +145,7 @@ test.beforeAll(async () => {
 
   const studentToken = await signIn(fixtures.users.studentA.email);
   const membershipLookup = await api(
-    `/rest/v1/institute_members?select=id,institute_id,role,status,institutes!inner(name,slug,status)&user_id=eq.${users.studentA}&status=eq.active&institutes.status=eq.active`,
+    `/rest/v1/institute_members?select=id,institute_id,role,status,institutes!institute_members_institute_id_fkey!inner(name,slug,status)&user_id=eq.${users.studentA}&status=eq.active&institutes.status=eq.active`,
     { key: anonKey, bearer: studentToken }
   );
   expect(membershipLookup.response.status, JSON.stringify(membershipLookup.data)).toBe(200);
