@@ -21,6 +21,11 @@ AI provider: NOT configured. No provider API key has been added and no paid AI r
 - Database tests cover student ownership, cross-student isolation, institute-admin denial, exact 20-question daily quota and cross-institute quota denial.
 - Workflow updated to run local Supabase + Playwright checks on this Phase 5 branch.
 
+## Verification evidence
+
+- GitHub Application Checks run `50490036609` on commit `1b4bb141e7cc9a8b90dff5782490dda521589c9c`: lint, TypeScript, unit tests and production build all PASS.
+- GitHub Local Supabase + Playwright run `50490036615`: running; migration, database RLS and browser results are not yet confirmed.
+
 ## Not yet complete / blocked
 
 - Phase 5 migration and RLS tests must pass in GitHub Actions before the phase can be closed.
