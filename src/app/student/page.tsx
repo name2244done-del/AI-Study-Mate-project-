@@ -11,7 +11,12 @@ export default async function StudentHomePage() {
     .order("published_at", { ascending: false });
   const rows = materials ?? [];
   const resourceLinks = new Map<string, string>();
-  await Promise.all(rows.filter(m=>m.resource_path).map(async m=>{const {data}=await supabase.storage.from("learning-resources").createSignedUrl(m.resource_path!,3600);if(data?.signedUrl)resourceLinks.set(m.id,data.signedUrl);}));
+  await Promise.all(rows.map(async (material) => {
+    const resourcePath = material.resource_path;
+    if (!resourcePath) return;
+    const { data } = await supabase.storage.from("learning-resources").createSignedUrl(resourcePath, 3600);
+    if (data?.signedUrl) resourceLinks.set(material.id, data.signedUrl);
+  }));
   const assignmentIds = [...new Set(rows.map(x=>x.assignment_id))];
   const { data: assignments } = assignmentIds.length
     ? await supabase.from("teacher_assignments").select("id,class_id,batch_id,subject_id").eq("institute_id", membership.institute_id).in("id", assignmentIds)
