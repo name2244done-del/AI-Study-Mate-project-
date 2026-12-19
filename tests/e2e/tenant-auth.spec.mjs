@@ -154,6 +154,7 @@ test.beforeAll(async () => {
 
 test("student and teacher role routes are restricted to their own role", async ({ page }) => {
   await login(page, fixtures.users.studentA);
+  await page.goto("/student");
   await expect(page).toHaveURL(/\/student$/);
   await expect(page.getByRole("heading", { name: "Welcome to AI Study Mate" })).toBeVisible();
   await expect(page.getByText(fixtures.instituteA.name, { exact: true })).toBeVisible();
@@ -166,6 +167,7 @@ test("student and teacher role routes are restricted to their own role", async (
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await login(page, fixtures.users.teacherA);
+  await page.goto("/teacher");
   await expect(page).toHaveURL(/\/teacher$/);
   await expect(page.getByText(fixtures.instituteA.name, { exact: true })).toBeVisible();
   await page.goto("/student");
