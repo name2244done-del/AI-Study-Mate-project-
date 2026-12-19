@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireInstituteRole } from "@/lib/auth/require-institute-role";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const field = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
@@ -31,13 +30,12 @@ export async function assignTeacher(fd: FormData) {
     const { data } = await supabase.from("subjects").select("id").eq("institute_id", instituteId).eq("id", subjectId).maybeSingle();
     if (!data) redirect("/institute/teaching?error=scope");
   }
-  const admin = createAdminClient();
-  const { error } = await admin.from("teacher_assignments").insert({
+  const { error } = await supabase.from("teacher_assignments").insert({
     institute_id: instituteId, teacher_user_id: teacher, class_id: classId,
     batch_id: batchId || null, subject_id: subjectId || null, created_by: userId
   });
   if (error) redirect("/institute/teaching?error=save");
-  const { error: auditError } = await admin.from("audit_logs").insert({
+  const { error: auditError } = await supabase.from("audit_logs").insert({
     institute_id: instituteId, actor_user_id: userId, action: "teacher.assignment_created",
     target_type: "teacher_assignment", target_id: teacher,
     metadata: { class_id: classId, batch_id: batchId || null, subject_id: subjectId || null }
@@ -52,12 +50,11 @@ export async function removeTeacherAssignment(fd: FormData) {
   const { userId, membership } = await requireInstituteRole(["owner", "admin"]);
   const id = field(fd, "id");
   if (!UUID.test(id)) redirect("/institute/teaching?error=invalid");
-  const admin = createAdminClient();
-  const { data, error } = await admin.from("teacher_assignments").select("id,teacher_user_id").eq("id", id).eq("institute_id", membership.institute_id).maybeSingle();
+  const { data, error } = await supabase.from("teacher_assignments").select("id,teacher_user_id").eq("id", id).eq("institute_id", membership.institute_id).maybeSingle();
   if (error || !data) redirect("/institute/teaching?error=scope");
-  const { error: removeError } = await admin.from("teacher_assignments").delete().eq("id", id).eq("institute_id", membership.institute_id);
+  const { error: removeError } = await supabase.from("teacher_assignments").delete().eq("id", id).eq("institute_id", membership.institute_id);
   if (removeError) redirect("/institute/teaching?error=save");
-  await admin.from("audit_logs").insert({ institute_id: membership.institute_id, actor_user_id: userId, action: "teacher.assignment_removed", target_type: "teacher_assignment", target_id: id });
+  await supabase.from("audit_logs").insert({ institute_id: membership.institute_id, actor_user_id: userId, action: "teacher.assignment_removed", target_type: "teacher_assignment", target_id: id });
   revalidatePath("/institute/teaching");
   revalidatePath("/teacher");
   redirect("/institute/teaching?changed=1");
