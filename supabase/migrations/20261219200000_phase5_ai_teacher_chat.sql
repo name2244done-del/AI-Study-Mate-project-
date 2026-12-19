@@ -34,7 +34,7 @@ alter table public.ai_chat_sessions enable row level security;
 alter table public.ai_chat_messages enable row level security;
 
 revoke all on table public.ai_chat_sessions, public.ai_chat_messages from public, anon, authenticated, service_role;
-grant select, insert, update, delete on table public.ai_chat_sessions to authenticated;
+grant select, insert, update, delete on table public.ai_chat_sessions to authenticated;\ngrant insert on public.consent_records to authenticated;
 grant select, insert, delete on table public.ai_chat_messages to authenticated;
 
 create policy ai_chat_sessions_student_own on public.ai_chat_sessions
