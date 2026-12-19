@@ -76,14 +76,18 @@ Do not represent HTTP 200, a successful build, or login alone as proof of every 
 
 ## Phase 3 — Institute Admin Dashboard
 
-Status: PLANNING STARTED. Design approval and implementation are pending.
+Status: DESIGN APPROVED; Phase 3A workspace shell implemented on the feature branch. Automated/hosted browser validation remains pending.
 
 Goal: Give institute owners and institute admins a responsive, secure workspace for their own institute.
 
 ### 3A — Institute workspace
-- Active institute name, role and dashboard overview.
-- Summary cards for students, teachers, classes and activity where data exists.
-- Responsive sidebar/navigation and useful empty/loading/error states.
+Status: IMPLEMENTED IN CODE; validation pending.
+- Active institute name and role context, responsive desktop sidebar and mobile navigation.
+- Overview cards for active students, teachers, institute admins, academic years and courses; unavailable counts show as a dash rather than a misleading zero.
+- Quick-start guidance and a link to the existing invite flow.
+- Reads use the signed-in Supabase session and are explicitly scoped to the verified active institute; RLS remains the final boundary.
+- Existing sign-out, role gate and active-institute selection are preserved.
+- No schema or hosted Supabase changes were made. No Preview deployment was initiated.
 
 ### 3B — People and invitations
 - Search/filter institute members.
@@ -185,11 +189,11 @@ Status: PROPOSED; not started.
 
 ## Immediate next actions
 
-1. Review and approve the Phase 3 dashboard design and navigation.
-2. Inspect current Phase 2 branch, hosted schema and RLS before coding.
-3. Implement Phase 3A workspace shell first, then 3B people management, 3C academic structure, 3D enrolment, and 3E QA.
-4. Run automated tests and browser E2E with disposable roles.
-5. Review preview only after separate approval.
+1. Phase 3 dashboard design and navigation approved by the user on 2026-12-19.
+2. Existing institute route, role gate, Supabase session client and Phase 2 routing were inspected before implementation.
+3. Phase 3A workspace shell committed to `phase-3-institute-admin-dashboard` (commit `8881e1c5903b904aefa66aea14ec27205708a9dd`).
+4. Next: validate lint, typecheck, build and responsive/browser flows without deploying; then proceed to 3B People & Invitations.
+5. Preview deployment requires separate approval.
 6. Close Phase 3 with a test report and update this roadmap before starting Phase 4.
 
 ## Explicitly not authorized by this roadmap
