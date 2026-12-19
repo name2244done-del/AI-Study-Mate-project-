@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(20);
+select plan(24);
 
 insert into auth.users (id, email) values
   ('90000000-0000-4000-8000-000000000001', 'phase2-nonadmin@example.test'),
@@ -18,14 +18,31 @@ select has_function(
   'platform-admin helper exists'
 );
 
+select has_function(
+  'public',
+  'is_platform_admin_for_user',
+  ARRAY['uuid']::text[],
+  'server-only platform-admin helper exists'
+);
+
 select ok(
-  has_function_privilege('authenticated', 'public.is_platform_admin()', 'EXECUTE'),
-  'authenticated users can call the boolean access check'
+  not has_function_privilege('authenticated', 'public.is_platform_admin()', 'EXECUTE'),
+  'authenticated users cannot call the SECURITY DEFINER platform-admin RPC'
 );
 
 select ok(
   not has_function_privilege('anon', 'public.is_platform_admin()', 'EXECUTE'),
-  'anonymous users cannot call the platform-admin access check'
+  'anonymous users cannot call the platform-admin RPC'
+);
+
+select ok(
+  has_function_privilege('service_role', 'public.is_platform_admin_for_user(uuid)', 'EXECUTE'),
+  'server service role can call the platform-admin helper'
+);
+
+select ok(
+  not has_function_privilege('authenticated', 'public.is_platform_admin_for_user(uuid)', 'EXECUTE'),
+  'authenticated users cannot call the server-only platform-admin helper'
 );
 
 select ok(
@@ -70,26 +87,27 @@ select ok(
   'invitation rate-limit table has row-level security enabled'
 );
 
-set local role authenticated;
-set local request.jwt.claim.sub = '90000000-0000-4000-8000-000000000001';
+set local role service_role;
 select is(
-  public.is_platform_admin(),
+  public.is_platform_admin_for_user('90000000-0000-4000-8000-000000000001'),
   false,
-  'ordinary authenticated user is not a platform admin'
+  'ordinary user is not a platform admin'
+);
+insert into private.platform_admins (user_id)
+values ('90000000-0000-4000-8000-000000000002');
+select is(
+  public.is_platform_admin_for_user('90000000-0000-4000-8000-000000000002'),
+  true,
+  'registered platform admin passes the server-only access check'
 );
 reset role;
 
-set local role service_role;
-insert into private.platform_admins (user_id)
-values ('90000000-0000-4000-8000-000000000002');
-reset role;
-
 set local role authenticated;
-set local request.jwt.claim.sub = '90000000-0000-4000-8000-000000000002';
-select is(
-  public.is_platform_admin(),
-  true,
-  'registered platform admin passes the boolean access check'
+select throws_ok(
+  'select public.is_platform_admin()',
+  '42501',
+  null,
+  'authenticated users cannot execute the SECURITY DEFINER platform-admin RPC'
 );
 select throws_ok(
   'insert into private.platform_admins (user_id) values (''90000000-0000-4000-8000-000000000001'')',
