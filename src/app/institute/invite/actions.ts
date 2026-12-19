@@ -59,6 +59,14 @@ export async function inviteInstituteMember(formData: FormData) {
   });
   if (quotaError || withinQuota !== true) redirect("/institute/invite?error=rate");
 
+  // Use the active deployment URL for both new-user invitations and existing-user magic links.
+  const deploymentOrigin = process.env.VERCEL_URL;
+  const origin = process.env.VERCEL_ENV === "preview" && deploymentOrigin
+    ? deploymentOrigin
+    : process.env.NEXT_PUBLIC_SITE_URL ?? deploymentOrigin ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (!origin) redirect("/institute/invite?error=configuration");
+  const siteUrl = origin.startsWith("http") ? origin : `https://${origin}`;
+
   let existingUser;
   try {
     existingUser = await findExistingUser(admin, email);
@@ -100,17 +108,24 @@ export async function inviteInstituteMember(formData: FormData) {
       redirect("/institute/invite?error=invite");
     }
 
+    const { error: emailError } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: false,
+        emailRedirectTo: `${siteUrl}/auth/callback?next=/auth/accept-invite`
+      }
+    });
+    if (emailError) {
+      if (previous) {
+        await admin.from("institute_members").update({ role: previous.role, status: previous.status }).eq("id", previous.id);
+      } else if (invitedMembershipId) {
+        await admin.from("institute_members").update({ status: "removed" }).eq("id", invitedMembershipId);
+      }
+      redirect("/institute/invite?error=invite");
+    }
     redirect("/institute/invite?sent=1");
   }
 
-  // Keep invitation links on the deployment that sent them. In Preview,
-  // using the production URL sends recipients to the wrong site's landing page.
-  const deploymentOrigin = process.env.VERCEL_URL;
-  const origin = process.env.VERCEL_ENV === "preview" && deploymentOrigin
-    ? deploymentOrigin
-    : process.env.NEXT_PUBLIC_SITE_URL ?? deploymentOrigin ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (!origin) redirect("/institute/invite?error=configuration");
-  const siteUrl = origin.startsWith("http") ? origin : `https://${origin}`;
   const { data: invitation, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
     redirectTo: `${siteUrl}/auth/callback?next=/auth/accept-invite`,
     data: { display_name: displayName || null }
