@@ -2,7 +2,7 @@
 
 Last revised: 2026-12-19
 Repository: `name2244done-del/AI-Study-Mate-project-`
-Current working branch: `phase-3-institute-admin-dashboard`
+Current working branch: `phase-4-teacher-workspace`
 Supabase project: `izbawwjygjxrdbgkqteg` (Mumbai, `ap-south-1`), Free plan
 Deployment policy: Preview/testing only with approval; no merge to `main` or Production deployment without separate explicit approval.
 
@@ -116,15 +116,16 @@ Exit gates: RLS and server-side authorization for every operation; tenant isolat
 
 ## Phase 4 — Teacher Workspace & Learning Content
 
-Status: PROPOSED; not started.
+Status: IMPLEMENTED IN CODE; hosted schema applied; validation and file-upload acceptance gates remain open.
 
-- Teacher dashboard and assigned class/batch context.
-- Create and organize study materials and topic outlines.
-- Upload/manage learning resources with file type, size, access and retention controls.
-- Assign materials to selected classes/batches.
-- Teacher-to-class/batch assignment model must exist before teacher roster access.
-- Students see only materials assigned to them/their enrolled class.
-- Versioning, audit trail and moderation/reporting for inappropriate or incorrect content.
+- Teacher dashboard and assigned class/batch/subject context.
+- Institute owner/admin can assign active teachers to institute-scoped classes, optional batches and subjects.
+- Teachers can create, edit, version, publish and archive text-based study materials and topic outlines.
+- Editing a published item returns it to draft.
+- Students see published materials only when they are enrolled in the matching class/batch.
+- Composite tenant-aware foreign keys, RLS and scoped audit policies protect assignments, materials and profile display names.
+- File uploads with private storage, file-type/size validation and signed access are not implemented yet; see `docs/PHASE-4-TEACHER-WORKSPACE-STATUS.md`.
+- Authenticated role-matrix/browser tests and cross-tenant negative tests remain required before Phase 4 closure.
 
 ## Phase 5 — AI Teacher (text-first MVP)
 
