@@ -22,7 +22,9 @@ export default async function TeacherHomePage({ searchParams }: Props) {
   const batchNames = new Map((batches.data??[]).map(x=>[x.id,x.name]));
   const subjectNames = new Map((subjects.data??[]).map(x=>[x.id,x.name]));
   const label = (a: typeof assignmentRows[number]) => [classNames.get(a.class_id)??"Class", a.batch_id?batchNames.get(a.batch_id):"All batches", a.subject_id?subjectNames.get(a.subject_id):"All subjects"].join(" · ");
-  const materialRows = materials.data ?? [];\n  const resourceLinks = new Map<string, string>();\n  await Promise.all(materialRows.filter(m=>m.resource_path).map(async m=>{const {data}=await supabase.storage.from("learning-resources").createSignedUrl(m.resource_path!,3600);if(data?.signedUrl)resourceLinks.set(m.id,data.signedUrl);}));
+  const materialRows = materials.data ?? [];
+  const resourceLinks = new Map<string, string>();
+  await Promise.all(materialRows.filter(m=>m.resource_path).map(async m=>{const {data}=await supabase.storage.from("learning-resources").createSignedUrl(m.resource_path!,3600);if(data?.signedUrl)resourceLinks.set(m.id,data.signedUrl);}));
   return <main className="min-h-screen bg-[var(--background)] px-5 py-7 sm:px-8"><div className="mx-auto max-w-6xl">
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-5"><div><p className="text-xs font-semibold uppercase tracking-wider text-violet-700">Teacher workspace</p><h1 className="mt-2 text-2xl font-semibold">Welcome to AI Study Mate</h1><p className="mt-1 text-sm text-[var(--muted)]">{membership.institutes?.name ?? "Your institute"}</p></div><form action={signOut}><button className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-medium">Sign out</button></form></header>
     {params.saved || params.published || params.archived ? <p role="status" className="mt-5 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">Your learning material was updated.</p> : null}
