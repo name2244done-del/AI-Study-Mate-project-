@@ -186,8 +186,9 @@ test("student and teacher role routes are restricted to their own role", async (
   await expect(page.getByRole("button", { name: "Enable AI Teacher" })).toBeDisabled();
   await page.getByLabel("I understand and agree to use AI tutoring").check();
   await page.getByRole("button", { name: "Enable AI Teacher" }).click();
-  await expect(page.getByRole("button", { name: "Use voice" })).toBeDisabled();
-  await expect(page.getByText("Your browser may process speech; this app does not save audio.")).toBeVisible();
+  // This fixture intentionally has no active enrolment yet; the API must reject consent.
+  await expect(page.getByRole("alert")).toHaveText("An active student enrollment is required.");
+  await expect(page.getByRole("button", { name: "Use voice" })).toHaveCount(0);
 
   await page.goto("/institute");
   await expect(page).toHaveURL(/\/student$/);
@@ -459,6 +460,11 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await login(page, fixtures.users.studentA, "Updated-Recovery-Password-2026!");
+  await page.goto("/student");
+  await page.getByLabel("I understand and agree to use AI tutoring").check();
+  await page.getByRole("button", { name: "Enable AI Teacher" }).click();
+  await expect(page.getByRole("button", { name: "Use voice" })).toBeDisabled();
+  await expect(page.getByText("Your browser may process speech; this app does not save audio.")).toBeVisible();
   await page.goto("/student/assessments");
   await expect(page.getByRole("heading", { name: "Practice & assessments" })).toBeVisible();
   await expect(page.getByText("What is 2 + 2?")).toBeVisible();
