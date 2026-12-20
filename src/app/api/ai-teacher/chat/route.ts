@@ -7,12 +7,20 @@ const LANGUAGES = new Set(["en", "hi", "or"]);
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
+function providerErrorStatus(status: number) {
+  // Keep provider details and credentials out of student-facing responses.
+  if (status === 429) return { status: 429, message: "The AI tutor is busy or the free usage limit has been reached. Please try again later." };
+  if (status === 400) return { status: 502, message: "The AI tutor could not process this question. Please rephrase it and try again." };
+  if (status === 401 || status === 403) return { status: 503, message: "The AI provider configuration needs administrator attention." };
+  return { status: 502, message: "The AI tutor is temporarily unavailable. Please try again later." };
+}
+
 export async function POST(request: NextRequest) {
   const { supabase, userId, membership } = await requireInstituteRole(["student"]);
-  const apiKey = process.env.AI_GATEWAY_API_KEY;
-  const model = process.env.AI_GATEWAY_MODEL;
-  if (!apiKey || !model) {
-    return NextResponse.json({ error: "AI tutor is not connected yet. The platform administrator must configure the AI provider before students can use it." }, { status: 503 });
+  const apiKey = process.env.GEMINI_API_KEY;
+  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  if (!apiKey) {
+    return NextResponse.json({ error: "AI tutor is not connected yet. The platform administrator must configure the Gemini provider before students can use it." }, { status: 503 });
   }
 
   let body: { message?: unknown; sessionId?: unknown; language?: unknown; subject?: unknown };
@@ -69,16 +77,30 @@ export async function POST(request: NextRequest) {
   if (saveUserError) return NextResponse.json({ error: "Your question could not be saved privately." }, { status: 400 });
 
   try {
-    const response = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+    const contents = messages.map((item) => ({
+      role: item.role === "assistant" ? "model" : "user",
+      parts: [{ text: item.content }]
+    }));
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model, messages: [{ role: "system", content: system }, ...messages], temperature: 0.35, max_tokens: 900 }),
-      signal: AbortSignal.timeout(45000)
+      headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents,
+        generationConfig: { temperature: 0.35, maxOutputTokens: 900 }
+      }),
+      signal: AbortSignal.timeout(45000),
+      cache: "no-store"
     });
-    if (!response.ok) return NextResponse.json({ error: "The AI tutor is temporarily unavailable. Please try again later." }, { status: 502 });
+    if (!response.ok) {
+      const failure = providerErrorStatus(response.status);
+      return NextResponse.json({ error: failure.message }, { status: failure.status });
+    }
     const result = await response.json();
-    const answer = result?.choices?.[0]?.message?.content;
-    if (typeof answer !== "string" || !answer.trim()) return NextResponse.json({ error: "The AI tutor returned an empty response. Please try again." }, { status: 502 });
+    const answer = result?.candidates?.[0]?.content?.parts
+      ?.map((part: { text?: unknown }) => typeof part.text === "string" ? part.text : "")
+      .join("").trim();
+    if (!answer) return NextResponse.json({ error: "The AI tutor returned an empty response. Please try again." }, { status: 502 });
     const { error: saveError } = await supabase.from("ai_chat_messages").insert({
       session_id: activeSessionId, institute_id: membership.institute_id, user_id: userId, role: "assistant", content: answer.slice(0, 12000)
     });
