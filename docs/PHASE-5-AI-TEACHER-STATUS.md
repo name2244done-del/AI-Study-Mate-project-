@@ -1,17 +1,17 @@
 # Phase 5 — AI Teacher Text MVP
 
-Last updated: 2026-12-19
+Last updated: 2026-12-20
 Branch: `phase-5-ai-teacher-text-mvp`
 Hosted Supabase migration: NOT applied. The migration is prepared for local CI review only.
-AI provider: NOT configured. No provider API key has been added and no paid AI request has been made.
+AI provider adapter: Gemini Developer API REST integration committed on `phase-8-pilot-readiness`. Provider key is not configured in Vercel yet; no live provider request has been made.
 
 ## Implemented in code
 
 - Student AI Teacher panel integrated into the student dashboard.
 - English, Hindi and Odia interface language selection.
 - Subject/topic prompt context and retrieval of published institute learning materials visible to the enrolled student.
-- Server-side AI Gateway-compatible chat endpoint. Provider key and model are read only from server environment variables; no browser key or repository secret.
-- Honest configuration-needed state. The composer stays disabled until both `AI_GATEWAY_API_KEY` and `AI_GATEWAY_MODEL` are configured.
+- Server-side Google Gemini `generateContent` chat endpoint. API key is read only from `GEMINI_API_KEY`; model defaults to `gemini-3.8-flash` and can be overridden with `GEMINI_MODEL`. No browser key or repository secret.
+- Honest configuration-needed state. The composer stays disabled until `GEMINI_API_KEY` is configured.
 - Explicit student AI-tutoring consent record before chat use.
 - Private chat sessions and messages with RLS restricted to the owning active student and active enrollment.
 - Teacher and institute admin roles have no policy to read individual AI chat sessions or messages.
@@ -31,12 +31,12 @@ AI provider: NOT configured. No provider API key has been added and no paid AI r
 
 - Final browser E2E rerun must pass before Phase 5 can be officially closed.
 - Hosted Supabase migration has not been applied. It requires a separate review/approval because it adds private chat tables, consent policy, quota table and a security-definer quota function.
-- AI Gateway model/key are not configured. A paid provider or model may incur usage charges; no provider should be activated until the cost and model are reviewed and separately approved.
-- Provider usage cost metering and institute-level budget caps are not yet implemented.
+- Gemini API key is not configured in Vercel Preview yet. Free-tier eligibility, rate limits and availability depend on Google AI Studio project/account and may change; exceeding free limits or enabling billing may incur charges. No billing was enabled by this code change.
+- Provider token usage metering and institute-level budget caps are not yet implemented.
 - Formal retention schedule and automated expiry are not yet implemented.
 - Minor/guardian consent and institute policy requirements must be reviewed before a real student pilot.
 - Browser-authenticated AI chat E2E against the hosted provider is intentionally unavailable until the provider is approved/configured.
-- No merge to main and no production deployment.
+- No merge to main and no production deployment.\n\n## Gemini integration change (2026-12-20)\n\n- Replaced the Vercel AI Gateway request with Google Gemini REST `generateContent` using the `x-goog-api-key` header.\n- Preserved student role, active enrollment, consent, private session ownership, institute learning context and daily question quota checks.\n- Assistant history is translated to Gemini `model` turns; system instructions are sent separately as `systemInstruction`.\n- Provider errors are mapped to safe user-facing messages; raw provider response details and API key are not returned to the browser.\n- Required Vercel Preview setting: `GEMINI_API_KEY`. Optional override: `GEMINI_MODEL` (default `gemini-3.8-flash`). Do not add the key to GitHub or `NEXT_PUBLIC_*`.\n- Local CI lint/typecheck/build and a browser-authenticated provider smoke test still need to pass before calling this integration verified.
 
 ## Security notes
 
