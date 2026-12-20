@@ -17,7 +17,7 @@ export default async function InstituteReadinessPage() {
     supabase.from("learning_materials").select("id",{count:"exact",head:true}).eq("institute_id",instituteId).eq("status","published"),
     supabase.from("assessments").select("id",{count:"exact",head:true}).eq("institute_id",instituteId).eq("status","published")
   ]);
-  const aiConfigured=Boolean(process.env.AI_GATEWAY_API_KEY&&process.env.AI_GATEWAY_MODEL);
+  const aiConfigured=Boolean(process.env.GEMINI_API_KEY);
   const countCheck=(result:{count:number|null;error:unknown},label:string,detail:string,href?:string):Check=>({
     label,detail,complete:result.error?null:(result.count??0)>0,href
   });
@@ -28,7 +28,7 @@ export default async function InstituteReadinessPage() {
     countCheck(assignments,"Teacher assignments","At least one active teaching assignment is needed.","/institute/teaching"),
     countCheck(materials,"Published learning material","Students need at least one published resource."),
     countCheck(assessments,"Published assessment","Students need at least one published practice assessment."),
-    {label:"AI provider configuration",detail:aiConfigured?"Server-side provider key and model are present":"Not configured. A model and expected usage cost must be approved first.",complete:aiConfigured},
+    {label:"AI provider configuration",detail:aiConfigured?"Server-side Gemini API key is present":"Not configured. Add the Gemini key to Preview and review current usage limits before a pilot.",complete:aiConfigured},
     {label:"External email delivery",detail:"SMTP delivery must be configured and verified with a real invitation/recovery test.",complete:false},
     {label:"Institute pilot approval",detail:"Confirm the pilot contact, student notice, consent, support contact and data-retention plan before using real student accounts.",complete:false}
   ];
