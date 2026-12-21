@@ -17,7 +17,7 @@ export default async function AccessPendingPage({ searchParams }: Props) {
   const admin = createAdminClient();
   const { data: pending } = await admin
     .from("institute_members")
-    .select("institute_id,role,institutes!inner(name,status)")
+    .select("institute_id,role,institutes!institute_members_institute_id_fkey!inner(name,status)")
     .eq("user_id", userId)
     .eq("status", "invited")
     .eq("institutes.status", "active");
