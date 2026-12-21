@@ -1,7 +1,7 @@
 # Phase 6 — Assessments, Quizzes & Progress
 
-Last updated: 2026-12-19  
-Branch: `phase-6-assessments-progress`  
+Last updated: 2026-12-21  
+Branch: `phase-8-pilot-readiness`  
 Hosted Supabase migration: prepared in source control; not applied.  
 Paid services: none required for the current multiple-choice MVP.
 
@@ -37,14 +37,14 @@ Paid services: none required for the current multiple-choice MVP.
 - Tests cover teacher ownership, student visibility, answer-key privacy, cross-institute denial, server-side scoring and attempt limits.
 - Lint, TypeScript, unit tests and production build passed on the Phase 6 branch.
 - Local Supabase migrations and the 14-assertion pgTAP suite passed.
-- Browser E2E verified teacher quiz creation, student submission, automatic scoring, explanations and progress summary. The multi-institute selection test exposed an ambiguous relationship in the selection action; the explicit-FK fix is committed and the final rerun is pending.
+- Latest combined browser E2E passed on 2026-12-21, covering teacher assessment creation, student submission, automatic scoring and answer explanations. Local Supabase migrations and RLS/privilege tests also passed.
 - Hosted migration has not been applied.
 
 ## Remaining gates
 
 - Run and pass lint, TypeScript, unit tests and production build.
 - Run local Supabase migrations and pgTAP tests; fix all failures.
-- Add authenticated browser E2E for teacher creation, student attempt submission and progress display.
+- Hosted Phase 6 migration remains unapplied and requires a separate review/approval before live assessment tables are used.
 - Add review/edit/archive UX for published assessments and a question bank/reuse workflow.
 - Time limits, short-answer grading, detailed topic analytics and downloadable reports are future enhancements.
 - No main merge or Production deployment.
