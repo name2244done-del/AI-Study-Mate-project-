@@ -48,7 +48,7 @@ export default function PrivacyPage() {
         <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl">Know what happens to your learning data.</h1>
         <p className="mt-6 max-w-3xl text-base leading-8 text-[var(--muted)]">This page explains the current technical behavior of AI Study Mate. It is written for students, families and institute teams so they can understand the main data flows before using the platform.</p>
         <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-950">
-          <strong>Important for institutes:</strong> This technical summary is not a substitute for your institute's formal privacy notice or legal advice. Before inviting learners, the institute must review its applicable privacy and safeguarding requirements, consent process, retention period, support contact and any parent or guardian permissions that may be required.
+          <strong>Important for institutes:</strong> This technical summary is not a substitute for your institute&apos;s formal privacy notice or legal advice. Before inviting learners, the institute must review its applicable privacy and safeguarding requirements, consent process, retention period, support contact and any parent or guardian permissions that may be required.
         </div>
 
         <div className="mt-10 space-y-4">
