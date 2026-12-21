@@ -110,7 +110,8 @@ test.beforeAll(async () => {
     adminA: await createUser("admin-a"),
     adminOther: await createUser("admin-other"),
     dual: await createUser("dual"),
-    suspended: await createUser("suspended")
+    suspended: await createUser("suspended"),
+    recovery: await createUser("recovery")
   };
   fixtures.instituteA = await createInstitute(fixtures.instituteA);
   fixtures.instituteB = await createInstitute(fixtures.instituteB);
@@ -123,7 +124,8 @@ test.beforeAll(async () => {
     { institute_id: fixtures.instituteA.id, user_id: users.adminOther, role: "admin", status: "active" },
     { institute_id: fixtures.instituteA.id, user_id: users.dual, role: "student", status: "active" },
     { institute_id: fixtures.instituteB.id, user_id: users.dual, role: "teacher", status: "active" },
-    { institute_id: fixtures.instituteA.id, user_id: users.suspended, role: "student", status: "suspended" }
+    { institute_id: fixtures.instituteA.id, user_id: users.suspended, role: "student", status: "suspended" },
+    { institute_id: fixtures.instituteA.id, user_id: users.recovery, role: "student", status: "active" }
   ];
   const membershipInsert = await api("/rest/v1/institute_members", { method: "POST", body: memberships });
   expect(membershipInsert.response.status).toBe(201);
@@ -333,7 +335,7 @@ test("password recovery sends a local email and completes the browser callback",
   await page.getByRole("button", { name: "Send recovery link" }).click();
   await expect(page.getByText("If an account matches that address, a recovery email will be sent. Check your inbox and spam folder.")).toBeVisible();
 
-  const mail = await waitForMail(fixtures.users.studentA.email, /reset|recover|password/i);
+  const mail = await waitForMail(fixtures.users.recovery.email, /reset|recover|password/i);
   const recoveryUrl = extractActionUrl(mail.raw, "recovery");
   await page.goto(recoveryUrl);
   await expect(page).toHaveURL(/\/reset-password/);
@@ -465,7 +467,7 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await expect(page.getByRole("status")).toContainText("Assessment published. It is now available to students in the assigned class.");
 
   await page.getByRole("button", { name: "Sign out" }).click();
-  await login(page, fixtures.users.studentA, "Updated-Recovery-Password-2026!");
+  await login(page, fixtures.users.studentA);
   await page.goto("/student");
   await page.getByLabel("I understand and agree to use AI tutoring").check();
   await page.getByRole("button", { name: "Enable AI Teacher" }).click();
