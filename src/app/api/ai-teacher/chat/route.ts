@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents,
-        generationConfig: { temperature: 0.35, maxOutputTokens: 900 }
+        generationConfig: { maxOutputTokens: 900 }
       }),
       signal: AbortSignal.timeout(45000),
       cache: "no-store"
