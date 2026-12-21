@@ -331,7 +331,7 @@ test("existing account receives a secure invitation link and accepts without a d
 });
 test("password recovery sends a local email and completes the browser callback", async ({ page }) => {
   await page.goto("/forgot-password");
-  await page.getByLabel("Email address").fill(fixtures.users.studentA.email);
+  await page.getByLabel("Email address").fill(fixtures.users.recovery.email);
   await page.getByRole("button", { name: "Send recovery link" }).click();
   await expect(page.getByText("If an account matches that address, a recovery email will be sent. Check your inbox and spam folder.")).toBeVisible();
 
