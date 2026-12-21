@@ -15,6 +15,7 @@ export function AssessmentTake({assessment,questions,attemptsUsed}:{assessment:{
   const exhausted=completedCount>=assessment.max_attempts;
   async function submit() {
     if(busy||exhausted)return;
+    if(Object.keys(answers).length!==questions.length){setError("Please answer every question before submitting.");return;}
     setBusy(true);setError("");
     try {
       const response=await fetch("/api/assessments/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({assessmentId:assessment.id,answers:Object.entries(answers).map(([questionId,optionId])=>({questionId,optionId}))})});
