@@ -13,7 +13,7 @@ export default async function InviteMemberPage({ searchParams }: Props) {
 
   const { data: memberships } = await supabase
     .from("institute_members")
-    .select("institute_id,role,institutes!inner(name,status)")
+    .select("institute_id,role,institutes!institute_members_institute_id_fkey!inner(name,status)")
     .eq("user_id", userId)
     .eq("status", "active")
     .in("role", ["owner", "admin"])
