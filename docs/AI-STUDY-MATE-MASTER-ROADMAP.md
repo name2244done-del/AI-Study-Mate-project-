@@ -1,8 +1,8 @@
 # AI Study Mate — Master Roadmap
 
-Last revised: 2026-12-19
+Last revised: 2026-12-21
 Repository: `name2244done-del/AI-Study-Mate-project-`
-Current working branch: `phase-5-ai-teacher-text-mvp`
+Current working branch: `phase-8-pilot-readiness` (latest verified commit `ac82a56f7aede6c7273f3d881a97a6d28c3d2e1f`)
 Supabase project: `izbawwjygjxrdbgkqteg` (Mumbai, `ap-south-1`), Free plan
 Deployment policy: Preview/testing only with approval; no merge to `main` or Production deployment without separate explicit approval.
 
@@ -63,7 +63,7 @@ Implemented:
 - Multiple institute memberships and active-institute context.
 - Server-side role checks and protected routes for student, teacher, institute and platform admin.
 - Server-only privileged actions and platform-admin bootstrap.
-- Automated CI and browser E2E suite previously reported passing (13/13).
+- Automated CI and browser E2E suite passed on 2026-12-21; latest Application Checks and local Supabase + Playwright browser E2E both succeeded on commit `ac82a56f7aede6c7273f3d881a97a6d28c3d2e1f`.
 - User confirmed login success and Super Admin panel access on 2026-12-19.
 
 Still to verify before a real institute pilot:
@@ -76,7 +76,7 @@ Do not represent HTTP 200, a successful build, or login alone as proof of every 
 
 ## Phase 3 — Institute Admin Dashboard
 
-Status: CORE INSTITUTE WORKSPACE, PEOPLE/INVITATIONS, ACADEMIC MANAGEMENT AND STUDENT ENROLMENT FLOWS IMPLEMENTED. Local authenticated browser and tenant-isolation checks passed in the Phase 4 CI run; real institute pilot validation remains pending.
+Status: CORE INSTITUTE WORKSPACE, PEOPLE/INVITATIONS, ACADEMIC MANAGEMENT AND STUDENT ENROLMENT FLOWS IMPLEMENTED. Local authenticated browser, invitation/recovery, role-routing, academic/enrolment/assessment and cross-tenant checks passed in GitHub Actions on 2026-12-21; real hosted institute pilot validation remains pending.
 
 Goal: Give institute owners and institute admins a responsive, secure workspace for their own institute.
 
@@ -129,7 +129,7 @@ Status: COMPLETE for implementation and automated verification. Latest Phase 4 a
 
 ## Phase 5 — AI Teacher (text-first MVP)
 
-Status: IMPLEMENTED IN CODE ON `phase-5-ai-teacher-text-mvp`; app checks and local DB/RLS tests PASS. Final browser E2E rerun is pending after the multi-institute selection fix. Hosted migration and AI provider activation remain approval-gated.
+Status: IMPLEMENTED IN CODE ON `phase-8-pilot-readiness`; application checks, local migrations/RLS tests and combined browser E2E PASS on 2026-12-21. Hosted Phase 5 migration and live Gemini provider verification remain approval-gated.
 
 - Student chat interface linked to institute/course/subject/topic context.
 - Safe tutoring: explain concepts, ask guiding questions, examples and revision support; avoid simply doing assessed work dishonestly.
@@ -145,7 +145,7 @@ Status: IMPLEMENTED IN CODE ON `phase-5-ai-teacher-text-mvp`; app checks and loc
 
 ## Phase 6 — Assessments, quizzes & progress
 
-Status: IMPLEMENTED IN CODE ON `phase-6-assessments-progress`; app checks and local DB/RLS tests PASS. Final browser E2E rerun is pending after the multi-institute selection fix.
+Status: IMPLEMENTED IN CODE ON `phase-8-pilot-readiness`; application checks and local authenticated browser coverage for teacher quiz creation, student submission and progress PASS on 2026-12-21. Hosted Phase 6 migration remains approval-gated.
 
 - Teacher assessment builder for assigned classes, batches and subjects.
 - Multiple-choice questions, options, point values and post-submission explanations.
@@ -163,7 +163,7 @@ Status: IMPLEMENTED IN CODE ON `phase-6-assessments-progress`; app checks and lo
 
 ## ## Phase 7 — Voice AI
 
-Status: IMPLEMENTED IN CODE ON `phase-7-voice-ai`; app checks PASS. Browser E2E is pending.
+Status: IMPLEMENTED IN CODE ON `phase-8-pilot-readiness`; app checks PASS. Browser route/consent controls are covered; real-device speech API support still requires device testing.
 
 - Browser-native speech-to-text input for English, Hindi and Odia.
 - Microphone permission only after explicit student action.
@@ -176,10 +176,10 @@ Status: IMPLEMENTED IN CODE ON `phase-7-voice-ai`; app checks PASS. Browser E2E 
 
 ## ## Phase 8 — Pilot readiness & operations
 
-Status: IMPLEMENTED IN CODE ON `phase-8-pilot-readiness`; app checks PASS. Browser E2E is pending. Real pilot readiness remains externally gated.
+Status: IMPLEMENTED IN CODE ON `phase-8-pilot-readiness`; latest app checks and browser E2E PASS on 2026-12-21. Real pilot readiness remains externally gated.
 
 - Institute owner/admin readiness page with verified server-side counts for teachers, students, enrolments, assignments, published resources and assessments.
-- AI provider configuration status is shown without exposing secret values.
+- Gemini provider configuration status is shown without exposing secret values; readiness checks `GEMINI_API_KEY` and optional `GEMINI_MODEL`.
 - External SMTP verification and institute pilot approval remain explicit pending gates.
 - Operations runbook covers onboarding, SMTP, AI costs, privacy/consent, support, incidents, backups/restore and release gates.
 - No hosted schema changes, paid provider activation, real student data import, main merge or Production deployment.
@@ -201,11 +201,11 @@ Status: IMPLEMENTED IN CODE ON `phase-8-pilot-readiness`; app checks PASS. Brows
 
 ## Immediate next actions
 
-1. Phase 4 implementation and authenticated local browser E2E passed on commit `3b3d21485a13b31a3011ff2c7728616312f3aadd`.
+1. Current branch `phase-8-pilot-readiness` has passing Application Checks and local Supabase + Playwright browser E2E on commit `ac82a56f7aede6c7273f3d881a97a6d28c3d2e1f`.
 2. Phase 5 student chat, consent, private history, deletion, multilingual UI and atomic daily quota are implemented on `phase-5-ai-teacher-text-mvp`.
-3. Phase 5 local database tests now include private chat isolation and 20-question quota checks; latest CI runs must pass before phase closure.
-4. Keep AI provider disabled until a model and expected cost are reviewed and explicitly approved.
-5. Hosted Phase 5 migration requires separate approval after local tests pass.
+3. Local database migrations and RLS/privilege tests passed in the latest CI run; hosted Supabase still has only Phase 1–4 migrations applied.
+4. Keep live AI provider activation gated until Preview key presence, live Gemini response, model selection and expected cost are verified and explicitly approved.
+5. Hosted Phase 5 and Phase 6 migrations require separate security review and approval after local tests pass.
 6. Continue with Phase 6 assessments and progress after Phase 5 acceptance gates; no main merge or Production deployment without separate approval.
 
 ## Explicitly not authorized by this roadmap
