@@ -443,6 +443,7 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   expect(assignmentInsert.response.status, JSON.stringify(assignmentInsert.data)).toBe(201);
   const assignmentId = assignmentInsert.data[0].id;
 
+  await page.goto("/institute");
   await page.getByRole("button", { name: "Sign out" }).click();
   await login(page, fixtures.users.teacherA);
   await page.goto("/teacher/assessments");
