@@ -2,9 +2,9 @@
 
 Last revised: 2026-12-21
 Repository: `name2244done-del/AI-Study-Mate-project-`
-Current working branch: `phase-8-pilot-readiness` (latest verified commit `ac82a56f7aede6c7273f3d881a97a6d28c3d2e1f`)
+Current working branch: `release/production-ready-experience` (latest code commit `f6e9b5e35926bc0396be2f0eaef1b40f96ce766f`); consolidated main commit: `0ee1d4df591c31b197b2f9aeb73269bd50662251`
 Supabase project: `izbawwjygjxrdbgkqteg` (Mumbai, `ap-south-1`), Free plan
-Deployment policy: Preview/testing only with approval; no merge to `main` or Production deployment without separate explicit approval.
+Deployment policy: PR #3 already merged the Phase 1–8 implementation to `main`, which Vercel automatically deployed to Production. The current release branch is Preview-only. Further main merges or Production changes require explicit approval.
 
 This roadmap is the single planning reference. It separates completed implementation from external pilot checks and proposed future phases. A phase is not considered fully closed merely because its pages load or its code builds.
 
