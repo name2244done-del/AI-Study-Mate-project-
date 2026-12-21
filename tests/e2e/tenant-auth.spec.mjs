@@ -395,8 +395,13 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await page.getByRole("button", { name: "Restore" }).click();
 
   await page.getByLabel("Class name").fill(className);
-  await page.getByLabel("Academic year").selectOption({ label: yearName });
+  const yearOption = page.locator('select[name="academic_year_id"] option').filter({ hasText: yearName }).first();
+  const yearOptionValue = await yearOption.getAttribute("value");
+  expect(yearOptionValue).toBeTruthy();
+  await page.locator('select[name="academic_year_id"]').selectOption(yearOptionValue);
+  await expect(page.locator('select[name="academic_year_id"]')).toHaveValue(yearOptionValue);
   await page.getByRole("button", { name: "Add class" }).click();
+  await expect(page.getByText("Record created.", { exact: true })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: className })).toBeVisible();
 
   await page.getByLabel("Batch name").fill(batchName);
@@ -450,10 +455,10 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await page.getByLabel("Teaching assignment").selectOption(assignmentId);
   await page.getByLabel("Assessment title").fill(`E2E Maths Quiz ${suffix}`);
   await page.getByLabel("Question").fill("What is 2 + 2?");
-  await page.getByLabel("Option 1").fill("3");
-  await page.getByLabel("Option 2").fill("4");
-  await page.getByLabel("Option 3").fill("5");
-  await page.getByLabel("Option 4").fill("6");
+  await page.getByRole("textbox", { name: "Option 1" }).fill("3");
+  await page.getByRole("textbox", { name: "Option 2" }).fill("4");
+  await page.getByRole("textbox", { name: "Option 3" }).fill("5");
+  await page.getByRole("textbox", { name: "Option 4" }).fill("6");
   await page.getByLabel("Correct option").selectOption("1");
   await page.getByLabel("Explanation shown after submission (optional)").fill("Adding two and two gives four.");
   await page.getByRole("button", { name: "Publish assessment" }).click();
