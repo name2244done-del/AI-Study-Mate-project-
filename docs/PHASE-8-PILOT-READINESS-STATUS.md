@@ -1,6 +1,6 @@
 # Phase 8 — Pilot readiness & operations
 
-Last updated: 2026-12-19  
+Last updated: 2026-12-21  
 Branch: `phase-8-pilot-readiness`  
 Hosted migrations: none added.  
 Paid services: none enabled.
@@ -9,7 +9,7 @@ Paid services: none enabled.
 
 - Institute owner/admin pilot readiness page at `/institute/readiness`.
 - Server-side counts for active teachers, active students, active enrolments, teacher assignments, published learning resources and published assessments.
-- Server-side detection of whether the AI Gateway key and model are present; no key value is displayed.
+- Server-side detection of `GEMINI_API_KEY` and optional `GEMINI_MODEL`; no key value is displayed.
 - Explicit pending gates for external SMTP verification and institute pilot approval.
 - Readiness checklist is linked from desktop and mobile institute navigation.
 - Checklist does not send invitations, change settings, enable providers or deploy anything.
@@ -21,8 +21,8 @@ Paid services: none enabled.
 ## Validation and remaining gates
 
 - Lint, TypeScript, unit tests and production build passed on the Phase 8 branch.
-- Browser E2E for the readiness page is pending; the final workflow run is still validating the disposable local Supabase startup and browser suite.
-- Real SMTP, real institute/student pilot, provider billing and backup/restore cannot be verified from local CI alone.
+- Latest Application Checks and full local Supabase + Playwright browser E2E passed on commit `ac82a56f7aede6c7273f3d881a97a6d28c3d2e1f` (2026-12-21). Local migrations and RLS/privilege tests also passed.
+- Real SMTP, live Gemini response, real institute/student pilot, provider billing and backup/restore cannot be verified from local CI alone. Hosted Supabase still reports leaked-password protection disabled and multiple-permissive-policy performance warnings; private rate-limit/platform-admin tables have RLS enabled with no policies (intentional private-schema isolation to be reviewed).
 - Institute-level AI budget limits, verified cost metering and automated chat-retention schedules remain open.
-- Hosted Phase 6 schema migration has not been applied.
+- Hosted Phase 5 and Phase 6 schema migrations have not been applied; hosted migration history currently ends at Phase 4.
 - No main merge or Production deployment.
