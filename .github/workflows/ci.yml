@@ -2,7 +2,7 @@ name: Application checks
 
 on:
   push:
-    branches: [main, phase-2-auth-multi-institute, phase-3-institute-admin-dashboard, phase-4-teacher-workspace, phase-5-ai-teacher-text-mvp, phase-6-assessments-progress, phase-7-voice-ai, phase-8-pilot-readiness]
+    branches: [main, 'release/**', phase-2-auth-multi-institute, phase-3-institute-admin-dashboard, phase-4-teacher-workspace, phase-5-ai-teacher-text-mvp, phase-6-assessments-progress, phase-7-voice-ai, phase-8-pilot-readiness]
   pull_request:
     branches: [main, phase-3-institute-admin-dashboard, phase-4-teacher-workspace, phase-5-ai-teacher-text-mvp, phase-6-assessments-progress, phase-7-voice-ai, phase-8-pilot-readiness]
 

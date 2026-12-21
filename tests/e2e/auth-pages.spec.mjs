@@ -1,9 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-test("public home page renders the product shell", async ({ page }) => {
+test("public home page renders the complete product landing page", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /your learning journey/i })).toBeVisible();
-  await expect(page.getByText("AI Study Mate").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /a little more support can change the way you learn/i })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Institute sign in", exact: true })).toHaveAttribute("href", "/login");
+  await expect(page.getByRole("heading", { name: /everything has a place in the learning journey/i })).toBeVisible();
+  await expect(page.getByText(/institute-issued access/i).first()).toBeVisible();
 });
 
 test("login page exposes institute-issued email/password access only", async ({ page }) => {
@@ -28,4 +31,13 @@ test("unauthenticated visitors cannot open the dashboard", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login(?:\?|$)/);
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+});
+
+test("privacy page explains current AI and voice data handling", async ({ page }) => {
+  await page.goto("/privacy");
+  await expect(page.getByRole("heading", { name: /know what happens to your learning data/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "When a student uses AI Teacher" })).toBeVisible();
+  await expect(page.getByText(/recent conversation context/i)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Retention" })).toBeVisible();
+  await expect(page.getByText(/automatic expiry schedule/i)).toBeVisible();
 });
