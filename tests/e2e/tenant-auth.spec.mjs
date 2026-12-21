@@ -491,3 +491,23 @@ test("institute admin can manage institute-scoped people, academics and enrolmen
   await expect(page.getByRole("heading", { name: "Class progress overview" })).toBeVisible();
   await expect(page.getByText("100%", { exact: true })).toBeVisible();
 });
+
+test("student can withdraw AI tutoring consent and verify it is revoked", async ({ page }) => {
+  await login(page, fixtures.users.studentA);
+  await page.goto("/student");
+  await expect(page.getByRole("button", { name: "Withdraw consent" })).toBeVisible();
+  await page.getByRole("button", { name: "Withdraw consent" }).click();
+  await expect(page.getByText("Privacy before you begin")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Enable AI Teacher" })).toBeVisible();
+
+  const consent = await api(
+    `/rest/v1/consent_records?select=status,withdrawn_at&institute_id=eq.${fixtures.instituteA.id}&user_id=eq.${fixtures.users.studentA.id}&consent_type=eq.ai_tutoring&order=recorded_at.desc&limit=1`
+  );
+  expect(consent.response.status, JSON.stringify(consent.data)).toBe(200);
+  expect(consent.data[0]?.status).toBe("withdrawn");
+  expect(consent.data[0]?.withdrawn_at).toBeTruthy();
+
+  await page.reload();
+  await expect(page.getByText("Privacy before you begin")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send question" })).toHaveCount(0);
+});
