@@ -32,3 +32,12 @@ test("unauthenticated visitors cannot open the dashboard", async ({ page }) => {
   await expect(page).toHaveURL(/\/login(?:\?|$)/);
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
 });
+
+test("privacy page explains current AI and voice data handling", async ({ page }) => {
+  await page.goto("/privacy");
+  await expect(page.getByRole("heading", { name: /know what happens to your learning data/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "When a student uses AI Teacher" })).toBeVisible();
+  await expect(page.getByText(/recent conversation context/i)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Retention" })).toBeVisible();
+  await expect(page.getByText(/automatic expiry schedule/i)).toBeVisible();
+});
