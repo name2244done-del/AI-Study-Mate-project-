@@ -3,7 +3,7 @@
 Last updated: 2026-12-21
 Branch: `phase-8-pilot-readiness`
 Hosted Supabase migration: NOT applied. The migration is prepared for local CI review only.
-AI provider adapter: Gemini Developer API REST integration committed on `phase-8-pilot-readiness`. Preview environment key presence and live provider response are not verified in this status update; do not expose or paste the key.
+AI provider adapter: Gemini Developer API REST integration committed on `phase-8-pilot-readiness`. `GEMINI_API_KEY` is present in Vercel Preview; the secret value is not displayed. A live Gemini response is still not verified.
 
 ## Implemented in code
 
@@ -31,7 +31,7 @@ AI provider adapter: Gemini Developer API REST integration committed on `phase-8
 
 - Combined local Supabase + Playwright browser E2E passed on 2026-12-21, including role routing, invitations, recovery, institute management, teacher assessment creation and student submission. Live Gemini response remains unverified.
 - Hosted Supabase migration has not been applied. It requires a separate review/approval because it adds private chat tables, consent policy, quota table and a security-definer quota function.
-- Gemini Preview key presence and live response must be checked before enabling AI Teacher. Free-tier eligibility, rate limits and availability depend on Google AI Studio project/account and may change; exceeding free limits or enabling billing may incur charges. No billing was enabled by this code change.
+- Gemini Preview key presence is confirmed; a live response, quota behavior and model quality must be tested before enabling AI Teacher for a real pilot. Free-tier eligibility, rate limits and availability depend on Google AI Studio project/account and may change; exceeding free limits or enabling billing may incur charges. No billing was enabled by this code change.
 - Provider token usage metering and institute-level budget caps are not yet implemented.
 - Formal retention schedule and automated expiry are not yet implemented.
 - Minor/guardian consent and institute policy requirements must be reviewed before a real student pilot.
