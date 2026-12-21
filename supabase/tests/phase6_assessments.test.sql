@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(14);
+select plan(17);
 
 insert into auth.users (id,email) values
  ('a1000000-0000-4000-8000-000000000001','p6-admin-a@example.test'),
@@ -86,6 +86,12 @@ select is((select count(*) from public.assessment_answer_keys),0::bigint,'Studen
 select is((public.submit_assessment_attempt(
   'a8000000-0000-4000-8000-000000000001',
   jsonb_build_array(
+    jsonb_build_object('question_id','a9000000-0000-4000-8000-000000000001','selected_option_id','aa000000-0000-4000-8000-000000000001')
+  )
+)->>'error'),'INVALID_ANSWERS','Student cannot submit a partially answered assessment');
+select is((public.submit_assessment_attempt(
+  'a8000000-0000-4000-8000-000000000001',
+  jsonb_build_array(
     jsonb_build_object('question_id','a9000000-0000-4000-8000-000000000001','selected_option_id','aa000000-0000-4000-8000-000000000001'),
     jsonb_build_object('question_id','a9000000-0000-4000-8000-000000000002','selected_option_id','aa000000-0000-4000-8000-000000000003')
   )
@@ -101,6 +107,8 @@ select is((select count(*) from public.assessment_responses),2::bigint,'Student 
 
 set local request.jwt.claim.sub = 'a1000000-0000-4000-8000-000000000006';
 select is((select count(*) from public.assessments),1::bigint,'Student B sees only Institute B assessment');
+select is((select count(*) from public.assessment_questions),1::bigint,'Student B sees only Institute B questions');
+select is((select count(*) from public.assessment_options),2::bigint,'Student B sees only Institute B options');
 select is((select count(*) from public.assessment_answer_keys),0::bigint,'Student B cannot read any answer key');
 
 set local request.jwt.claim.sub = 'a1000000-0000-4000-8000-000000000005';
