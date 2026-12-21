@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-test("public home page renders the product shell", async ({ page }) => {
+test("public home page renders the complete product landing page", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /your learning journey/i })).toBeVisible();
-  await expect(page.getByText("AI Study Mate").first()).toBeVisible();
-});
+  await expect(page.getByRole("heading", { name: /a little more support can change the way you learn/i })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /institute sign in/i })).toHaveAttribute("href", "/login");
+  await expect(page.getByRole("heading", { name: /everything has a place in the learning journey/i })).toBeVisible();
+  await expect(page.getByText(/institute-issued access/i).first()).toBeVisible();
+});;
 
 test("login page exposes institute-issued email/password access only", async ({ page }) => {
   await page.goto("/login");
