@@ -1,6 +1,6 @@
 # AI Study Mate — Pilot Operations Runbook
 
-Last updated: 2026-12-19  
+Last updated: 2026-12-21  
 Scope: controlled single-institute pilot. This runbook is not a declaration that the service is production-ready.
 
 ## 1. Institute onboarding
@@ -24,12 +24,12 @@ Scope: controlled single-institute pilot. This runbook is not a declaration that
 
 ## 3. AI provider activation and cost control
 
-- AI Teacher is text-first and uses a server-side Vercel AI Gateway integration.
-- Configure `AI_GATEWAY_API_KEY` and `AI_GATEWAY_MODEL` only in server-side environment settings.
+- AI Teacher is text-first and uses a server-side Google Gemini Developer API integration.
+- Configure `GEMINI_API_KEY` and optional `GEMINI_MODEL` only in Vercel Preview server-side environment settings. Never expose the key in `NEXT_PUBLIC_*`, browser payloads, chat or screenshots.
 - Never place provider keys in browser variables, source files, logs or client payloads.
 - The current per-student daily question limit is 20. Institute-level budgets and verified cost metering are still open gates.
 - Before enabling a paid model, record the selected model, input/output pricing, expected pilot volume, hard budget cap, alert threshold and who is responsible for billing.
-- Obtain explicit approval for any paid API or plan. No paid provider is enabled by this branch.
+- Obtain explicit approval for any paid API or plan. A Google AI Studio key may have free-tier access, but quotas and availability depend on Google's current terms; any billing-enabled use or paid API must be explicitly approved. No production provider activation is declared by this branch.
 - Test prompt safety, multilingual quality, response accuracy, latency and failure handling with synthetic content.
 
 ## 4. Student privacy and consent
@@ -74,7 +74,7 @@ A live pilot is blocked until all are verified:
 
 ## 8. Not performed by this branch
 
-- No hosted Phase 6 schema migration was applied.
+- No hosted Phase 5 or Phase 6 schema migration was applied.
 - No SMTP provider was configured.
-- No AI provider key/model was activated and no paid API usage was incurred.
+- No live Gemini response has been verified in this run; key presence in Vercel Preview must be confirmed without revealing its value. No paid API usage was authorized.
 - No production deployment, main merge or real student data import was performed.
