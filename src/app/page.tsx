@@ -14,7 +14,10 @@ export default function HomePage() {
           <span className="grid size-10 place-items-center rounded-2xl bg-[var(--accent)] text-lg font-bold text-white">A</span>
           <span className="text-base font-semibold tracking-tight">AI Study Mate</span>
         </Link>
-        <span className="rounded-full border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--muted)]">Early development</span>
+        <div className="flex items-center gap-3">
+          <span className="hidden rounded-full border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--muted)] sm:inline-flex">Early development</span>
+          <Link href="/login" className="rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90">Sign in</Link>
+        </div>
       </header>
 
       <section className="grid flex-1 items-center gap-12 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
@@ -25,7 +28,7 @@ export default function HomePage() {
           <h1 className="max-w-2xl text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl lg:text-6xl">Your learning journey, with an AI study companion.</h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-[var(--muted)] sm:text-lg">A multilingual learning platform being built for students and educational institutes. Learn, practise and grow with the right support.</p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <span className="rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white shadow-sm">Coming soon</span>
+            <Link href="/login" className="rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90">Institute sign in</Link>
             <span className="text-sm text-[var(--muted)]">Built for learning. Designed for everyone.</span>
           </div>
         </div>

@@ -2,16 +2,16 @@ name: Application checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, phase-2-auth-multi-institute, phase-3-institute-admin-dashboard, phase-4-teacher-workspace, phase-5-ai-teacher-text-mvp, phase-6-assessments-progress, phase-7-voice-ai, phase-8-pilot-readiness]
   pull_request:
-    branches: [main]
+    branches: [main, phase-3-institute-admin-dashboard, phase-4-teacher-workspace, phase-5-ai-teacher-text-mvp, phase-6-assessments-progress, phase-7-voice-ai, phase-8-pilot-readiness]
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    name: Lint, typecheck and build
+    name: Lint, typecheck, tests and build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -21,11 +21,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install locked dependencies
+      - name: Install dependencies from committed lockfile
         run: npm ci
       - name: Lint
         run: npm run lint
       - name: TypeScript check
         run: npm run typecheck
+      - name: Authentication unit tests
+        run: npm test
       - name: Production build
         run: npm run build
