@@ -1,9 +1,9 @@
 # Phase 5 — AI Teacher Text MVP
 
-Last updated: 2026-12-20
-Branch: `phase-5-ai-teacher-text-mvp`
+Last updated: 2026-12-21
+Branch: `phase-8-pilot-readiness`
 Hosted Supabase migration: NOT applied. The migration is prepared for local CI review only.
-AI provider adapter: Gemini Developer API REST integration committed on `phase-8-pilot-readiness`. Provider key is not configured in Vercel yet; no live provider request has been made.
+AI provider adapter: Gemini Developer API REST integration committed on `phase-8-pilot-readiness`. Preview environment key presence and live provider response are not verified in this status update; do not expose or paste the key.
 
 ## Implemented in code
 
@@ -25,13 +25,13 @@ AI provider adapter: Gemini Developer API REST integration committed on `phase-8
 
 - GitHub Application Checks passed on the Phase 5 branch after the AI Teacher and relationship fixes: lint, TypeScript, unit tests and production build PASS.
 - Local Supabase migrations and Phase 5 database/RLS tests PASS in GitHub Actions.
-- Browser E2E verified the student and teacher role routes and the admin invite route. The multi-institute selection test exposed an ambiguous institute relationship in the server action; an explicit foreign-key selector is committed and the final browser rerun is pending.
+- Browser E2E verified the student and teacher role routes and the admin invite route. The browser suite now passes after explicit foreign-key relationship selectors were added to invitation/access pages and the test fixtures were isolated.
 
 ## Not yet complete / blocked
 
-- Final browser E2E rerun must pass before Phase 5 can be officially closed.
+- Combined local Supabase + Playwright browser E2E passed on 2026-12-21, including role routing, invitations, recovery, institute management, teacher assessment creation and student submission. Live Gemini response remains unverified.
 - Hosted Supabase migration has not been applied. It requires a separate review/approval because it adds private chat tables, consent policy, quota table and a security-definer quota function.
-- Gemini API key is not configured in Vercel Preview yet. Free-tier eligibility, rate limits and availability depend on Google AI Studio project/account and may change; exceeding free limits or enabling billing may incur charges. No billing was enabled by this code change.
+- Gemini Preview key presence and live response must be checked before enabling AI Teacher. Free-tier eligibility, rate limits and availability depend on Google AI Studio project/account and may change; exceeding free limits or enabling billing may incur charges. No billing was enabled by this code change.
 - Provider token usage metering and institute-level budget caps are not yet implemented.
 - Formal retention schedule and automated expiry are not yet implemented.
 - Minor/guardian consent and institute policy requirements must be reviewed before a real student pilot.
