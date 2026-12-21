@@ -88,14 +88,14 @@ export default function HomePage() {
 
       <section id="privacy" className="scroll-mt-8 bg-[#17172d] text-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_auto] lg:items-center lg:px-10">
-          <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-200">Privacy and trust</p><h2 className="mt-3 max-w-2xl text-2xl font-bold tracking-tight sm:text-3xl">A more thoughtful way to bring AI into learning.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-indigo-100/75">Student access is institute-issued. AI tutoring requires a privacy notice and consent. Private chat is designed for the student, and voice input is optional on supported browsers. Institutes should complete their privacy, consent and support checks before inviting real learners.</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-200">Privacy and trust</p><h2 className="mt-3 max-w-2xl text-2xl font-bold tracking-tight sm:text-3xl">A more thoughtful way to bring AI into learning.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-indigo-100/75">Student access is institute-issued. AI tutoring requires a privacy notice and consent. Private chat is designed for the student, and voice input is optional on supported browsers. Institutes should complete their privacy, consent and support checks before inviting real learners. <Link href="/privacy" className="font-semibold text-violet-200 underline underline-offset-4">Read the privacy and data information.</Link></p></div>
           <Link href="/login" className="inline-flex w-fit rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#25234a] transition hover:bg-violet-50">Institute sign in →</Link>
         </div>
       </section>
 
       <footer className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-7 text-xs text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
         <div className="flex items-center gap-2"><span className="grid size-7 place-items-center rounded-lg bg-[var(--accent)] text-xs font-bold text-white">A</span><span className="font-semibold text-[var(--foreground)]">AI Study Mate</span><span>© {new Date().getFullYear()}</span></div>
-        <p>Learn with clarity. Practise with purpose.</p>
+        <div className="flex flex-wrap items-center gap-4"><Link href="/privacy" className="font-semibold text-[var(--foreground)] hover:text-violet-700">Privacy information</Link><p>Learn with clarity. Practise with purpose.</p></div>
       </footer>
     </main>
   );
