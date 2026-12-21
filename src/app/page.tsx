@@ -67,7 +67,7 @@ export default function HomePage() {
               <div className="rounded-2xl border border-[var(--border)] bg-white p-4"><span className="grid size-9 place-items-center rounded-xl bg-amber-50 text-amber-700">▤</span><p className="mt-3 text-sm font-semibold">Study materials</p><p className="mt-1 text-xs leading-5 text-[var(--muted)]">Notes shared by your teacher</p></div>
               <div className="rounded-2xl border border-[var(--border)] bg-white p-4"><span className="grid size-9 place-items-center rounded-xl bg-emerald-50 text-emerald-700">✓</span><p className="mt-3 text-sm font-semibold">Practice</p><p className="mt-1 text-xs leading-5 text-[var(--muted)]">Quizzes and personal progress</p></div>
             </div>
-            <p className="mt-4 text-center text-[10px] leading-5 text-[var(--muted)]">Illustrative product preview. Available tools depend on your institute's setup and access.</p>
+            <p className="mt-4 text-center text-[10px] leading-5 text-[var(--muted)]">Illustrative product preview. Available tools depend on your institute&apos;s setup and access.</p>
           </div>
         </div>
       </section>
