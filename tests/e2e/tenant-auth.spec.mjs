@@ -187,7 +187,7 @@ test("student and teacher role routes are restricted to their own role", async (
   await page.getByLabel("I understand and agree to use AI tutoring").check();
   await page.getByRole("button", { name: "Enable AI Teacher" }).click();
   // This fixture intentionally has no active enrolment yet; the API must reject consent.
-  await expect(page.getByRole("alert")).toHaveText("An active student enrollment is required.");
+  await expect(page.getByText("An active student enrollment is required.", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Use voice" })).toHaveCount(0);
 
   await page.goto("/institute");
