@@ -37,6 +37,8 @@ insert into public.assessment_question_explanations(question_id,assessment_id,in
  ('b1700000-0000-4000-8000-000000000001','b1600000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','Two is the sum of one and one.');
 insert into public.ai_chat_sessions (id,institute_id,user_id,title) values
  ('b1900000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000001','Private chat');
+insert into public.ai_usage_daily(institute_id,user_id,usage_date,questions_used)
+values ('b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000001',current_date,1);
 
 select ok(not has_table_privilege('anon','public.learning_materials','select')
   and not has_table_privilege('anon','public.learning_materials','insert')
@@ -68,16 +70,12 @@ reset role;
 set local role service_role;
 insert into public.ai_chat_messages(session_id,institute_id,user_id,role,content)
 values ('b1900000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000001','assistant','Server-created tutor response');
-insert into public.ai_usage_daily(institute_id,user_id,usage_date,questions_used)
-values ('b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000001',current_date,1);
 select public.refund_ai_tutor_question('b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000001',current_date);
 reset role;
-set local role service_role;
 select is((select count(*) from public.ai_chat_messages where role='assistant'),1::bigint,
   'server role can store assistant messages while the student cannot forge them');
 select is((select questions_used from public.ai_usage_daily where institute_id='b1200000-0000-4000-8000-000000000001'),0,
   'server-only refund restores the reserved daily question');
-reset role;
 set local role authenticated;
 set local request.jwt.claim.sub = 'b1100000-0000-4000-8000-000000000001';
 select is((select count(*) from public.assessment_question_explanations),0::bigint,
