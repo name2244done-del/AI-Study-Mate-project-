@@ -5,6 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 const MAX_MESSAGE_LENGTH = 4000;
 const LANGUAGES = new Set(["en", "hi", "or"]);
+// Deliberately false until a different provider is reviewed and implemented for student use.
+const STUDENT_AI_PROVIDER_APPROVED = false;
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -18,10 +20,10 @@ function providerErrorStatus(status: number) {
 export async function POST(request: NextRequest) {
   const { supabase, userId, membership } = await requireInstituteRole(["student"]);
   // Gemini's current API terms restrict apps that may be accessed by under-18 users.
-  // Keep provider calls disabled until a provider with suitable student terms is reviewed
-  // and an explicit server-side approval flag is configured.
-  if (process.env.AI_PROVIDER_APPROVED !== "true") {
-    return NextResponse.json({ error: "AI Teacher is temporarily disabled while an approved provider for student use is being verified." }, { status: 503 });
+  // Do not allow an environment variable alone to enable this existing Gemini adapter.
+  // Replace the provider implementation and re-review its terms before changing this guard.
+  if (!STUDENT_AI_PROVIDER_APPROVED) {
+    return NextResponse.json({ error: "AI Teacher is temporarily disabled while an alternative provider approved for student use is being selected and implemented." }, { status: 503 });
   }
   const apiKey = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
