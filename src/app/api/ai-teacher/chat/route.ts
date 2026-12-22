@@ -99,8 +99,14 @@ export async function POST(request: NextRequest) {
     ? assignmentQuery.or(`batch_id.is.null,batch_id.eq.${enrollment.batch_id}`)
     : assignmentQuery.is("batch_id", null);
 
-  const { data: subjects } = subject
-    ? await supabase.from("subjects").select("id,name").eq("institute_id", membership.institute_id)
+  const { data: assignments } = await assignmentQuery;
+  const assignmentRows = assignments ?? [];
+  const assignedSubjectIds = [...new Set(assignmentRows.flatMap((item) => item.subject_id ? [item.subject_id] : []))];
+  // Students cannot read the institute subject catalogue directly. Resolve names
+  // server-side and expose only materials belonging to a matching assignment.
+  const { data: subjects } = subject && assignedSubjectIds.length
+    ? await admin.from("subjects").select("id,name")
+      .eq("institute_id", membership.institute_id).in("id", assignedSubjectIds)
     : { data: [] as { id: string; name: string }[] };
   const normalizedSubject = subject.toLocaleLowerCase();
   const selectedSubject = (subjects ?? []).find((item) => item.name.trim().toLocaleLowerCase() === normalizedSubject);
@@ -111,9 +117,9 @@ export async function POST(request: NextRequest) {
       : "The selected subject is unavailable and the daily allowance could not be restored automatically. Please contact your institute administrator."
     }, { status: 400 });
   }
-  if (selectedSubject) assignmentQuery = assignmentQuery.eq("subject_id", selectedSubject.id);
-  const { data: assignments } = await assignmentQuery;
-  const assignmentIds = (assignments ?? []).map((item) => item.id);
+  const assignmentIds = assignmentRows
+    .filter((item) => !selectedSubject || item.subject_id === selectedSubject.id)
+    .map((item) => item.id);
   const { data: materials } = assignmentIds.length
     ? await supabase.from("learning_materials").select("title,summary,content")
       .eq("institute_id", membership.institute_id).eq("status", "published")
