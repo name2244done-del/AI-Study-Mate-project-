@@ -1,9 +1,14 @@
 name: Phase 3–5 Institute Browser E2E
 
 on:
+  pull_request:
+    branches:
+      - 'release/**'
+      - 'fix/**'
   push:
     branches:
       - 'release/**'
+      - 'fix/**'
       - phase-2-auth-multi-institute
       - phase-3-institute-admin-dashboard
       - phase-4-teacher-workspace
