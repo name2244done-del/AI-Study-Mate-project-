@@ -16,7 +16,7 @@ export default async function StudentHomePage() {
     .eq("institute_id", membership.institute_id).eq("user_id", userId)
     .eq("consent_type", "ai_tutoring").order("recorded_at", { ascending: false }).limit(1);
   const consentGiven = consentRows?.[0]?.status === "granted";
-  const aiConfigured = Boolean(process.env.GEMINI_API_KEY);
+  const aiConfigured = process.env.AI_PROVIDER_APPROVED === "true" && Boolean(process.env.GEMINI_API_KEY);
   const { data: latestSession } = await supabase.from("ai_chat_sessions").select("id")
     .eq("institute_id", membership.institute_id).eq("user_id", userId).order("updated_at", { ascending: false }).limit(1).maybeSingle();
   const { data: chatMessages } = latestSession
