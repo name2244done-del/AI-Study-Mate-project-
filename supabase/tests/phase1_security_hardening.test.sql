@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(8);
+select plan(10);
 
 insert into auth.users (id,email) values
  ('b1100000-0000-4000-8000-000000000001','hardening-student@example.test'),
@@ -33,7 +33,9 @@ insert into public.ai_chat_sessions (id,institute_id,user_id,title) values
  ('b1900000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000001','Private chat');
 
 select ok(not has_table_privilege('anon','public.learning_materials','select')
-  and not has_table_privilege('anon','public.teacher_assignments','select'),
+  and not has_table_privilege('anon','public.learning_materials','insert')
+  and not has_table_privilege('anon','public.teacher_assignments','select')
+  and not has_table_privilege('anon','public.teacher_assignments','insert'),
   'anon cannot select institute learning materials or teacher assignments');
 select ok(not has_column_privilege('authenticated','public.assessment_questions','explanation','select'),
   'authenticated students cannot select explanation column before submission');
@@ -52,6 +54,20 @@ insert into public.ai_chat_messages(session_id,institute_id,user_id,role,content
 values ('b1900000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000001','user','My question');
 select is((select count(*) from public.ai_chat_messages where role='user'),1::bigint,
   'student can insert their own user-authored message');
+reset role;
+set local role service_role;
+insert into public.ai_chat_messages(session_id,institute_id,user_id,role,content)
+values ('b1900000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000001','assistant','Server-created tutor response');
+insert into public.ai_usage_daily(institute_id,user_id,usage_date,questions_used)
+values ('b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000001',current_date,1);
+select public.refund_ai_tutor_question('b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000001',current_date);
+reset role;
+set local role authenticated;
+set local request.jwt.claim.sub = 'b1100000-0000-4000-8000-000000000001';
+select is((select count(*) from public.ai_chat_messages where role='assistant'),1::bigint,
+  'server role can store assistant messages while the student cannot forge them');
+select is((select questions_used from public.ai_usage_daily where institute_id='b1200000-0000-4000-8000-000000000001'),0,
+  'server-only refund restores the reserved daily question');
 select is((select count(*) from public.assessment_question_explanations),0::bigint,
   'student cannot read explanation before submitting an attempt');
 
