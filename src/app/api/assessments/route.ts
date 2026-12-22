@@ -44,11 +44,20 @@ export async function POST(request: NextRequest) {
     const q=questions[index];
     const { data: question, error: questionError } = await supabase.from("assessment_questions").insert({
       assessment_id:assessment.id,institute_id:membership.institute_id,position:index+1,
-      prompt:q.prompt,explanation:q.explanation||null,points:q.points
+      prompt:q.prompt,points:q.points
     }).select("id").single();
     if (questionError || !question) {
       await supabase.from("assessments").delete().eq("id",assessment.id).eq("created_by",userId);
       return NextResponse.json({ error:"Could not save a question. No partial assessment was published." }, { status:400 });
+    }
+    if (q.explanation) {
+      const { error: explanationError } = await supabase.from("assessment_question_explanations").insert({
+        question_id:question.id,assessment_id:assessment.id,institute_id:membership.institute_id,explanation:q.explanation
+      });
+      if (explanationError) {
+        await supabase.from("assessments").delete().eq("id",assessment.id).eq("created_by",userId);
+        return NextResponse.json({ error:"Could not save the post-submission explanation." }, { status:400 });
+      }
     }
     const optionRows=q.options.map((option,optionIndex)=>({
       question_id:question.id,assessment_id:assessment.id,institute_id:membership.institute_id,
