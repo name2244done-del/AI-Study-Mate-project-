@@ -66,24 +66,29 @@ export async function POST(request: NextRequest) {
   if (quotaError) return NextResponse.json({ error: "The daily usage limit could not be checked. Please try again later." }, { status: 503 });
   if (allowed !== true) return NextResponse.json({ error: "You have reached today's 20-question limit. Please continue tomorrow." }, { status: 429 });
   const refundQuota = async () => {
-    await admin.rpc("refund_ai_tutor_question", {
+    const { data, error } = await admin.rpc("refund_ai_tutor_question", {
       _institute_id: membership.institute_id,
       _user_id: userId,
       _usage_date: usageDate
     });
+    return !error && data === true;
   };
   const { data: savedUserMessage, error: saveUserError } = await supabase.from("ai_chat_messages").insert({
     session_id: activeSessionId, institute_id: membership.institute_id, user_id: userId, role: "user", content: message
   }).select("id").single();
   if (saveUserError || !savedUserMessage) {
-    await refundQuota();
-    return NextResponse.json({ error: "Your question could not be saved privately. Your daily allowance has not been used." }, { status: 400 });
+    const refunded = await refundQuota();
+    return NextResponse.json({ error: refunded
+      ? "Your question could not be saved privately. Your daily allowance has been restored."
+      : "Your question could not be saved privately. The daily allowance could not be restored automatically; please contact your institute administrator."
+    }, { status: 400 });
   }
 
   const rollbackFailedTurn = async () => {
-    await supabase.from("ai_chat_messages").delete().eq("id", savedUserMessage.id)
-      .eq("session_id", activeSessionId).eq("user_id", userId);
-    await refundQuota();
+    const { error: deleteError } = await supabase.from("ai_chat_messages").delete()
+      .eq("id", savedUserMessage.id).eq("session_id", activeSessionId).eq("user_id", userId);
+    const refunded = await refundQuota();
+    return !deleteError && refunded;
   };
 
   // Retrieve only material assigned to this student's active class/batch and, when
@@ -100,8 +105,11 @@ export async function POST(request: NextRequest) {
   const normalizedSubject = subject.toLocaleLowerCase();
   const selectedSubject = (subjects ?? []).find((item) => item.name.trim().toLocaleLowerCase() === normalizedSubject);
   if (subject && !selectedSubject) {
-    await rollbackFailedTurn();
-    return NextResponse.json({ error: "Choose a subject assigned by your institute, or clear the subject field to ask a general question." }, { status: 400 });
+    const restored = await rollbackFailedTurn();
+    return NextResponse.json({ error: restored
+      ? "Choose a subject assigned by your institute, or clear the subject field to ask a general question."
+      : "The selected subject is unavailable and the daily allowance could not be restored automatically. Please contact your institute administrator."
+    }, { status: 400 });
   }
   if (selectedSubject) assignmentQuery = assignmentQuery.eq("subject_id", selectedSubject.id);
   const { data: assignments } = await assignmentQuery;
@@ -139,17 +147,23 @@ export async function POST(request: NextRequest) {
       cache: "no-store"
     });
     if (!response.ok) {
-      await rollbackFailedTurn();
+      const restored = await rollbackFailedTurn();
       const failure = providerErrorStatus(response.status);
-      return NextResponse.json({ error: failure.message }, { status: failure.status });
+      return NextResponse.json({ error: restored
+        ? failure.message
+        : "The AI tutor failed and the daily allowance could not be restored automatically. Please contact your institute administrator."
+      }, { status: restored ? failure.status : 503 });
     }
     const result = await response.json();
     const answer = result?.candidates?.[0]?.content?.parts
       ?.map((part: { text?: unknown }) => typeof part.text === "string" ? part.text : "")
       .join("").trim();
     if (!answer) {
-      await rollbackFailedTurn();
-      return NextResponse.json({ error: "The AI tutor returned an empty response. Your daily allowance has been restored." }, { status: 502 });
+      const restored = await rollbackFailedTurn();
+      return NextResponse.json({ error: restored
+        ? "The AI tutor returned an empty response. Your daily allowance has been restored."
+        : "The AI tutor returned no answer and the daily allowance could not be restored automatically. Please contact your institute administrator."
+      }, { status: restored ? 502 : 503 });
     }
 
     // Assistant messages are written with a server-only service role. Browser users
@@ -159,15 +173,21 @@ export async function POST(request: NextRequest) {
       role: "assistant", content: answer.slice(0, 12000)
     });
     if (saveAssistantError) {
-      await rollbackFailedTurn();
-      return NextResponse.json({ error: "The answer could not be saved to your private history. Your daily allowance has been restored." }, { status: 500 });
+      const restored = await rollbackFailedTurn();
+      return NextResponse.json({ error: restored
+        ? "The answer could not be saved to your private history. Your daily allowance has been restored."
+        : "The answer could not be saved and the daily allowance could not be restored automatically. Please contact your institute administrator."
+      }, { status: 500 });
     }
     await supabase.from("ai_chat_sessions").update({ updated_at: new Date().toISOString() })
       .eq("id", activeSessionId).eq("user_id", userId);
     return NextResponse.json({ sessionId: activeSessionId, answer });
   } catch {
-    await rollbackFailedTurn();
-    return NextResponse.json({ error: "The AI tutor could not be reached. Your daily allowance has been restored." }, { status: 502 });
+    const restored = await rollbackFailedTurn();
+    return NextResponse.json({ error: restored
+      ? "The AI tutor could not be reached. Your daily allowance has been restored."
+      : "The AI tutor could not be reached and the daily allowance could not be restored automatically. Please contact your institute administrator."
+    }, { status: restored ? 502 : 503 });
   }
 }
 
