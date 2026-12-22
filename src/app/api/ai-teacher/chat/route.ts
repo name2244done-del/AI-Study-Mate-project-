@@ -17,9 +17,15 @@ function providerErrorStatus(status: number) {
 
 export async function POST(request: NextRequest) {
   const { supabase, userId, membership } = await requireInstituteRole(["student"]);
+  // Gemini's current API terms restrict apps that may be accessed by under-18 users.
+  // Keep provider calls disabled until a provider with suitable student terms is reviewed
+  // and an explicit server-side approval flag is configured.
+  if (process.env.AI_PROVIDER_APPROVED !== "true") {
+    return NextResponse.json({ error: "AI Teacher is temporarily disabled while an approved provider for student use is being verified." }, { status: 503 });
+  }
   const apiKey = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-  if (!apiKey) return NextResponse.json({ error: "AI tutor is not connected yet. An administrator must configure an approved AI provider." }, { status: 503 });
+  if (!apiKey) return NextResponse.json({ error: "The approved AI provider is not configured yet. Please contact your institute administrator." }, { status: 503 });
 
   let body: { message?: unknown; sessionId?: unknown; language?: unknown; subject?: unknown };
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
