@@ -21,12 +21,16 @@ insert into public.student_enrollments (institute_id,student_user_id,academic_ye
 insert into public.teacher_assignments (id,institute_id,teacher_user_id,class_id,created_by) values
  ('b1500000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000002','b1400000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000002');
 insert into public.assessments (id,institute_id,assignment_id,created_by,title,status,published_at) values
- ('b1600000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','b1500000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000002','Hardening quiz','published',now());
+ ('b1600000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','b1500000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000002','Hardening quiz','draft',null);
 insert into public.assessment_questions (id,assessment_id,institute_id,position,prompt,points) values
  ('b1700000-0000-4000-8000-000000000001','b1600000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001',1,'What is 1 + 1?',1);
 insert into public.assessment_options (id,question_id,assessment_id,institute_id,position,option_text) values
  ('b1800000-0000-4000-8000-000000000001','b1700000-0000-4000-8000-000000000001','b1600000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001',1,'2'),
  ('b1800000-0000-4000-8000-000000000002','b1700000-0000-4000-8000-000000000001','b1600000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001',2,'3');
+insert into public.assessment_answer_keys(question_id,assessment_id,institute_id,correct_option_id) values
+ ('b1700000-0000-4000-8000-000000000001','b1600000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','b1800000-0000-4000-8000-000000000001');
+update public.assessments set status='published',published_at=now()
+where id='b1600000-0000-4000-8000-000000000001';
 insert into public.assessment_question_explanations(question_id,assessment_id,institute_id,explanation) values
  ('b1700000-0000-4000-8000-000000000001','b1600000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','Two is the sum of one and one.');
 insert into public.ai_chat_sessions (id,institute_id,user_id,title) values
