@@ -57,16 +57,23 @@ create or replace function public.refund_ai_tutor_question(
   _user_id uuid,
   _usage_date date
 )
-returns void
-language sql
+returns boolean
+language plpgsql
 security definer
 set search_path = pg_catalog
 as $fn$
+declare
+  _refunded boolean := false;
+begin
   update public.ai_usage_daily
      set questions_used = greatest(questions_used - 1, 0)
    where institute_id = _institute_id
      and user_id = _user_id
-     and usage_date = _usage_date;
+     and usage_date = _usage_date
+     and questions_used > 0
+  returning true into _refunded;
+  return coalesce(_refunded, false);
+end;
 $fn$;
 revoke all on function public.refund_ai_tutor_question(uuid, uuid, date) from public, anon, authenticated;
 grant execute on function public.refund_ai_tutor_question(uuid, uuid, date) to service_role;
