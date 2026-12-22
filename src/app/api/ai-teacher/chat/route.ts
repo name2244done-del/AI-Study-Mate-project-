@@ -53,12 +53,18 @@ export async function POST(request: NextRequest) {
   }
 
   // Keep the date used for the quota reservation so a failure can refund that same bucket.
+  // Validate server-only credentials before reserving a daily question.
+  let admin: ReturnType<typeof createAdminClient>;
+  try {
+    if (!process.env.SUPABASE_SECRET_KEY) throw new Error("Missing server key");
+    admin = createAdminClient();
+  } catch {
+    return NextResponse.json({ error: "The secure AI service is not configured correctly. Please contact your institute administrator." }, { status: 503 });
+  }
   const usageDate = new Date().toISOString().slice(0, 10);
   const { data: allowed, error: quotaError } = await supabase.rpc("consume_ai_tutor_question", { _institute_id: membership.institute_id });
   if (quotaError) return NextResponse.json({ error: "The daily usage limit could not be checked. Please try again later." }, { status: 503 });
   if (allowed !== true) return NextResponse.json({ error: "You have reached today's 20-question limit. Please continue tomorrow." }, { status: 429 });
-
-  const admin = createAdminClient();
   const refundQuota = async () => {
     await admin.rpc("refund_ai_tutor_question", {
       _institute_id: membership.institute_id,
