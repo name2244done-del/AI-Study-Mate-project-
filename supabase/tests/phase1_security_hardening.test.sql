@@ -40,8 +40,12 @@ insert into public.ai_chat_sessions (id,institute_id,user_id,title) values
 
 select ok(not has_table_privilege('anon','public.learning_materials','select')
   and not has_table_privilege('anon','public.learning_materials','insert')
+  and not has_table_privilege('anon','public.learning_materials','update')
+  and not has_table_privilege('anon','public.learning_materials','delete')
   and not has_table_privilege('anon','public.teacher_assignments','select')
-  and not has_table_privilege('anon','public.teacher_assignments','insert'),
+  and not has_table_privilege('anon','public.teacher_assignments','insert')
+  and not has_table_privilege('anon','public.teacher_assignments','update')
+  and not has_table_privilege('anon','public.teacher_assignments','delete'),
   'anon cannot select institute learning materials or teacher assignments');
 select ok(not has_column_privilege('authenticated','public.assessment_questions','explanation','select'),
   'authenticated students cannot select explanation column before submission');
