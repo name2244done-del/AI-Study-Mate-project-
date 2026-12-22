@@ -78,7 +78,7 @@ export default async function StudentHomePage() {
         </div>
 
         <section className="mt-7">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-violet-700">Personal learning assistant</p><h2 className="mt-1 text-xl font-bold tracking-tight">AI Teacher</h2></div><span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">Provider review pending</span></div>
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><p className="text-xs font-bold uppercase tracking-[.16em] text-violet-700">Personal learning assistant</p><span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">Provider review pending</span></div>
           <AITeacherChat aiConfigured={aiConfigured} consentGiven={consentGiven} initialSessionId={latestSession?.id ?? null} initialMessages={[...(chatMessages ?? [])].reverse().map((m) => ({ role: m.role as "user" | "assistant", content: m.content }))} />
         </section>
 
