@@ -30,10 +30,11 @@ export async function POST(request: NextRequest) {
   const { data: responses } = await supabase.from("assessment_responses").select("question_id,awarded_points")
     .eq("attempt_id",result.attemptId).eq("institute_id",membership.institute_id).eq("student_user_id",userId);
   const questionIds=(responses??[]).map(x=>x.question_id);
-  const { data: questions } = questionIds.length
-    ? await supabase.from("assessment_questions").select("id,explanation").in("id",questionIds)
-    : {data:[] as {id:string;explanation:string|null}[]};
-  const explanationMap=new Map((questions??[]).map(q=>[q.id,q.explanation]));
+  const { data: explanations } = questionIds.length
+    ? await supabase.from("assessment_question_explanations").select("question_id,explanation")
+      .eq("institute_id",membership.institute_id).in("question_id",questionIds)
+    : {data:[] as {question_id:string;explanation:string}[]};
+  const explanationMap=new Map((explanations??[]).map(q=>[q.question_id,q.explanation]));
   const feedback=(responses??[]).map(r=>({questionId:r.question_id,awardedPoints:r.awarded_points,explanation:explanationMap.get(r.question_id)??null}));
   return NextResponse.json({
     attemptId:result.attemptId,attemptNumber:result.attemptNumber,

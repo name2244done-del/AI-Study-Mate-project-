@@ -16,12 +16,12 @@ export default async function StudentHomePage() {
     .eq("institute_id", membership.institute_id).eq("user_id", userId)
     .eq("consent_type", "ai_tutoring").order("recorded_at", { ascending: false }).limit(1);
   const consentGiven = consentRows?.[0]?.status === "granted";
-  const aiConfigured = Boolean(process.env.GEMINI_API_KEY);
+  const aiConfigured = false; // AI stays disabled until a student-approved provider is implemented.
   const { data: latestSession } = await supabase.from("ai_chat_sessions").select("id")
     .eq("institute_id", membership.institute_id).eq("user_id", userId).order("updated_at", { ascending: false }).limit(1).maybeSingle();
   const { data: chatMessages } = latestSession
     ? await supabase.from("ai_chat_messages").select("role,content").eq("session_id", latestSession.id)
-      .order("created_at", { ascending: true }).limit(30)
+      .order("created_at", { ascending: false }).limit(30)
     : { data: [] as { role: "user" | "assistant"; content: string }[] };
   const resourceLinks = new Map<string, string>();
   await Promise.all(rows.map(async (material) => {
@@ -40,7 +40,7 @@ export default async function StudentHomePage() {
   const assignmentMap = new Map((assignments??[]).map(x=>[x.id,x]));
   return <main className="mx-auto min-h-screen w-full max-w-5xl px-5 py-8">
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-5"><div><p className="text-xs font-semibold uppercase tracking-wider text-violet-700">Student learning space</p><h1 className="mt-2 text-2xl font-semibold">Welcome to AI Study Mate</h1><p className="mt-1 text-sm text-[var(--muted)]">{membership.institutes?.name ?? "Your institute"}</p></div><form action={signOut}><button className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-medium">Sign out</button></form></header>
-    <AITeacherChat aiConfigured={aiConfigured} consentGiven={consentGiven} initialSessionId={latestSession?.id ?? null} initialMessages={(chatMessages ?? []).map((m) => ({ role: m.role as "user" | "assistant", content: m.content }))} />
+    <AITeacherChat aiConfigured={aiConfigured} consentGiven={consentGiven} initialSessionId={latestSession?.id ?? null} initialMessages={[...(chatMessages ?? [])].reverse().map((m) => ({ role: m.role as "user" | "assistant", content: m.content }))} />
     <nav aria-label="Learning tools" className="mt-5 flex flex-wrap gap-3"><Link href="/student/assessments" className="rounded-xl bg-violet-700 px-4 py-3 text-sm font-semibold text-white">Practice assessments</Link><Link href="/student/progress" className="rounded-xl border border-[var(--border)] px-4 py-3 text-sm font-semibold">My progress</Link></nav>
     <section className="mt-8"><h2 className="text-lg font-semibold">Study materials</h2><p className="mt-1 text-sm text-[var(--muted)]">Published notes and topic outlines shared with your enrolled class.</p>
       {error?<p role="alert" className="mt-4 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">Study materials are temporarily unavailable.</p>:null}
