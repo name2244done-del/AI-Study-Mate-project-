@@ -57,8 +57,8 @@ export default async function StudentHomePage() {
         <section className="mt-6 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#211d56] via-[#40369b] to-[#6258e8] p-6 text-white shadow-xl shadow-violet-950/10 sm:p-9">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[.2em] text-violet-200">Your learning journey</p>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">A focused space to learn, practise and grow.</h1>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-indigo-100/80 sm:text-base">Your institute’s published notes, practice assessments and progress tools—all in one place.</p>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Welcome to AI Study Mate</h1>
+            <p className="mt-3 max-w-xl text-sm leading-7 text-indigo-100/80 sm:text-base">A focused space to learn, practise and grow—with your institute’s notes, assessments and progress tools together in one place.</p>
             <nav aria-label="Learning tools" className="mt-6 flex flex-wrap gap-3">
               <Link href="/student/assessments" className="rounded-xl bg-white px-4 py-3 text-sm font-bold text-indigo-900 shadow-sm transition hover:-translate-y-0.5">Practice assessments <span aria-hidden="true">→</span></Link>
               <Link href="/student/progress" className="rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/15">View my progress</Link>
