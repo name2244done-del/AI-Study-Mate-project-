@@ -6,12 +6,14 @@ select plan(10);
 
 insert into auth.users (id,email) values
  ('b1100000-0000-4000-8000-000000000001','hardening-student@example.test'),
- ('b1100000-0000-4000-8000-000000000002','hardening-teacher@example.test');
+ ('b1100000-0000-4000-8000-000000000002','hardening-teacher@example.test'),
+ ('b1100000-0000-4000-8000-000000000003','hardening-admin@example.test');
 insert into public.institutes (id,name,slug) values
  ('b1200000-0000-4000-8000-000000000001','Hardening Institute','hardening-institute');
 insert into public.institute_members (institute_id,user_id,role,status) values
  ('b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000001','student','active'),
- ('b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000002','teacher','active');
+ ('b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000002','teacher','active'),
+ ('b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000003','admin','active');
 insert into public.academic_years (id,institute_id,name,starts_on,ends_on) values
  ('b1300000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','2026-27','2026-04-01','2027-03-31');
 insert into public.classes (id,institute_id,academic_year_id,name) values
@@ -19,7 +21,7 @@ insert into public.classes (id,institute_id,academic_year_id,name) values
 insert into public.student_enrollments (institute_id,student_user_id,academic_year_id,class_id) values
  ('b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000001','b1300000-0000-4000-8000-000000000001','b1400000-0000-4000-8000-000000000001');
 insert into public.teacher_assignments (id,institute_id,teacher_user_id,class_id,created_by) values
- ('b1500000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000002','b1400000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000002');
+ ('b1500000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000002','b1400000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000003');
 insert into public.assessments (id,institute_id,assignment_id,created_by,title,status,published_at) values
  ('b1600000-0000-4000-8000-000000000001','b1200000-0000-4000-8000-000000000001','b1500000-0000-4000-8000-000000000001','b1100000-0000-4000-8000-000000000002','Hardening quiz','draft',null);
 insert into public.assessment_questions (id,assessment_id,institute_id,position,prompt,points) values
